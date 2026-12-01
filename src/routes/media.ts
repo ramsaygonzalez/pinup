@@ -13,7 +13,8 @@ export async function serveMedia(env: Env, assetId: string, file: string, reques
   const object = await env.FILES.get(key, etag ? { onlyIf: { etagDoesNotMatch: etag.replace(/"/g, '') } } : undefined);
   if (!object) return new Response('Not found', { status: 404 });
   const headers = new Headers({
-    'Content-Type': 'image/webp',
+    // Stored as WebP, or JPEG from browsers that cannot make WebP (Safari).
+    'Content-Type': object.httpMetadata?.contentType ?? 'image/webp',
     'Cache-Control': 'public, max-age=31536000, immutable',
     'X-Content-Type-Options': 'nosniff',
     ETag: object.httpEtag,

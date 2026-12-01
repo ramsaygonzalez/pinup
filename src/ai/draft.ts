@@ -144,7 +144,7 @@ export async function draftWork(ctx: Ctx, input: { name: string; about?: About; 
     if (!object) continue;
     const data = Buffer.from(await object.arrayBuffer()).toString('base64');
     content.push({ type: 'text', text: `Image ${image.id} · file "${image.filename ?? 'untitled'}" · ${image.width}×${image.height}` });
-    content.push({ type: 'image', source: { type: 'base64', media_type: 'image/webp', data } });
+    content.push({ type: 'image', source: { type: 'base64', media_type: mediaType(object), data } });
   }
   const p = input.profile;
   content.push({
@@ -156,6 +156,8 @@ Sort these ${input.images.length} images into projects and write them up.`,
   });
   return ask({ ...ctx, purpose: 'work', system: WORK_SYSTEM, content, schema: workSchema, effort: 'high', maxTokens: 64000 });
 }
+
+const mediaType = (object: R2ObjectBody): 'image/webp' | 'image/jpeg' => (object.httpMetadata?.contentType === 'image/jpeg' ? 'image/jpeg' : 'image/webp');
 
 /** The stored width Claude looks at: 960 when there is one, else the largest. */
 function viewWidth(a: AssetRow): number {
@@ -226,7 +228,7 @@ export async function draftDesign(
   for (const image of input.images.slice(0, 8)) {
     const object = await ctx.env.FILES.get(imageKey(image.id, smallWidth(image)));
     if (!object) continue;
-    content.push({ type: 'image', source: { type: 'base64', media_type: 'image/webp', data: Buffer.from(await object.arrayBuffer()).toString('base64') } });
+    content.push({ type: 'image', source: { type: 'base64', media_type: mediaType(object), data: Buffer.from(await object.arrayBuffer()).toString('base64') } });
   }
   content.push({
     type: 'text',

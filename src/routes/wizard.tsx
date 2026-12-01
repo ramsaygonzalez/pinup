@@ -10,8 +10,9 @@ export function wizardShell(c: Ctx) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#f4f1ea" />
         <title>{`Build your portfolio · ${brand}`}</title>
-        <link rel="stylesheet" href="/fonts/fonts.css" />
+        <link rel="stylesheet" href="/fonts/brand.css" />
         <link rel="stylesheet" href="/app/wizard.css" />
         <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
       </head>

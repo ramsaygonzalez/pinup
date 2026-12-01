@@ -70,6 +70,8 @@ export interface AssetInfo {
   thumb: string | null;
   /** Largest stored image, or the PDF address for a résumé (owner only). */
   url: string;
+  /** Up to 6 colours sampled from the image in the browser (images only). */
+  colors: string[];
 }
 
 export interface JobInfo {

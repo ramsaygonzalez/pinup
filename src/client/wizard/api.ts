@@ -3,6 +3,7 @@
 import type {
   AuthStartResponse, AuthVerifyResponse, ConfigResponse, DomainResponse, DraftRequest, JobResponse, MeResponse,
   PublishRequest, PublishResponse, RedesignRequest, SaveContentResponse, ShuffleResponse, SiteResponse, SlugResponse,
+  UploadResponse,
 } from '../../shared/api.ts';
 import type { SiteContent } from '../../content/schema.ts';
 
@@ -62,6 +63,35 @@ export async function request<T>(method: string, path: string, body?: unknown, o
 
 /** The message to show for anything a request threw. */
 export const errorText = (e: unknown) => (e instanceof ApiFail ? e.message : e instanceof Error && e.message ? e.message : 'Something went wrong. Please try again.');
+
+/**
+ * Sends one upload (multipart) with progress. fetch() cannot report upload
+ * progress, so this uses XMLHttpRequest with the same headers and errors.
+ */
+export function upload(siteId: string, form: FormData, opts: { onProgress?: (fraction: number) => void; signal?: AbortSignal } = {}): Promise<UploadResponse> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/api/sites/${encodeURIComponent(siteId)}/assets`);
+    xhr.setRequestHeader('X-Pinup', '1');
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) opts.onProgress?.(e.loaded / e.total); };
+    xhr.onerror = () => reject(new ApiFail(OFFLINE, 0));
+    xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'));
+    xhr.onload = () => {
+      let d: { ok?: boolean; error?: string; errors?: Record<string, string> } | null = null;
+      try { d = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status < 200 || xhr.status >= 300 || !d || d.ok === false) {
+        if (xhr.status === 401) onUnauthorized?.();
+        reject(new ApiFail(d?.error || statusMessage(xhr.status), xhr.status, d?.errors));
+        return;
+      }
+      resolve(d as UploadResponse);
+    };
+    opts.signal?.addEventListener('abort', () => xhr.abort(), { once: true });
+    xhr.send(form);
+  });
+}
 
 const site = (id: string) => `/api/sites/${encodeURIComponent(id)}`;
 

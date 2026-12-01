@@ -5,6 +5,8 @@ import fs from 'node:fs';
 const watch = process.argv.includes('--watch');
 fs.mkdirSync('public/app', { recursive: true });
 fs.copyFileSync('src/client/wizard/wizard.css', 'public/app/wizard.css');
+// pdf.js renders portfolio PDF pages in a web worker; the wizard points it here.
+fs.copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs', 'public/app/pdf.worker.min.mjs');
 
 const options = {
   entryPoints: { wizard: 'src/client/wizard/main.tsx' },
@@ -19,6 +21,8 @@ const options = {
   jsxImportSource: 'preact',
   tsconfig: 'src/client/tsconfig.json',
   logLevel: 'info',
+  // Shared chunks get a content hash so a new deploy never mixes old and new code.
+  chunkNames: 'chunks/[name]-[hash]',
 };
 if (watch) {
   const ctx = await esbuild.context(options);

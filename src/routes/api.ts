@@ -127,7 +127,7 @@ const ownSite: MiddlewareHandler<SiteEnv> = async (c, next) => {
 };
 
 function assetInfo(siteId: string, a: db.AssetRow): AssetInfo {
-  if (a.kind === 'resume') return { id: a.id, kind: a.kind, filename: a.filename, width: null, height: null, thumb: null, url: `/api/sites/${siteId}/resume` };
+  if (a.kind === 'resume') return { id: a.id, kind: a.kind, filename: a.filename, width: null, height: null, thumb: null, url: `/api/sites/${siteId}/resume`, colors: [] };
   const widths = db.assetVariants(a);
   return {
     id: a.id,
@@ -137,6 +137,7 @@ function assetInfo(siteId: string, a: db.AssetRow): AssetInfo {
     height: a.height,
     thumb: widths.length ? mediaUrl(a.id, widths[0]) : null,
     url: widths.length ? mediaUrl(a.id, widths[widths.length - 1]) : '',
+    colors: db.assetColors(a),
   };
 }
 
@@ -188,7 +189,8 @@ api.get('/sites/:id', ownSite, async (c) => c.json({ ok: true, site: await detai
 export { cleanContent };
 
 /** Claude is drafting this site right now. */
-const isBuilding = async (c: Ctx, site: db.SiteRow) => site.status === 'building' || (await db.hasActiveJob(c.env.DB, site.id));
+// Decided by the job, not the site status: a workflow that died must not lock the site forever.
+const isBuilding = async (c: Ctx, site: db.SiteRow) => db.hasActiveJob(c.env.DB, site.id);
 
 function zodErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -211,6 +213,8 @@ api.put('/sites/:id/content', ownSite, async (c) => {
 
 const ascii = (b: Uint8Array, from: number, to: number) => String.fromCharCode(...b.subarray(from, to));
 const isWebp = (b: Uint8Array) => b.length > 12 && ascii(b, 0, 4) === 'RIFF' && ascii(b, 8, 12) === 'WEBP';
+// Safari cannot make WebP in the browser, so it sends JPEG instead.
+const isJpeg = (b: Uint8Array) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 const isPdf = (b: Uint8Array) => b.length > 5 && ascii(b, 0, 5) === '%PDF-';
 
 api.post('/sites/:id/assets', ownSite, async (c) => {
@@ -251,17 +255,18 @@ api.post('/sites/:id/assets', ownSite, async (c) => {
 
   const count = (await db.countAssets(c.env.DB, site.id, 'image')) + (await db.countAssets(c.env.DB, site.id, 'portrait'));
   if (count >= LIMITS.maxImages) return fail(c, 413, `You have reached the limit of ${LIMITS.maxImages} images. Remove some to add more.`);
-  const files: [number, Uint8Array][] = [];
+  const files: [number, Uint8Array, string][] = [];
   for (const w of LIMITS.imageWidths) {
     const file = form.get(`w${w}`);
     if (!(file instanceof File)) continue;
     if (file.size > LIMITS.maxImageBytes) return fail(c, 413, 'That image is too large even after resizing.');
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!isWebp(bytes)) return fail(c, 400, 'Images must be sent as WebP. Please refresh the page and try again.');
-    files.push([w, bytes]);
+    const type = isWebp(bytes) ? 'image/webp' : isJpeg(bytes) ? 'image/jpeg' : '';
+    if (!type) return fail(c, 400, 'Images must be sent as WebP or JPEG. Please refresh the page and try again.');
+    files.push([w, bytes, type]);
   }
   if (!files.length) return fail(c, 400, 'No image was received.');
-  await Promise.all(files.map(([w, bytes]) => c.env.FILES.put(imageKey(id, w), bytes, { httpMetadata: { contentType: 'image/webp' } })));
+  await Promise.all(files.map(([w, bytes, type]) => c.env.FILES.put(imageKey(id, w), bytes, { httpMetadata: { contentType: type } })));
   const largest = files[files.length - 1][0];
   const natW = Number(meta.width) || largest;
   const natH = Number(meta.height) || largest;

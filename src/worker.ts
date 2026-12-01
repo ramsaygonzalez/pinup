@@ -20,6 +20,8 @@ const app = new Hono<AppEnv>();
 
 app.use('*', async (c, next) => {
   await next();
+  // Responses from env.ASSETS (and fetch) have read-only headers: copy before changing them.
+  c.res = new Response(c.res.body, c.res);
   c.res.headers.set('X-Content-Type-Options', 'nosniff');
   c.res.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   if (new URL(c.req.url).protocol === 'https:') c.res.headers.set('Strict-Transport-Security', 'max-age=31536000');
