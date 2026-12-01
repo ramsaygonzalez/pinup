@@ -1,0 +1,447 @@
+{
+  "id": "maya-torres",
+  "title": "Maya Torres · Architecture",
+  "blurb": "Plans, sections and models, set like a drawing sheet.",
+  "content": {
+    "version": 1,
+    "person": {
+      "name": "Maya Torres",
+      "headline": "Architecture student",
+      "location": "Sacramento, CA",
+      "school": "Riverside State University (made-up)",
+      "intro": "I design public buildings that sit lightly on their sites and make room for people to linger. Fourth-year architecture student, looking for a summer 2027 internship.",
+      "availability": "Open to summer 2027 internships in architecture or landscape.",
+      "publicEmail": "maya@example.com",
+      "links": [
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/example"
+        },
+        {
+          "label": "Issuu",
+          "url": "https://issuu.com/example"
+        }
+      ],
+      "portrait": "",
+      "heroImage": "sm_zjonop9hvjgf"
+    },
+    "about": {
+      "greeting": "Hi, I'm Maya.",
+      "bio": [
+        "Fourth-year architecture student. I care about the edges of buildings, where the inside meets a street, a park or a river.",
+        "I grew up near the delta, so a lot of my work deals with water and flooding. I like making chipboard models by hand before I go to the computer, and I draw a lot of sections.",
+        "Outside studio I tutor first-years in the model shop and volunteer with a neighborhood tree-planting group.",
+        "About this sample: Maya is a made-up student, and every image here was drawn in code for Pinup. Real sites are written and designed from a real student's own résumé and work."
+      ],
+      "short": "Fourth-year architecture student. I care about the edges of buildings, where the inside meets a street, a park or a river, and I like making models by hand before going to the computer.",
+      "experience": [
+        {
+          "when": "Aug 2025 – Present",
+          "role": "Model shop assistant",
+          "org": "School of Architecture",
+          "place": "Sacramento, CA",
+          "text": "Run the laser cutter queue and teach first-years how to build site models safely."
+        },
+        {
+          "when": "Jun – Aug 2025",
+          "role": "Summer intern",
+          "org": "A small residential practice",
+          "place": "Davis, CA",
+          "text": "Drew permit sets for two house additions and built a presentation model."
+        }
+      ],
+      "education": [
+        {
+          "what": "B.Arch (5-year program)",
+          "where": "Riverside State University",
+          "when": "Expected 2028"
+        }
+      ],
+      "skills": [
+        "Rhino",
+        "Revit",
+        "Enscape",
+        "Illustrator",
+        "InDesign",
+        "Physical models",
+        "Hand drafting"
+      ],
+      "strengths": [
+        "Sections",
+        "Site analysis"
+      ],
+      "languages": [
+        "English",
+        "Spanish"
+      ],
+      "resume": ""
+    },
+    "groups": [],
+    "projects": [
+      {
+        "id": "library-on-the-levee",
+        "title": "Library on the Levee",
+        "group": "",
+        "kind": "Public library",
+        "summary": "A neighborhood library that rides the top of a flood levee and steps down to the river in a series of public terraces.",
+        "tags": "Studio · 4th year · Civic",
+        "description": [
+          "The brief asked for a branch library for a riverside neighborhood that is cut off from the water by a tall levee. Instead of building behind it, I put the library on top of it.",
+          "Two volumes sit on the crest: a low bar for the open stacks and a taller reading room that catches north light through a scoop in the roof. Between them, the ground floor stays open so the levee path runs straight through the building.",
+          "On the river side the building steps down in wide terraces that people can sit on. When the river floods, the lowest terraces go under water and the library stays dry."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "ARCH 401, comprehensive studio"
+          },
+          {
+            "label": "Year",
+            "value": "Fall 2026"
+          },
+          {
+            "label": "Size",
+            "value": "1,900 m²"
+          },
+          {
+            "label": "Tools",
+            "value": "Rhino, Revit, chipboard and basswood model"
+          }
+        ],
+        "note": "Student project for a studio course. The site is real; the library is not being built.",
+        "cover": [
+          "sm_zjonop9hvjgf"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_zjonop9hvjgf",
+            "alt": "A chipboard and white card model of a long library building sitting on a stepped levee beside a blue acrylic river, photographed from above.",
+            "caption": "Site model, 1:500, chipboard and card.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_n3axw0b4uj3g",
+            "alt": "Ground floor plan of the library showing the open stacks, café, core and a large reading room, with the levee path and river below.",
+            "caption": "Ground floor plan. The levee path runs through the commons.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_wdzc1r9kv2f9",
+            "alt": "Section drawing through the levee and the library, showing floor levels, the reading room roof scoop, terraces and flood levels.",
+            "caption": "Section A–A, with the 100-year flood line.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_59n6t22rwmh3",
+            "alt": "Axonometric line drawing of the two building volumes on the levee, the reading room highlighted in terracotta.",
+            "caption": "Massing axonometric.",
+            "kind": "drawing",
+            "width": "half"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#c4552d",
+            "name": "Terracotta"
+          },
+          {
+            "hex": "#9fb4bf",
+            "name": "River"
+          },
+          {
+            "hex": "#b89c70",
+            "name": "Chipboard"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "maple-row",
+        "title": "Maple Row Courtyard Housing",
+        "group": "",
+        "kind": "Housing",
+        "summary": "Twelve narrow family homes, each wrapped around its own small courtyard, on an ordinary suburban block.",
+        "tags": "Studio · 3rd year · Housing",
+        "description": [
+          "How many homes can fit on a block without anyone losing light or privacy? I tested a courtyard type: each home is U-shaped around a garden the size of a living room.",
+          "Taller homes alternate with shorter ones so every courtyard gets afternoon sun. From the street the row reads as one brick wall with a rhythm of front doors."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "ARCH 302, housing studio"
+          },
+          {
+            "label": "Year",
+            "value": "Spring 2026"
+          },
+          {
+            "label": "Homes",
+            "value": "12, two and three bedrooms"
+          },
+          {
+            "label": "Tools",
+            "value": "Rhino, Illustrator"
+          }
+        ],
+        "note": "Student project.",
+        "cover": [
+          "sm_6wnit0d5jezi"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_6wnit0d5jezi",
+            "alt": "Axonometric of twelve brick homes in two rows, each with a green courtyard and a tree.",
+            "caption": "The row from above.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_8tygf5bxgtl3",
+            "alt": "Black and white figure-ground site plan showing the housing blocks and their courtyards between streets.",
+            "caption": "Figure-ground site plan.",
+            "kind": "drawing",
+            "width": "half"
+          },
+          {
+            "asset": "sm_xpd6orf492cu",
+            "alt": "Street elevation of brick row houses with terracotta front doors, trees and people.",
+            "caption": "Street elevation.",
+            "kind": "drawing",
+            "width": "half"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#c98a64",
+            "name": "Brick"
+          },
+          {
+            "hex": "#9bab84",
+            "name": "Garden"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "timber-pavilion",
+        "title": "Fin Pavilion",
+        "group": "",
+        "kind": "Design-build",
+        "summary": "A small timber pavilion of thirty fins, designed and built by our studio for a park, and made to be taken apart and moved.",
+        "tags": "Design-build · Team of 9",
+        "description": [
+          "Our design-build studio had one semester and a small budget to make a shade structure for a community garden. We designed thirty glulam fins that follow a curve and rise in the middle.",
+          "I led the footing and connection details. Each fin bolts to a steel shoe on a reused precast block, so nothing is cast in place and the whole pavilion can move to a new site."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "Design-build studio"
+          },
+          {
+            "label": "Year",
+            "value": "Summer 2026"
+          },
+          {
+            "label": "My role",
+            "value": "Connection details, footing layout, build crew"
+          },
+          {
+            "label": "Team",
+            "value": "9 students and 2 faculty"
+          }
+        ],
+        "note": "",
+        "cover": [
+          "sm_ys4jr9bh9b5q"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_ys4jr9bh9b5q",
+            "alt": "A curving row of tall timber fins standing on grass in a park, with people walking past.",
+            "caption": "Visualization of the pavilion in the garden.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_ml99gvaolz6w",
+            "alt": "Construction detail of two timber fins bolted to steel plates on a concrete footing, with labels.",
+            "caption": "Detail 3: fin to footing.",
+            "kind": "drawing",
+            "width": "full"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#c99560",
+            "name": "Spruce"
+          }
+        ],
+        "hidden": false
+      }
+    ],
+    "design": {
+      "fonts": {
+        "display": "big-shoulders",
+        "body": "ibm-plex-sans",
+        "label": "ibm-plex-mono"
+      },
+      "type": {
+        "weight": "bold",
+        "italic": false,
+        "case": "upper",
+        "tracking": "normal",
+        "scale": "huge"
+      },
+      "colors": {
+        "background": "#eceae4",
+        "surface": "#e3e0d8",
+        "text": "#1f2226",
+        "accent": "#c4552d"
+      },
+      "layout": {
+        "hero": "feature",
+        "work": "rows",
+        "project": "sidebar",
+        "nav": "side",
+        "density": "airy",
+        "corners": "sharp",
+        "frame": "mat",
+        "motif": "grid"
+      },
+      "rationale": "Your work is drawn, so the site is set like a drawing sheet: a faint grid, tall condensed capitals that feel like signage, and plain mono labels like a title block. The terracotta comes from your library model. Each project gets a row so your sections can sit next to the story.",
+      "seed": 401
+    },
+    "contact": {
+      "enabled": true,
+      "topics": [
+        "A job or internship",
+        "A freelance project",
+        "Just saying hello"
+      ]
+    },
+    "seo": {
+      "description": "Maya Torres, architecture student: a riverside library, courtyard housing and a timber pavilion."
+    }
+  },
+  "assets": [
+    {
+      "id": "sm_zjonop9hvjgf",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "levee-model.png",
+      "width": 1600,
+      "height": 1067,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#404040\",\"#606060\",\"#a0a0c0\",\"#a08060\",\"#606040\"]",
+      "bytes": 35748,
+      "created_at": 0
+    },
+    {
+      "id": "sm_n3axw0b4uj3g",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "levee-plan.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#ffffe0\",\"#c0c0c0\",\"#e0e0c0\"]",
+      "bytes": 108664,
+      "created_at": 0
+    },
+    {
+      "id": "sm_wdzc1r9kv2f9",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "levee-section.png",
+      "width": 1600,
+      "height": 900,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#ffffe0\",\"#ffe0e0\",\"#c0c0c0\"]",
+      "bytes": 123166,
+      "created_at": 0
+    },
+    {
+      "id": "sm_59n6t22rwmh3",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "levee-axo.png",
+      "width": 1600,
+      "height": 1200,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#ffe0e0\",\"#ffffe0\",\"#c0c0c0\"]",
+      "bytes": 117720,
+      "created_at": 0
+    },
+    {
+      "id": "sm_8tygf5bxgtl3",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "housing-site.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#808080\",\"#a0a0a0\",\"#606060\"]",
+      "bytes": 91124,
+      "created_at": 0
+    },
+    {
+      "id": "sm_6wnit0d5jezi",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "housing-axo.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffe0\",\"#e0e0e0\",\"#ffe0e0\",\"#a08060\",\"#806040\"]",
+      "bytes": 99664,
+      "created_at": 0
+    },
+    {
+      "id": "sm_xpd6orf492cu",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "housing-elevation.png",
+      "width": 1600,
+      "height": 800,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0c0c0\",\"#e0e0e0\",\"#e0c0a0\",\"#c0c0c0\"]",
+      "bytes": 74818,
+      "created_at": 0
+    },
+    {
+      "id": "sm_ys4jr9bh9b5q",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "pavilion.png",
+      "width": 1600,
+      "height": 1000,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#80a060\",\"#c0c0e0\",\"#c0e0e0\",\"#a0a080\",\"#808060\"]",
+      "bytes": 26354,
+      "created_at": 0
+    },
+    {
+      "id": "sm_ml99gvaolz6w",
+      "site_id": "sample_maya-torres",
+      "kind": "image",
+      "filename": "pavilion-joint.png",
+      "width": 1600,
+      "height": 1000,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#e0e0c0\",\"#ffffe0\",\"#a0a0a0\"]",
+      "bytes": 66848,
+      "created_at": 0
+    }
+  ]
+}

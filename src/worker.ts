@@ -31,6 +31,7 @@ app.use('*', loadUser);
 app.get('/media/:asset/:file', (c) => serveMedia(c.env, c.req.param('asset'), c.req.param('file'), c.req.raw));
 app.get('/samples/media/*', (c) => c.env.ASSETS.fetch(c.req.raw));
 
+app.get('/samples/', (c) => c.redirect('/samples', 301));
 app.get('/samples/:id{[a-z0-9-]+}', (c) => c.redirect(`/samples/${c.req.param('id')}/`, 301));
 app.get('/samples/:id{[a-z0-9-]+}/*', (c) => {
   const id = c.req.param('id');

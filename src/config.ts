@@ -31,7 +31,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Starter',
     yearly: 4900,
     setup: 0,
-    tagline: 'Your portfolio, live at yourname.pinup.site',
+    tagline: 'Your portfolio, live at your own Pinup address',
     features: [
       'Your site, written and designed from your résumé and work',
       'A design made for you, tweak or redesign any time',

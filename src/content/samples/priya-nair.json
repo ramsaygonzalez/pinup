@@ -1,0 +1,461 @@
+{
+  "id": "priya-nair",
+  "title": "Priya Nair · UX and product",
+  "blurb": "App screens and research, one calm project at a time.",
+  "content": {
+    "version": 1,
+    "person": {
+      "name": "Priya Nair",
+      "headline": "UX and product design student",
+      "location": "Minneapolis, MN",
+      "school": "Northfield University",
+      "intro": "I design apps and services for the small, annoying moments of student life: waiting for a bus, finding a room, asking for help. I start by listening and I test early.",
+      "availability": "Looking for a product design internship for summer 2027.",
+      "publicEmail": "priya@example.com",
+      "links": [
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/example"
+        },
+        {
+          "label": "Read.cv",
+          "url": "https://read.cv/example"
+        }
+      ],
+      "portrait": "",
+      "heroImage": "sm_tdudxumfcz5f"
+    },
+    "about": {
+      "greeting": "Hi, I'm Priya.",
+      "bio": [
+        "Third-year student in human-computer interaction with a minor in psychology. I like research that changes the design, and designs simple enough that nobody notices them.",
+        "I have run interviews and usability tests for class projects and for two campus offices. I prototype in Figma and sometimes in code.",
+        "About this sample: Priya is a made-up student, and every image here was drawn in code for Pinup. Real sites are written and designed from a real student's own résumé and work."
+      ],
+      "short": "Third-year student in human-computer interaction with a minor in psychology. I like research that changes the design, and designs simple enough that nobody notices them.",
+      "experience": [
+        {
+          "when": "Jan 2026 – Present",
+          "role": "UX research assistant",
+          "org": "Campus HCI lab",
+          "place": "Minneapolis, MN",
+          "text": "Recruit participants, run usability sessions and write up findings for a study on accessible maps."
+        },
+        {
+          "when": "Summer 2025",
+          "role": "Design volunteer",
+          "org": "Campus food pantry",
+          "place": "Minneapolis, MN",
+          "text": "Redesigned the check-in process and built a kiosk prototype that the pantry now uses."
+        }
+      ],
+      "education": [
+        {
+          "what": "BS Human-Computer Interaction, minor in Psychology",
+          "where": "Northfield University",
+          "when": "Expected 2028"
+        }
+      ],
+      "skills": [
+        "Figma",
+        "User interviews",
+        "Usability testing",
+        "Prototyping",
+        "HTML and CSS",
+        "Miro"
+      ],
+      "strengths": [
+        "Research synthesis",
+        "Accessible design"
+      ],
+      "languages": [
+        "English",
+        "Malayalam",
+        "Hindi"
+      ],
+      "resume": ""
+    },
+    "groups": [],
+    "projects": [
+      {
+        "id": "loop-shuttle-app",
+        "title": "Loop: knowing when the bus will come",
+        "group": "",
+        "kind": "Mobile app",
+        "summary": "A campus shuttle app that answers one question fast: how many minutes until my bus, and when should I walk out the door?",
+        "tags": "Research · Mobile · Class project",
+        "description": [
+          "I interviewed 14 students who ride the campus shuttle. Almost everyone left early because they did not trust the posted times, and many had missed a bus while waiting inside to stay warm.",
+          "So the app leads with one big number, the minutes until the next bus, and a live map. A stop page shows where the bus is right now, and you can ask to be buzzed when it is two stops away.",
+          "I tested two rounds of wireframes and a clickable prototype with six students each. The biggest change from testing: I dropped a schedule screen that nobody opened."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "HCI 340, interaction design"
+          },
+          {
+            "label": "Year",
+            "value": "Fall 2026"
+          },
+          {
+            "label": "My role",
+            "value": "Research, design, prototype (solo)"
+          },
+          {
+            "label": "Tools",
+            "value": "Figma, Miro"
+          }
+        ],
+        "note": "Class project. The shuttle routes are made up.",
+        "cover": [
+          "sm_tdudxumfcz5f"
+        ],
+        "processIntro": "Research first, then two rounds of wireframes tested with students at real bus stops.",
+        "process": [
+          {
+            "asset": "sm_mthufj2l31y8",
+            "alt": "Sticky notes grouped under four headings with quotes from interviews, and three key numbers below.",
+            "caption": "Affinity map from 14 interviews.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_j7ko7znqlzdq",
+            "alt": "Three grey wireframe phone screens on grid paper with handwritten notes in coral.",
+            "caption": "Round 2 wireframes.",
+            "kind": "drawing",
+            "width": "full"
+          }
+        ],
+        "gallery": [
+          {
+            "asset": "sm_tdudxumfcz5f",
+            "alt": "Three phones on a mint green background showing a stop list, a live map and a stop detail screen of a shuttle app.",
+            "caption": "The three main screens.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_4rxgg7vhptrs",
+            "alt": "Three phone screens side by side: a map with the bus route, a list of nearby stops with minutes, and a stop page saying 4 min.",
+            "caption": "Map, stops and stop detail.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_a0z440xph1qr",
+            "alt": "A task flow diagram from opening the app to setting an alert, with two decision points.",
+            "caption": "Task flow.",
+            "kind": "drawing",
+            "width": "full"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#0e7c66",
+            "name": "Loop teal"
+          },
+          {
+            "hex": "#d8f1e8",
+            "name": "Mint"
+          },
+          {
+            "hex": "#f2b705",
+            "name": "Gold Line"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "pantry-check-in",
+        "title": "Pantry check-in kiosk",
+        "group": "",
+        "kind": "Service design",
+        "summary": "Replacing a paper sign-in sheet at the campus food pantry with a quick, private kiosk check-in.",
+        "tags": "Service design · Tablet",
+        "description": [
+          "The pantry asked students to write their name and ID on a clipboard at the door, in front of everyone in line. Volunteers told me people turned around and left.",
+          "I mapped a first visit from start to finish, then designed a kiosk: tap your student card, get a number, and wait for a text. No names on paper, and it works in three languages."
+        ],
+        "facts": [
+          {
+            "label": "Type",
+            "value": "Volunteer project"
+          },
+          {
+            "label": "Year",
+            "value": "Summer 2025"
+          },
+          {
+            "label": "My role",
+            "value": "Research, journey map, kiosk design"
+          },
+          {
+            "label": "Tools",
+            "value": "Figma, paper prototypes"
+          }
+        ],
+        "note": "",
+        "cover": [
+          "sm_1l0yknl62dwq"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_1l0yknl62dwq",
+            "alt": "A tablet on a stand on a wooden counter showing a purple welcome screen with a Check in button, shelves of food behind.",
+            "caption": "The kiosk at the door.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_nxp3k2yl6haw",
+            "alt": "Three tablet screens: welcome, tap your student card, and your number is 4.",
+            "caption": "Check-in in three steps.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_qjxraowkwe68",
+            "alt": "A journey map with five stages of a first visit, what the student does and thinks, and a feeling curve that dips at check-in.",
+            "caption": "Journey map of a first visit.",
+            "kind": "drawing",
+            "width": "full"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#7a3e9d",
+            "name": "Pantry purple"
+          },
+          {
+            "hex": "#f1e8f7",
+            "name": "Lilac"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "study-room-booking",
+        "title": "Study room booking, redesigned",
+        "group": "",
+        "kind": "Web app redesign",
+        "summary": "A clearer way to book a library study room: filter by group size and see free time at a glance.",
+        "tags": "Redesign · Desktop",
+        "description": [
+          "The old booking page showed every room and every half hour in one huge table. Students told me they gave up and just walked around looking for an empty room.",
+          "My redesign starts from what you need (how many people, a whiteboard, quiet) and shows only rooms that fit, as a timeline with free time in green."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "HCI 220, usability"
+          },
+          {
+            "label": "Year",
+            "value": "Spring 2026"
+          },
+          {
+            "label": "Team",
+            "value": "3 students"
+          },
+          {
+            "label": "My role",
+            "value": "Usability tests, visual design"
+          }
+        ],
+        "note": "Concept work for a class. The library system shown is made up.",
+        "cover": [
+          "sm_cf0brgai7l6b"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_cf0brgai7l6b",
+            "alt": "A laptop showing a room booking timeline with free slots in mint green.",
+            "caption": "The new booking view.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_qvahby7dqf9x",
+            "alt": "Side-by-side comparison of a dense red and white table and a clean timeline with green free slots.",
+            "caption": "Before and after.",
+            "kind": "drawing",
+            "width": "full"
+          }
+        ],
+        "palette": [],
+        "hidden": false
+      }
+    ],
+    "design": {
+      "fonts": {
+        "display": "instrument-serif",
+        "body": "inter-tight",
+        "label": "inter-tight"
+      },
+      "type": {
+        "weight": "regular",
+        "italic": true,
+        "case": "as-typed",
+        "tracking": "normal",
+        "scale": "large"
+      },
+      "colors": {
+        "background": "#f7f5f0",
+        "surface": "#efece4",
+        "text": "#1d1b26",
+        "accent": "#0e7c66"
+      },
+      "layout": {
+        "hero": "split",
+        "work": "stack",
+        "project": "classic",
+        "nav": "centered",
+        "density": "balanced",
+        "corners": "round",
+        "frame": "shadow",
+        "motif": "dots"
+      },
+      "rationale": "Your projects are about calm, clear moments, so the site is calm too: warm off-white, soft rounded corners, and one project at a time with room to read. A tall italic serif gives your headings a human voice next to crisp interface text, and the teal comes from your Loop app.",
+      "seed": 340
+    },
+    "contact": {
+      "enabled": true,
+      "topics": [
+        "A job or internship",
+        "A freelance project",
+        "Just saying hello"
+      ]
+    },
+    "seo": {
+      "description": "Priya Nair, UX and product design student: a shuttle app, a food pantry kiosk and a room booking redesign."
+    }
+  },
+  "assets": [
+    {
+      "id": "sm_tdudxumfcz5f",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "loop-hero.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#a0e0c0\",\"#c0e0e0\",\"#80c0c0\",\"#e0e0e0\"]",
+      "bytes": 85808,
+      "created_at": 0
+    },
+    {
+      "id": "sm_4rxgg7vhptrs",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "loop-screens.png",
+      "width": 1600,
+      "height": 1000,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#a0a0a0\",\"#c0c0c0\",\"#606060\"]",
+      "bytes": 75164,
+      "created_at": 0
+    },
+    {
+      "id": "sm_j7ko7znqlzdq",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "loop-wireframes.png",
+      "width": 1600,
+      "height": 1150,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#c0c0c0\",\"#e0e0e0\",\"#a0a0a0\",\"#808080\"]",
+      "bytes": 53146,
+      "created_at": 0
+    },
+    {
+      "id": "sm_a0z440xph1qr",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "loop-flow.png",
+      "width": 1600,
+      "height": 900,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#e0ffff\",\"#c0e0e0\",\"#c0c0c0\"]",
+      "bytes": 47372,
+      "created_at": 0
+    },
+    {
+      "id": "sm_mthufj2l31y8",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "loop-research.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#e0e0e0\",\"#ffffff\",\"#ffffe0\",\"#c0e0c0\",\"#e0e0c0\"]",
+      "bytes": 77936,
+      "created_at": 0
+    },
+    {
+      "id": "sm_1l0yknl62dwq",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "pantry-kiosk.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#e0e0e0\",\"#e0e0c0\",\"#a08060\",\"#8040a0\",\"#a08040\"]",
+      "bytes": 36164,
+      "created_at": 0
+    },
+    {
+      "id": "sm_nxp3k2yl6haw",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "pantry-screens.png",
+      "width": 1600,
+      "height": 700,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#c0c0c0\",\"#8040a0\",\"#a0a0a0\"]",
+      "bytes": 38608,
+      "created_at": 0
+    },
+    {
+      "id": "sm_qjxraowkwe68",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "pantry-journey.png",
+      "width": 1600,
+      "height": 1000,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#ffe0ff\",\"#e0e0ff\",\"#ffe0e0\"]",
+      "bytes": 53540,
+      "created_at": 0
+    },
+    {
+      "id": "sm_qvahby7dqf9x",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "rooms-before-after.png",
+      "width": 1600,
+      "height": 760,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#ffe0e0\",\"#e0e0e0\",\"#e0ffff\",\"#e0c0c0\"]",
+      "bytes": 81208,
+      "created_at": 0
+    },
+    {
+      "id": "sm_cf0brgai7l6b",
+      "site_id": "sample_priya-nair",
+      "kind": "image",
+      "filename": "rooms-laptop.png",
+      "width": 1600,
+      "height": 1050,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0c0\",\"#e0e0e0\",\"#ffe0e0\",\"#c0c0c0\"]",
+      "bytes": 32786,
+      "created_at": 0
+    }
+  ]
+}

@@ -381,3 +381,65 @@ export async function claimStripeEvent(db: D1Database, id: string): Promise<bool
   const r = await db.prepare('INSERT OR IGNORE INTO stripe_events (id, created_at) VALUES (?, ?)').bind(id, now()).run();
   return (r.meta.changes ?? 0) > 0;
 }
+
+/* ---------- admin ---------- */
+
+export interface AdminCounts {
+  users: number;
+  sites: number;
+  byStatus: Record<SiteStatus, number>;
+  /** Sites visitors can see right now (published, ignoring the grace period). */
+  published: number;
+  /** Sites with a paid year that has not ended. */
+  paid: number;
+  flagged: number;
+}
+
+export async function adminCounts(db: D1Database, at = now()): Promise<AdminCounts> {
+  const [users, statuses, paid, flagged] = await db.batch([
+    db.prepare('SELECT COUNT(*) AS n FROM users'),
+    db.prepare('SELECT status, COUNT(*) AS n FROM sites GROUP BY status'),
+    db.prepare('SELECT COUNT(*) AS n FROM sites WHERE plan IS NOT NULL AND paid_until > ?').bind(at),
+    db.prepare("SELECT COUNT(*) AS n FROM sites WHERE review_status = 'flagged'"),
+  ]);
+  const byStatus: Record<SiteStatus, number> = { draft: 0, building: 0, ready: 0, published: 0, suspended: 0 };
+  for (const row of (statuses.results as { status: SiteStatus; n: number }[])) byStatus[row.status] = row.n;
+  const first = (r: D1Result) => ((r.results[0] as { n: number } | undefined)?.n ?? 0);
+  return {
+    users: first(users),
+    sites: Object.values(byStatus).reduce((a, b) => a + b, 0),
+    byStatus,
+    published: byStatus.published,
+    paid: first(paid),
+    flagged: first(flagged),
+  };
+}
+
+export type AdminSiteRow = SiteRow & { email: string; user_name: string | null };
+
+/** Sites for the admin table, newest activity first, with the owner's email and name. */
+export async function adminSites(db: D1Database, limit = 300): Promise<AdminSiteRow[]> {
+  const { results } = await db.prepare(
+    'SELECT s.*, u.email, u.name AS user_name FROM sites s JOIN users u ON u.id = s.user_id ORDER BY s.updated_at DESC LIMIT ?',
+  ).bind(limit).all<AdminSiteRow>();
+  return results;
+}
+
+/** Sites whose owner asked us to register a domain for them. */
+export async function domainRequests(db: D1Database): Promise<AdminSiteRow[]> {
+  const { results } = await db.prepare(
+    "SELECT s.*, u.email, u.name AS user_name FROM sites s JOIN users u ON u.id = s.user_id WHERE s.domain_status = 'requested' ORDER BY s.updated_at",
+  ).all<AdminSiteRow>();
+  return results;
+}
+
+export type FailedJobRow = JobRow & { email: string | null; slug: string | null };
+
+/** Drafting jobs that ended in an error, newest first. */
+export async function failedJobs(db: D1Database, limit = 100): Promise<FailedJobRow[]> {
+  const { results } = await db.prepare(
+    `SELECT j.*, u.email, s.slug FROM jobs j LEFT JOIN sites s ON s.id = j.site_id LEFT JOIN users u ON u.id = s.user_id
+     WHERE j.status = 'error' ORDER BY j.updated_at DESC LIMIT ?`,
+  ).bind(limit).all<FailedJobRow>();
+  return results;
+}

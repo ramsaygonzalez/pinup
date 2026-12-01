@@ -1,0 +1,594 @@
+{
+  "id": "felix-osei",
+  "title": "Felix Osei · Graphic design",
+  "blurb": "Posters, marks and a typeface, glowing on a dark wall.",
+  "content": {
+    "version": 1,
+    "person": {
+      "name": "Felix Osei",
+      "headline": "Graphic designer, type nerd",
+      "location": "Chicago, IL",
+      "school": "Lakeshore College of Art & Design",
+      "intro": "I make loud posters, small zines and identities for community projects. Third-year graphic design student. I drew my own typeface this year and now I see letters everywhere.",
+      "availability": "Looking for a design internship for summer 2027. Also happy to make posters for your event.",
+      "publicEmail": "felix@example.com",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/example"
+        },
+        {
+          "label": "Are.na",
+          "url": "https://www.are.na/example"
+        }
+      ],
+      "portrait": "",
+      "heroImage": "sm_82nz8pfm4m8h"
+    },
+    "about": {
+      "greeting": "Hey! Felix here.",
+      "bio": [
+        "Third-year graphic design student. I like bold colour, simple shapes and design that works on a street corner.",
+        "Most of my projects start as pencil drawings on grid paper, which is how my typeface Grotto happened. I volunteer at a bike co-op and run a small zine table at local markets.",
+        "About this sample: Felix is a made-up student, and every image here was drawn in code for Pinup. Real sites are written and designed from a real student's own résumé and work."
+      ],
+      "short": "Third-year graphic design student. I like bold colour, simple shapes and design that works on a street corner. Most of my projects start as pencil drawings on grid paper.",
+      "experience": [
+        {
+          "when": "Sep 2025 – Present",
+          "role": "Volunteer designer",
+          "org": "A community bike co-op",
+          "place": "Chicago, IL",
+          "text": "Designed the co-op identity, signs, stickers and a repair guide."
+        },
+        {
+          "when": "Summer 2025",
+          "role": "Print shop assistant",
+          "org": "Campus print studio",
+          "place": "Chicago, IL",
+          "text": "Ran the Risograph and helped students prepare files for print."
+        }
+      ],
+      "education": [
+        {
+          "what": "BFA Graphic Design",
+          "where": "Lakeshore College of Art & Design",
+          "when": "Expected 2028"
+        }
+      ],
+      "skills": [
+        "Illustrator",
+        "InDesign",
+        "Glyphs",
+        "Risograph",
+        "Screen printing",
+        "Figma"
+      ],
+      "strengths": [
+        "Lettering",
+        "Colour"
+      ],
+      "languages": [
+        "English",
+        "Twi"
+      ],
+      "resume": ""
+    },
+    "groups": [
+      {
+        "id": "identity",
+        "label": "Identity",
+        "intro": "Logos and the systems around them, for events and community groups."
+      },
+      {
+        "id": "type",
+        "label": "Type",
+        "intro": "Letters I drew, and what they can do."
+      },
+      {
+        "id": "print",
+        "label": "Print",
+        "intro": "Posters, covers and things made on paper."
+      }
+    ],
+    "projects": [
+      {
+        "id": "night-market",
+        "title": "Night Market",
+        "group": "identity",
+        "kind": "Event identity",
+        "summary": "A bright identity for a summer night market: a moon with lanterns, three colourways and posters you can read from across the street.",
+        "tags": "Identity · Posters · Merch",
+        "description": [
+          "The brief was a made-up summer night market in a parking lot by the harbor. It needed to feel warm and a bit festive, and work on posters, a tote and social posts.",
+          "The mark is a crescent moon with three lanterns hanging from it. Every poster swaps the same four colours around, so the series looks related but each week feels new.",
+          "All of the lettering is set in Grotto, the typeface I drew in my type class, so the whole thing can be cut from vinyl for the market signs."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "GD 310, identity systems"
+          },
+          {
+            "label": "Year",
+            "value": "Fall 2026"
+          },
+          {
+            "label": "Tools",
+            "value": "Illustrator, Grotto"
+          }
+        ],
+        "note": "Class project for a made-up event.",
+        "cover": [
+          "sm_66j81zh1sw44"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_82nz8pfm4m8h",
+            "alt": "Three Night Market posters in indigo, orange and pink taped to a concrete wall.",
+            "caption": "The poster series, in three colourways.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_66j81zh1sw44",
+            "alt": "Indigo poster with an orange crescent moon, pink lanterns and the words Night Market in blocky rounded letters.",
+            "caption": "Week one.",
+            "kind": "drawing",
+            "width": "half"
+          },
+          {
+            "asset": "sm_9m66c4tgt8c0",
+            "alt": "Orange poster with a cream crescent moon and indigo lettering.",
+            "caption": "Week two.",
+            "kind": "drawing",
+            "width": "half"
+          },
+          {
+            "asset": "sm_14b2a9zlb9qk",
+            "alt": "Six tiles showing the moon and lanterns mark in different colour combinations.",
+            "caption": "Mark and colours.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_w8vb83j9ijy6",
+            "alt": "A cream canvas tote bag printed with the Night Market mark in indigo and orange.",
+            "caption": "Tote bag.",
+            "kind": "cutout",
+            "width": "half"
+          },
+          {
+            "asset": "sm_xyg4pfc7o2ms",
+            "alt": "Pink poster with an indigo band holding the mark.",
+            "caption": "Week three.",
+            "kind": "drawing",
+            "width": "half"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#1f2160",
+            "name": "Night"
+          },
+          {
+            "hex": "#ff6b2c",
+            "name": "Lantern"
+          },
+          {
+            "hex": "#ff9fc6",
+            "name": "Paper"
+          },
+          {
+            "hex": "#f6efe2",
+            "name": "Moon"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "grotto",
+        "title": "Grotto, a modular typeface",
+        "group": "type",
+        "kind": "Type design",
+        "summary": "A display alphabet built from only nine shapes: a square, four quarter circles and four squares with a bite taken out.",
+        "tags": "Type design · Specimen",
+        "description": [
+          "Grotto started as a constraint in my type class: draw a full alphabet using only a grid and a compass. Every letter is five cells tall and every curve happens inside a single cell.",
+          "The rules make it chunky and friendly, and very easy to reproduce: you can paint it on a wall with a stencil or cut it from vinyl. It has capitals, numbers and a few symbols."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "GD 320, type design"
+          },
+          {
+            "label": "Year",
+            "value": "Spring 2026"
+          },
+          {
+            "label": "Characters",
+            "value": "40 so far"
+          },
+          {
+            "label": "Tools",
+            "value": "Glyphs, grid paper"
+          }
+        ],
+        "note": "",
+        "cover": [
+          "sm_wixa9gcijopp"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_wixa9gcijopp",
+            "alt": "Type specimen poster with the word Grotto in large blocky letters on lime green, and the full alphabet and numbers below.",
+            "caption": "Specimen poster.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_v14smhr18bxo",
+            "alt": "Letters G, R, O and 8 on a visible grid, with quarter-circle cells in lime and bitten cells in blue, and a legend of the nine shapes.",
+            "caption": "Construction: the nine shapes.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_7bqusocrvkzh",
+            "alt": "Four coloured squares with the words Open, Loud, Soup and Zine set in Grotto.",
+            "caption": "Grotto in use.",
+            "kind": "drawing",
+            "width": "full"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#c6ff3d",
+            "name": "Lime"
+          },
+          {
+            "hex": "#161616",
+            "name": "Ink"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "bike-co-op",
+        "title": "Riverside Bike Co-op",
+        "group": "identity",
+        "kind": "Identity",
+        "summary": "A friendly identity for a volunteer-run bike repair shop: a wheel with a gear for a hub, stickers and shop signs.",
+        "tags": "Identity · Volunteer",
+        "description": [
+          "The co-op I volunteer at needed a logo that could be stamped, stickered and painted by volunteers without breaking. The wheel mark works in one colour at any size.",
+          "The stickers paid for themselves: we sell them at the counter and they ended up on half the bikes in the neighborhood."
+        ],
+        "facts": [
+          {
+            "label": "Type",
+            "value": "Volunteer project"
+          },
+          {
+            "label": "Year",
+            "value": "2025–2026"
+          },
+          {
+            "label": "Tools",
+            "value": "Illustrator, screen printing"
+          }
+        ],
+        "note": "The co-op in this sample is made up.",
+        "cover": [
+          "sm_ri0e6gtzryy5"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_ri0e6gtzryy5",
+            "alt": "Green logo panel with a wheel whose hub is a gear, and the words Riverside Bike Co-op, plus two smaller lockups.",
+            "caption": "Logo and lockups.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_ejvqk6dhck43",
+            "alt": "Four die-cut stickers: a green wheel, a lime Ride On pill, an orange Fix It starburst and a black Co-op label.",
+            "caption": "Sticker sheet.",
+            "kind": "cutout",
+            "width": "full"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#1f6b4a",
+            "name": "Co-op green"
+          },
+          {
+            "hex": "#c6ff3d",
+            "name": "Hi-vis"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "small-weather",
+        "title": "Small Weather",
+        "group": "print",
+        "kind": "Book covers",
+        "summary": "Covers for a series of three small poetry zines about weather, each built from one simple shape.",
+        "tags": "Print · Risograph",
+        "description": [
+          "Three pocket-size poetry zines that I printed on the Risograph. Each cover uses a single idea: a setting sun, lines of wind, a field of snow.",
+          "The title stays in the same place on every cover so they read as a set on a table."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "Independent project"
+          },
+          {
+            "label": "Year",
+            "value": "2026"
+          },
+          {
+            "label": "Print",
+            "value": "Risograph, 2 colours each"
+          }
+        ],
+        "note": "",
+        "cover": [
+          "sm_25hy7d16wive",
+          "sm_87ez68tqzcdg",
+          "sm_oxojfaylzz2x"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_25hy7d16wive",
+            "alt": "Yellow cover with a red half sun above black stripes and the title Small Weather.",
+            "caption": "No. 1, Sun.",
+            "kind": "drawing",
+            "width": "third"
+          },
+          {
+            "asset": "sm_87ez68tqzcdg",
+            "alt": "Light blue cover with white and indigo wavy lines.",
+            "caption": "No. 2, Wind.",
+            "kind": "drawing",
+            "width": "third"
+          },
+          {
+            "asset": "sm_oxojfaylzz2x",
+            "alt": "Dark slate cover with a field of cream and pink dots.",
+            "caption": "No. 3, Snow.",
+            "kind": "drawing",
+            "width": "third"
+          }
+        ],
+        "palette": [],
+        "hidden": false
+      }
+    ],
+    "design": {
+      "fonts": {
+        "display": "dela-gothic",
+        "body": "manrope",
+        "label": "space-mono"
+      },
+      "type": {
+        "weight": "regular",
+        "italic": false,
+        "case": "upper",
+        "tracking": "tight",
+        "scale": "huge"
+      },
+      "colors": {
+        "background": "#131313",
+        "surface": "#1d1d1d",
+        "text": "#f3efe6",
+        "accent": "#c6ff3d"
+      },
+      "layout": {
+        "hero": "name",
+        "work": "masonry",
+        "project": "magazine",
+        "nav": "bar",
+        "density": "compact",
+        "corners": "sharp",
+        "frame": "none",
+        "motif": "numbers"
+      },
+      "rationale": "Your work is loud and colourful, so the site steps back to a near-black wall and lets the posters glow. Your name is set huge in a heavy, rounded face that echoes Grotto, with a hi-vis lime borrowed from your co-op stickers. Projects sit in loose columns at their natural shapes, like prints pinned up after a crit.",
+      "seed": 310
+    },
+    "contact": {
+      "enabled": true,
+      "topics": [
+        "A job or internship",
+        "A freelance project",
+        "Just saying hello"
+      ]
+    },
+    "seo": {
+      "description": "Felix Osei, graphic design student: posters, identities and a modular typeface."
+    }
+  },
+  "assets": [
+    {
+      "id": "sm_66j81zh1sw44",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "night-poster-1.png",
+      "width": 1600,
+      "height": 2263,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#202060\",\"#404080\",\"#606080\",\"#8080a0\",\"#002060\"]",
+      "bytes": 116026,
+      "created_at": 0
+    },
+    {
+      "id": "sm_9m66c4tgt8c0",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "night-poster-2.png",
+      "width": 1600,
+      "height": 2263,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ff6020\",\"#e06040\",\"#c06040\",\"#ff8040\",\"#804040\"]",
+      "bytes": 116354,
+      "created_at": 0
+    },
+    {
+      "id": "sm_xyg4pfc7o2ms",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "night-poster-3.png",
+      "width": 1600,
+      "height": 2263,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffa0c0\",\"#202060\",\"#a060a0\",\"#c080a0\",\"#806080\"]",
+      "bytes": 107236,
+      "created_at": 0
+    },
+    {
+      "id": "sm_82nz8pfm4m8h",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "night-wall.png",
+      "width": 1600,
+      "height": 1000,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#808080\",\"#a0a0a0\",\"#c0c0c0\",\"#404060\",\"#606080\"]",
+      "bytes": 85814,
+      "created_at": 0
+    },
+    {
+      "id": "sm_14b2a9zlb9qk",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "night-marks.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffe0e0\",\"#ffffe0\",\"#202060\",\"#ffa0c0\",\"#a0a0a0\"]",
+      "bytes": 65224,
+      "created_at": 0
+    },
+    {
+      "id": "sm_w8vb83j9ijy6",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "night-tote.png",
+      "width": 1600,
+      "height": 1400,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#e0e0e0\",\"#e0e0c0\",\"#ffe0c0\",\"#c0c0c0\",\"#e0c0c0\"]",
+      "bytes": 34936,
+      "created_at": 0
+    },
+    {
+      "id": "sm_wixa9gcijopp",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "grotto-specimen.png",
+      "width": 1600,
+      "height": 2263,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffe0e0\",\"#c0ff40\",\"#e0e0e0\",\"#ffffe0\",\"#e0e0c0\"]",
+      "bytes": 109446,
+      "created_at": 0
+    },
+    {
+      "id": "sm_v14smhr18bxo",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "grotto-construction.png",
+      "width": 1600,
+      "height": 1050,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#202020\",\"#404040\",\"#000000\",\"#c0c0c0\",\"#e0e0c0\"]",
+      "bytes": 61796,
+      "created_at": 0
+    },
+    {
+      "id": "sm_7bqusocrvkzh",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "grotto-in-use.png",
+      "width": 1600,
+      "height": 1600,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#c0ff40\",\"#ff6020\",\"#202060\",\"#202020\",\"#c0c0c0\"]",
+      "bytes": 33958,
+      "created_at": 0
+    },
+    {
+      "id": "sm_ri0e6gtzryy5",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "coop-logo.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#206040\",\"#ffe0e0\",\"#ffffe0\",\"#408060\",\"#80a0a0\"]",
+      "bytes": 90808,
+      "created_at": 0
+    },
+    {
+      "id": "sm_ejvqk6dhck43",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "coop-stickers.png",
+      "width": 1600,
+      "height": 1100,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#e0e0e0\",\"#c0ff40\",\"#202020\",\"#ff6020\",\"#408060\"]",
+      "bytes": 74596,
+      "created_at": 0
+    },
+    {
+      "id": "sm_25hy7d16wive",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "zine-1.png",
+      "width": 1600,
+      "height": 2400,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffe040\",\"#a08040\",\"#e04020\",\"#c0a040\",\"#e0c040\"]",
+      "bytes": 55562,
+      "created_at": 0
+    },
+    {
+      "id": "sm_87ez68tqzcdg",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "zine-2.png",
+      "width": 1600,
+      "height": 2400,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#80c0ff\",\"#a0c0ff\",\"#c0e0ff\",\"#a0e0ff\",\"#80a0e0\"]",
+      "bytes": 93762,
+      "created_at": 0
+    },
+    {
+      "id": "sm_oxojfaylzz2x",
+      "site_id": "sample_felix-osei",
+      "kind": "image",
+      "filename": "zine-3.png",
+      "width": 1600,
+      "height": 2400,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#204040\",\"#202040\",\"#404040\",\"#606060\",\"#808080\"]",
+      "bytes": 120962,
+      "created_at": 0
+    }
+  ]
+}

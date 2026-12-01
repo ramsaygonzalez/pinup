@@ -73,7 +73,10 @@ export function Paragraphs({ items, class: cls }: { items: string[]; class?: str
 export function ContactForm({ view, class: cls, button = 'Send message' }: { view: SiteView; class?: string; button?: string }) {
   if (!view.content.contact.enabled) return null;
   if (!view.contactAction) {
-    return <p class={`${cls ?? ''} contact-off`}>The contact form switches on when your site is published.</p>;
+    const text = view.base.startsWith('/samples/')
+      ? 'This is a sample site, so the contact form is switched off.'
+      : 'The contact form switches on when your site is published.';
+    return <p class={`${cls ?? ''} contact-off`}>{text}</p>;
   }
   const first = view.content.person.name.split(' ')[0] || 'me';
   return (
