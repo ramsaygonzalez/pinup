@@ -60,14 +60,13 @@
     "DEV_MODE": "false"
   },
 
-  // wallspace.site itself, and student subdomains (needs a proxied "*" DNS record).
-  // Once Cloudflare for SaaS is enabled on the zone (LAUNCH.md step 4), replace the
-  // second route with { "pattern": "*/*", "zone_name": "wallspace.site" } so that
-  // students' own domains (fallback origin customers.wallspace.site) reach the Worker
-  // too. Cloudflare refuses "*/*" until SaaS is on.
+  // wallspace.site itself, then everything else on the zone: student
+  // subdomains (proxied "*" DNS record) and students' own domains, which
+  // reach this zone through Cloudflare for SaaS (fallback origin
+  // customers.wallspace.site). See LAUNCH.md.
   "routes": [
     { "pattern": "wallspace.site", "custom_domain": true },
-    { "pattern": "*.wallspace.site/*", "zone_name": "wallspace.site" }
+    { "pattern": "*/*", "zone_name": "wallspace.site" }
   ],
 
   // Local development: without this, wrangler dev sends every request to the
