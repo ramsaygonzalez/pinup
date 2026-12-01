@@ -125,7 +125,7 @@ function Footer({ env }: { env: Env }) {
           <a href="/privacy">Privacy</a>
           <a href={`mailto:${env.SUPPORT_EMAIL}`}>{env.SUPPORT_EMAIL}</a>
         </nav>
-        <p class="foot-small">© {year} {env.BRAND_NAME}.</p>
+        <p class="foot-small">© {year} {env.COMPANY_NAME}. {env.BRAND_NAME} is a product of {env.COMPANY_NAME}.</p>
       </div>
     </footer>
   );

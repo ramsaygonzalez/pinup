@@ -14,7 +14,7 @@ import { marketing } from '../src/routes/marketing.tsx';
 import { sampleResponse } from '../src/routes/sites.tsx';
 
 const env = (over: Partial<Env> = {}) => ({
-  BRAND_NAME: 'Wallspace', APP_HOST: 'wallspace.example', SITES_DOMAIN: 'wallspace.example', SUPPORT_EMAIL: 'hello@wallspace.example',
+  BRAND_NAME: 'Wallspace', COMPANY_NAME: 'Colabra Labs LLC', APP_HOST: 'wallspace.example', SITES_DOMAIN: 'wallspace.example', SUPPORT_EMAIL: 'hello@wallspace.example',
   EMAIL_FROM: 'hello@wallspace.example', ADMIN_EMAILS: 'boss@example.com', DEV_MODE: 'false', ...over,
 }) as unknown as Env;
 

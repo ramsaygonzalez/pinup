@@ -400,7 +400,7 @@ marketing.get('/terms', (c) => {
   const mail = <a href={`mailto:${env.SUPPORT_EMAIL}`}>{env.SUPPORT_EMAIL}</a>;
   return pageResponse(
     <Legal env={env} title="Terms of use" path="/terms" updated={UPDATED} description={`The rules for using ${b}, in plain English.`}>
-      <p class="lede">These terms are the agreement between you and {b} (“we”, “us”) when you use our website and app. We have tried to keep them short and plain. By making an account or publishing a site, you agree to them.</p>
+      <p class="lede">These terms are the agreement between you and {env.COMPANY_NAME}, which runs {b} (“we”, “us”), when you use our website and app. We have tried to keep them short and plain. By making an account or publishing a site, you agree to them.</p>
 
       <h2>What {b} does</h2>
       <p>{b} helps you make a portfolio website. You upload your résumé and pictures of your work, we use AI to draft the writing and the design, you edit it, and if you pay for a plan we host it on the internet for you.</p>
@@ -445,7 +445,7 @@ marketing.get('/terms', (c) => {
 
       <h2>The legal part</h2>
       <p>We work hard to keep {b} running, but it is provided “as is”, without warranties of any kind. To the extent the law allows, we are not responsible for indirect losses, and our total responsibility to you is limited to what you paid us in the 12 months before the problem. Nothing here limits rights you have under consumer protection laws.</p>
-      <p>These terms are governed by the laws of the United States and the state where {b} is based. If we change these terms in a way that matters, we will tell you by email or in the app before the change takes effect.</p>
+      <p>These terms are governed by the laws of the United States and the state where {env.COMPANY_NAME} is organized. If we change these terms in a way that matters, we will tell you by email or in the app before the change takes effect.</p>
 
       <h2>Contact</h2>
       <p>Questions about these terms? Email {mail}.</p>
@@ -460,6 +460,7 @@ marketing.get('/privacy', (c) => {
   return pageResponse(
     <Legal env={env} title="Privacy" path="/privacy" updated={UPDATED} description={`What ${b} collects, why, who helps us process it, and how to delete it.`}>
       <p class="lede">The short version: we collect what we need to make and host your site, we never sell it, and you can delete it whenever you like.</p>
+      <p>{b} is run by {env.COMPANY_NAME} (“we”, “us”), which is responsible for the information described here.</p>
 
       <h2>What we collect</h2>
       <ul>

@@ -45,6 +45,8 @@
 
   "vars": {
     "BRAND_NAME": "Wallspace",
+    // The business that runs Wallspace, named in the terms, privacy page and footer.
+    "COMPANY_NAME": "Colabra Labs LLC",
     // The app lives at APP_HOST; student sites at <name>.SITES_DOMAIN
     // (e.g. maya.wallspace.site). Here both are the same domain.
     "APP_HOST": "wallspace.site",

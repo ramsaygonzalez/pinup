@@ -23,6 +23,8 @@ export interface Env {
   DRAFT_LIMITER?: RateLimit;
 
   BRAND_NAME: string;
+  /** The legal business behind the product, named in the terms, privacy page and footer. */
+  COMPANY_NAME: string;
   APP_HOST: string;
   SITES_DOMAIN: string;
   SUPPORT_EMAIL: string;

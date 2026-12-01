@@ -108,5 +108,5 @@ With Stripe in test mode (card `4242 4242 4242 4242`, any future date, any CVC):
 ## 8. Before you take real money
 
 - Have a lawyer read `/terms` and `/privacy` (drafts written for you).
-- Decide whose name the business is in (sole proprietor or an LLC); Stripe asks.
+- Business: Wallspace is run by **Colabra Labs LLC** (named in the terms, privacy page and footer). Use it for Stripe.
 - Set up a support inbox (step 3.2) and check it.

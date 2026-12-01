@@ -26,6 +26,7 @@ setup checklist, and `docs/community.md` for phase 2.
   design, fonts (Poppins, DM Sans, DM Mono), layouts and content must stay unique to her.
 - **Pricing** (`src/config.ts`): free to build and preview with 2 AI drafts; Starter
   $49/yr; Pro $99/yr with their own domain; Signature $99/yr + $150 design review.
+- **Business: Colabra Labs LLC** runs Wallspace (`COMPANY_NAME` in `wrangler.jsonc`; named in the terms, privacy page and footer).
 - **Students can delete their whole account** (Your sites → Delete my account).
 - Stack: one Cloudflare Worker (Hono), D1, R2, Workflows, Email Service; Stripe;
   Claude API (`claude-opus-5-5`) behind Wallspace AI.
