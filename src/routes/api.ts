@@ -2,8 +2,9 @@
 // is in src/shared/api.ts; keep the two in step.
 import { Hono, type MiddlewareHandler } from 'hono';
 import { LIMITS, PLAN_ORDER, PLANS, type PlanId } from '../config.ts';
-import { describeDesign, FONTS, generateDesign, LAYOUT, normalizeDesign, PAIRINGS, TYPE } from '../content/design.ts';
-import { referencedAssets, siteContentSchema, slugify, uniqueIds, type SiteContent } from '../content/schema.ts';
+import { cleanContent } from '../content/clean.ts';
+import { describeDesign, FONTS, generateDesign, LAYOUT, PAIRINGS, TYPE } from '../content/design.ts';
+import { referencedAssets, siteContentSchema, type SiteContent } from '../content/schema.ts';
 import { appOrigin, isDev } from '../env.ts';
 import { finishSignIn, isAdmin, signOut, startSignIn, type AppEnv, type Ctx } from '../lib/auth.ts';
 import { newId } from '../lib/crypto.ts';
@@ -184,32 +185,10 @@ api.post('/sites', signedIn, async (c) => {
 
 api.get('/sites/:id', ownSite, async (c) => c.json({ ok: true, site: await detail(c, c.get('site')) }));
 
-/**
- * Cleans content before saving: project addresses made unique, image
- * references limited to this site's own uploads, and the design guarded.
- */
-export function cleanContent(content: SiteContent, assets: db.AssetRow[]): SiteContent {
-  const images = new Set(assets.filter((a) => a.kind !== 'resume').map((a) => a.id));
-  const resumes = new Set(assets.filter((a) => a.kind === 'resume').map((a) => a.id));
-  const keep = (id: string) => (images.has(id) ? id : '');
-  const groupIds = new Set(content.groups.map((g) => g.id));
-  const projects = uniqueIds(
-    content.projects.map((p) => {
-      const gallery = p.gallery.filter((s) => images.has(s.asset));
-      const process = p.process.filter((s) => images.has(s.asset));
-      let cover = p.cover.filter((id) => images.has(id));
-      if (!cover.length) cover = [gallery[0]?.asset ?? process[0]?.asset].filter((x): x is string => !!x);
-      return { ...p, id: slugify(p.id || p.title), group: groupIds.has(p.group) ? p.group : '', gallery, process, cover };
-    }),
-  ).filter((p) => p.cover.length > 0);
-  return {
-    ...content,
-    person: { ...content.person, portrait: keep(content.person.portrait), heroImage: keep(content.person.heroImage) },
-    about: { ...content.about, resume: resumes.has(content.about.resume) ? content.about.resume : '' },
-    projects,
-    design: normalizeDesign(content.design),
-  };
-}
+export { cleanContent };
+
+/** Claude is drafting this site right now. */
+const isBuilding = async (c: Ctx, site: db.SiteRow) => site.status === 'building' || (await db.hasActiveJob(c.env.DB, site.id));
 
 function zodErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -219,7 +198,7 @@ function zodErrors(issues: { path: PropertyKey[]; message: string }[]): Record<s
 
 api.put('/sites/:id/content', ownSite, async (c) => {
   const site = c.get('site');
-  if (site.status === 'building') return fail(c, 409, 'Your site is being drafted. Try again when it is done.');
+  if (await isBuilding(c, site)) return fail(c, 409, 'Your site is being drafted. Try again when it is done.');
   const body = await readJson<{ content?: unknown }>(c);
   const parsed = siteContentSchema.safeParse(body?.content);
   if (!parsed.success) return fail(c, 422, 'Some of that could not be saved. Check the highlighted fields.', zodErrors(parsed.error.issues));
@@ -333,7 +312,7 @@ api.get('/sites/:id/resume', ownSite, async (c) => {
 type DraftAbout = { school: string; major: string; gradYear: string; goal: string; notes: string };
 
 async function startJob(c: Ctx, site: db.SiteRow, params: { kind: 'draft' | 'redesign'; about?: DraftAbout; direction?: string }) {
-  if (site.status === 'building') return fail(c, 409, 'Your site is already being drafted.');
+  if (await isBuilding(c, site)) return fail(c, 409, 'Your site is already being drafted.');
   if (site.drafts_used >= draftsAllowed(site)) {
     return fail(c, 429, site.plan
       ? 'You have used all your AI drafts for this year. You can still edit everything by hand.'
@@ -347,7 +326,8 @@ async function startJob(c: Ctx, site: db.SiteRow, params: { kind: 'draft' | 'red
   if (!images.length) return fail(c, 400, 'Add at least one image of your work first.');
   if (params.kind === 'redesign' && !db.parseContent(site.content).projects.length) return fail(c, 400, 'Draft your site first.');
   const job = await db.createJob(c.env.DB, site.id);
-  await db.setSiteStatus(c.env.DB, site.id, 'building');
+  // A published site stays live (and keeps its status) while Claude works on the draft copy.
+  if (site.status !== 'published') await db.setSiteStatus(c.env.DB, site.id, 'building');
   await db.countDraft(c.env.DB, site.id);
   try {
     await c.env.DRAFT_SITE.create({ id: job.id, params: { jobId: job.id, siteId: site.id, ...params } });
@@ -421,7 +401,7 @@ api.post('/sites/:id/publish', ownSite, async (c) => {
   const body = await readJson<{ slug?: string; plan?: string }>(c);
   const plan = String(body?.plan ?? '') as PlanId;
   if (!PLANS[plan]) return fail(c, 400, 'Please choose a plan.');
-  if (site.status === 'building') return fail(c, 409, 'Your site is being drafted. Publish it when that is done.');
+  if (await isBuilding(c, site)) return fail(c, 409, 'Your site is being drafted. Publish it when that is done.');
   if (site.status === 'suspended') return fail(c, 403, `This site is on hold. Please email ${c.env.SUPPORT_EMAIL}.`);
   const check = checkSlug(String(body?.slug ?? ''));
   if (!check.ok) return fail(c, 400, check.reason, { slug: check.reason });
@@ -465,6 +445,7 @@ api.post('/sites/:id/update-live', ownSite, async (c) => {
   if (!isPaid(site)) return fail(c, 403, 'Your plan has ended. Renew it to update your site.');
   if (site.status === 'suspended') return fail(c, 403, `This site is on hold. Please email ${c.env.SUPPORT_EMAIL}.`);
   if (!site.slug) return fail(c, 400, 'Choose an address first.');
+  if (await isBuilding(c, site)) return fail(c, 409, 'Your site is being drafted. Update it when that is done.');
   if (site.review_status === 'flagged') return fail(c, 409, 'We are taking a quick look at your site before it goes live. We will email you, usually within a day.');
   const problem = notReady(db.parseContent(site.content), site.plan!);
   if (problem) return fail(c, 400, problem);

@@ -250,6 +250,11 @@ export async function countDraft(db: D1Database, siteId: string): Promise<void> 
   await db.prepare('UPDATE sites SET drafts_used = drafts_used + 1 WHERE id = ?').bind(siteId).run();
 }
 
+/** Gives back a draft that failed, so it does not count against the student. */
+export async function refundDraft(db: D1Database, siteId: string): Promise<void> {
+  await db.prepare('UPDATE sites SET drafts_used = MAX(0, drafts_used - 1) WHERE id = ?').bind(siteId).run();
+}
+
 export async function deleteSite(db: D1Database, siteId: string): Promise<void> {
   await db.prepare('DELETE FROM sites WHERE id = ?').bind(siteId).run();
 }
@@ -312,6 +317,12 @@ export async function getJob(db: D1Database, id: string): Promise<JobRow | null>
 
 export async function latestJob(db: D1Database, siteId: string): Promise<JobRow | null> {
   return db.prepare('SELECT * FROM jobs WHERE site_id = ? ORDER BY created_at DESC LIMIT 1').bind(siteId).first<JobRow>();
+}
+
+/** Drafting is under way: the latest job is queued or running and not stale (a workflow that died). */
+export async function hasActiveJob(db: D1Database, siteId: string, staleAfterMs = 45 * 60_000): Promise<boolean> {
+  const job = await latestJob(db, siteId);
+  return !!job && (job.status === 'queued' || job.status === 'running') && Date.now() - job.updated_at < staleAfterMs;
 }
 
 export async function updateJob(db: D1Database, id: string, fields: { status?: JobStatus; step?: string; error?: string | null }): Promise<void> {
