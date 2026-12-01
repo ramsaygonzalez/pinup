@@ -76,6 +76,15 @@ export function SiteDocument({ view, page }: { view: SiteView; page: Page }) {
           {view.preview && view.base.startsWith('/preview/') && (
             <p class="preview-flag">Draft preview · only you can see this · <a href={link(view, '/')}>home</a></p>
           )}
+          {view.base.startsWith('/samples/') && (
+            <nav class="preview-flag sample-bar" aria-label={view.brand.name}>
+              <a href="/samples"><span aria-hidden="true">← </span>All samples</a>
+              <span aria-hidden="true"> · </span>
+              <span>A sample {view.brand.name} site</span>
+              <span aria-hidden="true"> · </span>
+              <a href="/start">Make yours, free</a>
+            </nav>
+          )}
           <script>{raw(SCRIPT)}</script>
         </body>
       </html>

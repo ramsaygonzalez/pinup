@@ -25,6 +25,11 @@ button, input, select, textarea { font: inherit; }
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
 }
 
+.sample-bar a { color: #fff; font-weight: 600; text-underline-offset: 3px; }
+.sample-bar a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 420px) { .sample-bar > span:nth-of-type(2), .sample-bar > span:nth-of-type(3) { display: none; } }
+body:has(.preview-flag) { padding-bottom: 64px; }
+
 .made-with { font: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Image viewer, created by the script in each page. */
