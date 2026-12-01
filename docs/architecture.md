@@ -105,8 +105,17 @@ Verified students share portfolios with their school or with every verified stud
   written as a recount in the same batch as the change. The panel beside a portfolio is a
   second small Preact bundle (`src/client/community/`, `/app/community.js`) talking to
   `/api/community/*` (`src/routes/community-api.ts`); the page works without it.
+- **Comments** (`comments`, `src/community/comments.ts`): a plain comment or a feedback
+  note with a topic, one level of replies. A comment is stored as `pending`, then screened
+  (`src/ai/screen.ts`: plain rules for contact details, then one short structured call to
+  `claude-haiku-5-5`), and becomes `visible`, `approval` (the owner approves first) or
+  `review`. **Anything not positively cleared is held**: no key, a timeout, a refusal and an
+  unreadable answer all hold. `review` comments go to Admin → Community; the portfolio's
+  owner is told a comment is being checked but never shown its text. `threadFor()` decides
+  what each viewer sees. Daily caps are counted after the pending row is stored, so they
+  cannot be raced.
 - **Blocking** (`blocks`): an owner can block anyone who left something on their work.
-  It removes that person's stickers there and makes the owner's portfolios invisible to them.
+  It removes that person's stickers there, hides their comments, and makes the owner's portfolios invisible to them.
 - **Local data:** `node tools/seed-community.mjs` fills a local dev server with students
   who have shared portfolios.
 - Uploaded images are served from unguessable addresses without a sign-in check, so

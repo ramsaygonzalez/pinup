@@ -23,6 +23,7 @@ export interface Env {
   CONTACT_LIMITER?: RateLimit;
   DRAFT_LIMITER?: RateLimit;
   STICKER_LIMITER?: RateLimit;
+  COMMENT_LIMITER?: RateLimit;
 
   BRAND_NAME: string;
   /** The legal business behind the product, named in the terms, privacy page and footer. */

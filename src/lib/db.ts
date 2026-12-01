@@ -308,6 +308,12 @@ export async function deleteUser(db: D1Database, user: Pick<UserRow, 'id' | 'ema
        WHERE id IN (SELECT site_id FROM reactions WHERE user_id = ?1)`,
     ).bind(user.id),
     db.prepare('DELETE FROM reactions WHERE user_id = ?').bind(user.id),
+    // Their comments go too. One that other people replied to stays as an empty marker, so the replies keep their place.
+    db.prepare(
+      `UPDATE comments SET status = 'deleted', body = '', owner_mark = NULL WHERE user_id = ?1
+       AND id IN (SELECT parent_id FROM comments WHERE parent_id IS NOT NULL AND user_id IS NOT ?1)`,
+    ).bind(user.id),
+    db.prepare("DELETE FROM comments WHERE user_id = ? AND status <> 'deleted'").bind(user.id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM login_codes WHERE email = ?').bind(user.email),
     db.prepare('DELETE FROM sites WHERE user_id = ?').bind(user.id),
@@ -415,7 +421,7 @@ export async function recentJobs(db: D1Database, limit = 50): Promise<JobRow[]> 
 
 export async function recordUsage(
   db: D1Database,
-  u: { siteId: string; jobId: string; purpose: string; model: string; input: number; output: number },
+  u: { siteId: string | null; jobId: string | null; purpose: string; model: string; input: number; output: number },
 ): Promise<void> {
   await db.prepare(
     'INSERT INTO ai_usage (site_id, job_id, purpose, model, input_tokens, output_tokens, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',

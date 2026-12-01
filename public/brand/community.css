@@ -249,3 +249,58 @@ li.tray-item { cursor: default; list-style: none; }
   .tray-item, .tray-item .stk-wrap, .crit-chevron { transition: none; animation: none; }
   .sheet-stk { transform: none; }
 }
+
+/* ---------- Crit notes ---------- */
+.notes { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.notes-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.notes-head .label { margin: 0; white-space: nowrap; }
+.notes-mode { min-width: 0; }
+.note:has(> .note-stamp) > .note-who { padding-right: 78px; }
+.notes-mode select, .note-report select { font: 500 13px/1.2 var(--f-body); padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; max-width: 100%; }
+.notes-checking { font-size: 13px; color: #6e4e00; background: #fff7d1; border-radius: 6px; padding: 8px 10px; margin-bottom: 12px; }
+.notes-empty, .notes-off { font-size: 14px; color: var(--ink-2); margin: 4px 0 14px; }
+
+.thread { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 12px; }
+.thread.replies { margin: 12px 0 0; padding-left: 14px; border-left: 2px solid var(--line); gap: 10px; }
+/* A note is a slip of paper; feedback carries a coloured tab that says what it is about. */
+.note { position: relative; background: var(--paper); border-radius: 4px; padding: 12px 12px 8px; font-size: 14.5px; line-height: 1.45; box-shadow: 0 1px 0 rgb(20 20 20 / 0.06); }
+.replies .note { background: #fff; box-shadow: none; padding: 2px 0 0; }
+.note-feedback { border-top: 3px solid var(--tab, var(--ink)); padding-top: 24px; }
+.topic-layout { --tab: #2f5bff; } .topic-writing { --tab: #12a36e; } .topic-images { --tab: #e9a600; } .topic-overall { --tab: #141414; }
+.note-tab { position: absolute; top: 0; left: 10px; padding: 3px 7px 3px; border-radius: 0 0 4px 4px; background: var(--tab); color: #fff; font: 700 10px/1.2 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.topic-images .note-tab { color: #141414; }
+.note-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; }
+.note-who b { font: 700 14px/1.2 var(--f-body); }
+.note-school, .note-when { color: var(--ink-2); font-size: 12px; }
+.note-owner { font: 700 10px/1 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; background: var(--ink); color: #fff; padding: 3px 5px; border-radius: 3px; }
+.note-body { margin-top: 5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-state { margin-top: 6px; font-size: 12.5px; color: #6e4e00; }
+.is-waiting { outline: 1.5px dashed #c9a400; outline-offset: -1.5px; }
+.note-gone { color: var(--ink-2); font-style: italic; font-size: 13px; padding-bottom: 4px; }
+.note-actions { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 4px; min-height: 8px; }
+.note-actions .link-btn { font-size: 12.5px; padding: 6px 0; }
+.note-actions .link-btn[aria-pressed='true'] { color: var(--ink); font-weight: 700; text-decoration: none; }
+.note-reported { font-size: 12.5px; color: var(--ink-2); padding: 6px 0; }
+/* The owner's rubber stamp on a feedback note. */
+.note-stamp { position: absolute; top: 8px; right: 8px; font: 800 10.5px/1 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 6px 3px; border: 2px solid currentColor; border-radius: 3px; transform: rotate(4deg); animation: stamp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.3); }
+.stamp-helpful { color: #2346d6; } .stamp-done { color: #0c7a52; }
+@keyframes stamp { from { transform: rotate(-6deg) scale(1.8); opacity: 0; } }
+
+.composer { display: grid; gap: 8px; }
+.composer.is-reply { margin-top: 10px; }
+.composer textarea, .note-report textarea { width: 100%; padding: 10px 11px; border: 1.5px solid var(--line); border-radius: 8px; font: 400 15px/1.45 var(--f-body); resize: vertical; background: #fff; color: var(--ink); }
+.composer textarea:focus-visible, .note-report textarea:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 1px; border-color: var(--ink); }
+.seg { display: inline-grid; grid-auto-flow: column; justify-self: start; padding: 3px; gap: 2px; border-radius: 999px; background: var(--paper-2); }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font: 600 13px/1 var(--f-body); color: var(--ink-2); cursor: pointer; }
+.seg button[aria-checked='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(20 20 20 / 0.18); }
+.topics { display: flex; flex-wrap: wrap; gap: 6px; }
+.topic-chip { border: 1.5px solid var(--line); background: #fff; padding: 6px 10px; border-radius: 6px; font: 600 12.5px/1 var(--f-body); cursor: pointer; border-top: 3px solid var(--tab); }
+.topic-chip[aria-checked='true'] { border-color: var(--ink); border-top-color: var(--tab); box-shadow: 0 2px 0 var(--ink); }
+.composer-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.composer-count { margin-right: auto; font: 500 12px/1 var(--f-mono); color: var(--ink-2); }
+.composer-note { font-size: 12.5px; color: var(--ink-2); min-height: 1.2em; }
+.composer .btn:disabled { opacity: 0.6; }
+.note-report { display: grid; gap: 8px; margin: 8px 0 4px; padding: 10px; background: #fff; border-radius: 6px; font-size: 13px; }
+.note-report label { display: grid; gap: 4px; font-weight: 600; }
+.where-n { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .note-stamp { animation: none; transform: none; } }

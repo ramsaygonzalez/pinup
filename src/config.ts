@@ -109,6 +109,9 @@ export const LIMITS = {
   codesPerIpPerHour: 200,
   /** School codes one inbox can be sent in an hour (it may not belong to the person asking). */
   schoolCodesPerInboxPerHour: 4,
+  /** Comments one student can post in a day, and in their first day after confirming their school. */
+  commentsPerDay: 40,
+  commentsFirstDay: 10,
   /** Sessions last this long. */
   sessionDays: 30,
 };

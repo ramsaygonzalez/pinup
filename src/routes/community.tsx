@@ -8,12 +8,12 @@ import { Hono } from 'hono';
 import { raw } from 'hono/html';
 import { entry, type Entry } from '../community/access.ts';
 import { buildCard, parseCard, type SiteCard } from '../community/card.ts';
+import { countsForSites } from '../community/comments.ts';
 import * as cdb from '../community/db.ts';
 import { DISCIPLINES, disciplineLabel, isDiscipline } from '../community/disciplines.ts';
-import { visibleSite } from '../community/load.ts';
+import { critFor, visibleSite } from '../community/load.ts';
 import { displayName } from '../community/schools.ts';
 import { noStickers, STICKER_KINDS, STICKERS, stickerSvg, stickerWord, totalStickers, type StickerCounts, type StickerKind } from '../community/stickers.ts';
-import { cannotReact } from '../community/access.ts';
 import { assetVersion } from '../env.ts';
 import type { CritState } from '../shared/api.ts';
 import { fontFaces, getFont } from '../content/design.ts';
@@ -87,6 +87,8 @@ interface SheetProps {
   eager?: boolean;
   note?: string;
   stickers?: StickerCounts;
+  /** Notes everyone can see on this portfolio. */
+  notes?: number;
 }
 
 /** Up to `max` stickers to draw for these counts, the kinds taking turns so each one that was given shows. */
@@ -102,7 +104,7 @@ function stickerPile(counts: StickerCounts, max: number): StickerKind[] {
 }
 
 /** One portfolio pinned to the Wall, on its owner's paper, in their colours and their display font. */
-function Sheet({ id, href, card, name, school, discipline, src, eager, note, stickers }: SheetProps) {
+function Sheet({ id, href, card, name, school, discipline, src, eager, note, stickers, notes = 0 }: SheetProps) {
   const stuck = stickers ? totalStickers(stickers) : 0;
   const pile = stickers ? stickerPile(stickers, 6) : [];
   const k = card.colors;
@@ -134,6 +136,7 @@ function Sheet({ id, href, card, name, school, discipline, src, eager, note, sti
             <span>{school}</span>
             {label && <span>{label}</span>}
             <span>{card.projects} {card.projects === 1 ? 'project' : 'projects'}</span>
+            {notes > 0 && <span>{notes} {notes === 1 ? 'note' : 'notes'}</span>}
           </span>
           {note && <span class="sheet-note">{note}</span>}
         </span>
@@ -158,7 +161,7 @@ const RULES: [string, string][] = [
   ['Keep personal details out of it.', 'No phone numbers, home addresses, social handles or anything that says where someone lives or will be. That goes for your details and everyone else’s.'],
   ['No harassment, hate, sexual content or spam.', 'Not in a portfolio, not in a comment, not as a joke.'],
   ['Stay on Wallspace.', 'There are no private messages here on purpose. Do not ask people to move to another app, and only use contact details a student has chosen to show.'],
-  ['Report what worries you.', 'Every portfolio and comment has a Report link. A person on our team reads each report, usually within a day.'],
+  ['Report what worries you.', 'Every portfolio and every note has a Report link. A person on our team reads each report, usually within a day.'],
 ];
 
 function Guidelines() {
@@ -182,7 +185,8 @@ function YourControls({ env }: { env: AppEnv['Bindings'] }) {
         <li>Who sees your portfolio: nobody, verified students at your school, or every verified student. Change it any time; it takes effect at once.</li>
         <li>What they see: your work and your name as you wrote it. Your email and links stay hidden unless you switch them on. The contact form and résumé download are never shown here.</li>
         <li>What they call you: other students see your first name, last initial and school. Never your email address.</li>
-        <li>Who can take part: on your own portfolio you can see who left each sticker and block anyone. A blocked person can no longer see your portfolio, and is not told.</li>
+        <li>What is said on it: every comment is checked by Wallspace AI before anyone sees it, and anything doubtful waits for a person on our team. On your own portfolio you can hide or delete any comment, ask to approve each one first, or turn comments off.</li>
+        <li>Who can take part: you can see who left each sticker and note, and block anyone. A blocked person can no longer see your portfolio, and is not told.</li>
         <li>Leaving: set your portfolio to “Not shared”, remove your school, or delete your account from Your sites.</li>
       </ul>
       <p class="small">We can hide comments, take a portfolio out of Community, or ban an account that breaks these guidelines. Under 18? Talk to a parent or guardian before you share. Questions: <a href={`mailto:${env.SUPPORT_EMAIL}`}>{env.SUPPORT_EMAIL}</a>.</p>
@@ -238,7 +242,7 @@ function Door({ c, state }: { c: Ctx; state: Exclude<Entry, 'ok'> }) {
   const steps: [string, string][] = [
     ['Confirm your school', 'Type a code we send to your school email. You get a school badge, and only verified students can come in.'],
     ['Pin up your portfolio', 'Choose who sees it: just your school, or every verified student. Free, whether or not your site is published.'],
-    ['Trade stickers', 'Look at what other students are making and stick a sticker on what you rate, the way a class dot-votes at a crit. See what lands on yours.'],
+    ['Trade feedback', 'Look at what other students are making. Stick a sticker on what you rate, the way a class dot-votes at a crit, and leave a note on what you would try.'],
   ];
   return (
     <>
@@ -358,7 +362,10 @@ community.get('/', async (c) => {
     db.userSites(c.env.DB, user.id),
   ]);
   const cards = rows.map((r) => parseCard(r.card));
-  const stuck = await cdb.stickersForSites(c.env.DB, rows.filter((r) => r.sticker_count > 0).map((r) => r.id));
+  const [stuck, noted] = await Promise.all([
+    cdb.stickersForSites(c.env.DB, rows.filter((r) => r.sticker_count > 0).map((r) => r.id)),
+    countsForSites(c.env.DB, rows.map((r) => r.id)),
+  ]);
   const own = mine[0];
   const ownShared = !!own && own.visibility !== 'private' && !!own.card;
   const filtered = wall.scope === 'school' || !!wall.discipline;
@@ -370,7 +377,7 @@ community.get('/', async (c) => {
       <section class="wrap wall-head">
         <p class="label">{c.env.BRAND_NAME} Community</p>
         <h1>The Wall</h1>
-        <p class="lede">Portfolios pinned up by verified students{user.school_name ? `, at ${user.school_name} and everywhere else` : ''}. Open one, look around, and leave a sticker on what you rate.</p>
+        <p class="lede">Portfolios pinned up by verified students{user.school_name ? `, at ${user.school_name} and everywhere else` : ''}. Open one, look around, leave a sticker on what you rate and a note on what you would try.</p>
         <div class="wall-filters">
           <div class="chips-top">
             {viewer.school_id && (
@@ -408,7 +415,7 @@ community.get('/', async (c) => {
             const card = cards[i];
             if (!card) return null;
             return <Sheet id={r.id} href={`/community/p/${r.id}`} card={card} name={displayName(r.first_name, r.last_name)} school={r.school_name} discipline={r.discipline} src={mediaUrl}
-              eager={i < 4} note={r.id === own?.id ? 'This is yours' : r.visibility === 'school' ? 'Shared with your school' : undefined} stickers={stuck.get(r.id)} />;
+              eager={i < 4} note={r.id === own?.id ? 'This is yours' : r.visibility === 'school' ? 'Shared with your school' : undefined} stickers={stuck.get(r.id)} notes={noted.get(r.id)} />;
           })}
         </ul>
         {!rows.length && (
@@ -439,8 +446,7 @@ community.get('/p/:siteId', async (c) => {
   const token = isOwner ? '' : await formToken(c, FORM);
   const reported = c.req.query('reported');
   const vt = `view-transition-name:sheet-${site.id}`;
-  const why = cannotReact(viewer, owner);
-  const crit: CritState = { stickers: await cdb.stickerSummary(c.env.DB, site.id, viewer.id), canReact: !why, why, isOwner };
+  const crit: CritState = await critFor(c, found);
   const whole = STICKER_KINDS.reduce((sum, k) => {
     for (const counts of Object.values(crit.stickers.byTarget)) sum[k] += counts[k] ?? 0;
     return sum;
@@ -489,7 +495,7 @@ community.get('/p/:siteId', async (c) => {
       {reported && <p class="cv-note" role="status">{reported === 'again' ? 'You have already reported this portfolio. We have it.' : 'Thank you. Your report is with our team.'}</p>}
       <div class="cv-stage">
         <iframe class="cv-frame" id="portfolio" style={vt} src={`/community/site/${site.id}/`} title={`${name}’s portfolio`}></iframe>
-        <aside class="crit" id="crit" aria-label="Stickers">
+        <aside class="crit" id="crit" aria-label="Stickers and notes">
           {/* Shown until the panel's script takes over (and if it never loads). */}
           <div class="crit-static">
             <p class="label">Stickers</p>
@@ -498,7 +504,7 @@ community.get('/p/:siteId', async (c) => {
                 <li class="tray-item">{raw(stickerSvg(k, 44))}<span class="tray-label">{STICKERS[k].label}</span><span class="tray-count">{whole[k]}</span></li>
               ))}
             </ul>
-            <noscript><p class="small">Turn on JavaScript to add a sticker.</p></noscript>
+            <noscript><p class="small">Turn on JavaScript to add a sticker or read the notes.</p></noscript>
           </div>
         </aside>
       </div>

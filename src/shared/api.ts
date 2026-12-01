@@ -277,7 +277,44 @@ export interface CritState {
   /** Why not, in words for the viewer. */
   why: string | null;
   isOwner: boolean;
+  /** Comments this viewer may see, oldest first. */
+  comments: CommentView[];
+  commentsMode: 'open' | 'approval' | 'off';
+  /** Whether the viewer can start a comment (the owner can only reply), and if not, why. */
+  canComment: boolean;
+  whyNoComment: string | null;
+  /** For the owner: comments from others that are still being checked (their text is not shown to the owner). */
+  beingChecked: number;
 }
+
+/*
+ * Comments and feedback.
+ * POST   /api/community/sites/:id/comments { project, kind, topic?, body, parent? } -> { ok, crit, status }
+ * DELETE /api/community/comments/:id -> { ok, crit }            the author, the owner, or an admin
+ * POST   /api/community/comments/:id/hide | show | approve -> { ok, crit }   the owner
+ * POST   /api/community/comments/:id/mark { mark: 'helpful' | 'done' | null } -> { ok, crit }   the owner, on feedback
+ * POST   /api/community/comments/:id/report { reason, note? } -> { ok }
+ * PUT    /api/community/sites/:id/comments-mode { mode } -> { ok, crit }     the owner
+ */
+export interface CommentView {
+  id: string;
+  /** '' for the whole portfolio, else a project id. */
+  project: string;
+  parent: string | null;
+  kind: 'comment' | 'feedback';
+  topic: 'layout' | 'writing' | 'images' | 'overall' | null;
+  /** Empty for a comment that was taken away but still has replies. */
+  body: string;
+  /** pending/review: being checked. approval: waiting for the owner. hidden: hidden by the owner. deleted: taken away. */
+  status: 'pending' | 'visible' | 'review' | 'approval' | 'hidden' | 'deleted';
+  mark: 'helpful' | 'done' | null;
+  at: number;
+  author: { name: string; school: string; isOwner: boolean } | null;
+  /** Only given to the portfolio's owner, so they can block the person. */
+  authorId: string | null;
+  mine: boolean;
+}
+export interface CommentPostResponse { ok: true; crit: CritState; status: CommentView['status'] }
 export interface CritResponse { ok: true; crit: CritState }
 export interface CritPerson { id: string; name: string; school: string }
 export interface CritPeople { stuck: (CritPerson & { kinds: StickerKind[] })[]; blocked: CritPerson[] }

@@ -27,6 +27,8 @@ export const admin = new Hono<AppEnv>();
 export const AI_PRICES: Record<string, { input: number; output: number }> = {
   // US dollars per million tokens (https://platform.claude.com/docs/en/about-claude/pricing).
   'claude-opus-5-5': { input: 4, output: 20 },
+  // Screens Community comments (src/ai/screen.ts). Prompts there are far below the 100K-token threshold.
+  'claude-haiku-5-5': { input: 0.1, output: 0.5 },
 };
 const DEFAULT_PRICE = AI_PRICES['claude-opus-5-5'];
 

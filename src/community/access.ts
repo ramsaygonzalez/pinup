@@ -87,3 +87,12 @@ export function cannotReact(viewer: Viewer, owner: Owner, at = Date.now()): stri
   if (!viewer.community_joined_at) return 'Accept the Community guidelines to take part.';
   return null;
 }
+
+/** Why this viewer cannot write here, in words for the viewer. Null when they can. The owner may only reply. */
+export function cannotComment(viewer: Viewer, owner: Owner, mode: 'open' | 'approval' | 'off', isReply: boolean, at = Date.now()): string | null {
+  if (viewer.id === owner.id) return isReply ? null : 'This is your own portfolio. You can reply to notes other students leave.';
+  const why = cannotReact(viewer, owner, at);
+  if (why) return why;
+  if (mode === 'off') return 'Comments are turned off on this portfolio.';
+  return null;
+}

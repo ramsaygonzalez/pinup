@@ -49,7 +49,9 @@
     // Starting an AI draft: 3 a minute per account (each one costs money).
     { "name": "DRAFT_LIMITER", "namespace_id": "2003", "simple": { "limit": 3, "period": 60 } },
     // Community: sticking and unsticking stickers, 30 a minute per account.
-    { "name": "STICKER_LIMITER", "namespace_id": "2005", "simple": { "limit": 30, "period": 60 } }
+    { "name": "STICKER_LIMITER", "namespace_id": "2005", "simple": { "limit": 30, "period": 60 } },
+    // Community: posting comments and reports, 5 a minute per account. Daily caps are counted in the database.
+    { "name": "COMMENT_LIMITER", "namespace_id": "2006", "simple": { "limit": 5, "period": 60 } }
   ],
 
   "vars": {

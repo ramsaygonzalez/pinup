@@ -5,6 +5,7 @@ import { newId } from '../lib/crypto.ts';
 import type { SiteRow, UserRow } from '../lib/db.ts';
 import type { Env } from '../env.ts';
 import type { Owner, Viewer } from './access.ts';
+import { hideCommentsBy, removeCommentsBy } from './comments.ts';
 import { VERIFIED_FOR_MS } from './schools.ts';
 import { isStickerKind, noStickers, type StickerCounts, type StickerKind } from './stickers.ts';
 
@@ -195,6 +196,7 @@ export async function ban(db: D1Database, userId: string, emailHash: string | nu
     db.prepare('UPDATE users SET banned_at = ? WHERE id = ?').bind(t, userId),
     ...(emailHash ? [db.prepare('INSERT OR IGNORE INTO community_bans (email_hash, created_at) VALUES (?, ?)').bind(emailHash, t)] : []),
     ...removeStickersBy(db, userId),
+    removeCommentsBy(db, userId),
   ]);
 }
 
@@ -302,17 +304,21 @@ export async function isBlocked(db: D1Database, ownerId: string, viewerId: strin
   return !!(await db.prepare('SELECT 1 AS x FROM blocks WHERE owner_id = ? AND blocked_id = ?').bind(ownerId, viewerId).first());
 }
 
-/** Whether this person has stuck anything on the owner's work (the people an owner can block). */
+/** Whether this person has left a sticker or a comment on the owner's work (the people an owner can block). */
 export async function hasInteracted(db: D1Database, ownerId: string, userId: string): Promise<boolean> {
-  return !!(await db.prepare('SELECT 1 AS x FROM reactions r JOIN sites s ON s.id = r.site_id WHERE s.user_id = ? AND r.user_id = ? LIMIT 1').bind(ownerId, userId).first());
+  return !!(await db.prepare(
+    `SELECT 1 AS x FROM reactions r JOIN sites s ON s.id = r.site_id WHERE s.user_id = ?1 AND r.user_id = ?2
+     UNION ALL SELECT 1 FROM comments c JOIN sites s ON s.id = c.site_id WHERE s.user_id = ?1 AND c.user_id = ?2 LIMIT 1`,
+  ).bind(ownerId, userId).first());
 }
 
-/** Blocks a person: their stickers come off the owner's work, and they can no longer see it. */
+/** Blocks a person: their stickers come off the owner's work, their comments there are hidden, and they can no longer see it. */
 export async function block(db: D1Database, ownerId: string, blockedId: string): Promise<void> {
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO blocks (owner_id, blocked_id, created_at) VALUES (?, ?, ?)').bind(ownerId, blockedId, Date.now()),
     db.prepare('DELETE FROM reactions WHERE user_id = ?1 AND site_id IN (SELECT id FROM sites WHERE user_id = ?2)').bind(blockedId, ownerId),
     db.prepare('UPDATE sites SET sticker_count = (SELECT COUNT(*) FROM reactions r WHERE r.site_id = sites.id) WHERE user_id = ?').bind(ownerId),
+    hideCommentsBy(db, blockedId, ownerId),
   ]);
 }
 
@@ -336,4 +342,23 @@ export async function peopleFor(db: D1Database, siteId: string, ownerId: string)
     ).bind(ownerId),
   ]);
   return { stuck: stuck.results as (PersonRow & { kinds: string })[], blocked: blocked.results as PersonRow[] };
+}
+
+/* ---------- admin: comments held by screening ---------- */
+
+export interface HeldRow {
+  id: string; site_id: string; body: string; held_reason: string | null; created_at: number; kind: string; topic: string | null;
+  author_id: string | null; author_email: string | null; author_first: string | null; author_last: string | null;
+  owner_first: string | null; owner_last: string | null;
+}
+
+export async function heldComments(db: D1Database, limit = 200): Promise<HeldRow[]> {
+  const { results } = await db.prepare(
+    `SELECT c.id, c.site_id, c.body, c.held_reason, c.created_at, c.kind, c.topic,
+            a.id AS author_id, a.email AS author_email, a.first_name AS author_first, a.last_name AS author_last,
+            o.first_name AS owner_first, o.last_name AS owner_last
+     FROM comments c LEFT JOIN users a ON a.id = c.user_id JOIN sites s ON s.id = c.site_id JOIN users o ON o.id = s.user_id
+     WHERE c.status = 'review' ORDER BY c.created_at LIMIT ?`,
+  ).bind(limit).all<HeldRow>();
+  return results;
 }

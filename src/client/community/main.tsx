@@ -1,5 +1,5 @@
-// The crit panel beside a shared portfolio (/community/p/<siteId>): stick a
-// sticker on the whole portfolio or on the project you are looking at.
+// The crit panel beside a shared portfolio (/community/p/<siteId>): stickers
+// and notes on the whole portfolio or on the project you are looking at.
 //
 // The page is drawn on the server and works without this script (it shows the
 // counts). This takes over the panel, follows which project is open in the
@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { STICKER_KINDS, STICKERS, stickerSvg, stickerWord, type StickerKind } from '../../community/stickers.ts';
 import type { CritPeople, CritPeopleResponse, CritResponse, CritState } from '../../shared/api.ts';
 import { errorText, request } from '../wizard/api.ts';
+import { Notes, notesWord, visibleNotes } from './notes.tsx';
 
 interface PageData {
   siteId: string;
@@ -92,20 +93,25 @@ function Panel({ data }: { data: PageData }) {
   }
 
   const totalHere = STICKER_KINDS.reduce((n, k) => n + here[k], 0);
-  const withStickers = data.projects.map((p) => ({ ...p, n: STICKER_KINDS.reduce((sum, k) => sum + counts(p.id)[k], 0) })).filter((p) => p.n > 0);
-  const wholeN = STICKER_KINDS.reduce((sum, k) => sum + counts('')[k], 0);
+  const stuckOn = (id: string) => STICKER_KINDS.reduce((sum, k) => sum + counts(id)[k], 0);
+  // Every place with a sticker or a note, busiest first, so people can jump to it.
+  const places = [{ id: '', title: 'The whole portfolio' }, ...data.projects]
+    .map((p) => ({ ...p, stickers: stuckOn(p.id), notes: visibleNotes(crit, p.id) }))
+    .filter((p) => p.stickers + p.notes > 0);
+  const notesTotal = crit.comments.filter((c) => c.status === 'visible').length;
+  const summary = [crit.stickers.total ? stickerWord(crit.stickers.total) : '', notesTotal ? notesWord(notesTotal) : ''].filter(Boolean).join(' · ') || 'Stickers and notes';
 
   return (
     <div class={open ? 'crit-in is-open' : 'crit-in'}>
       <button type="button" class="crit-handle" aria-expanded={open} aria-controls="crit-body" onClick={() => setOpen(!open)}>
         <span class="crit-handle-pile" aria-hidden="true">{STICKER_KINDS.map((k) => <Sticker key={k} kind={k} size={26} />)}</span>
-        <span>{crit.stickers.total ? stickerWord(crit.stickers.total) : 'Stickers'}</span>
+        <span>{summary}</span>
         <span class="crit-chevron" aria-hidden="true" />
       </button>
       <div class="crit-body" id="crit-body">
-        <p class="label">Stickers on</p>
+        <p class="label">You are looking at</p>
         <h2 class="crit-target">{title}</h2>
-        {project && <p class="crit-switch"><button type="button" class="link-btn" onClick={() => go('')}>See the whole portfolio’s stickers</button></p>}
+        {project && <p class="crit-switch"><button type="button" class="link-btn" onClick={() => go('')}>Back to the whole portfolio</button></p>}
 
         <ul class="tray">
           {STICKER_KINDS.map((k) => {
@@ -136,13 +142,17 @@ function Panel({ data }: { data: PageData }) {
         {error && <p class="crit-error" role="alert">{error}</p>}
         <p class="sr" role="status" aria-live="polite">{said}</p>
 
-        {(withStickers.length > 0 || (project && wholeN > 0)) && (
+        <Notes siteId={data.siteId} ownerName={data.ownerName} target={target} where={project ? 'this project' : 'the whole portfolio'} crit={crit} setCrit={setCrit} />
+
+        {places.length > 0 && (places.length > 1 || places[0].id !== target) && (
           <div class="crit-where">
-            <p class="label">Where the stickers are</p>
+            <p class="label">Where the stickers and notes are</p>
             <ul>
-              {wholeN > 0 && <li><button type="button" class="link-btn" aria-current={target === '' ? 'true' : undefined} onClick={() => go('')}>The whole portfolio</button><span class="where-n">{wholeN}</span></li>}
-              {withStickers.sort((a, b) => b.n - a.n).map((p) => (
-                <li key={p.id}><button type="button" class="link-btn" aria-current={target === p.id ? 'true' : undefined} onClick={() => go(p.id)}>{p.title}</button><span class="where-n">{p.n}</span></li>
+              {places.sort((a, b) => b.stickers + b.notes - (a.stickers + a.notes)).map((p) => (
+                <li key={p.id}>
+                  <button type="button" class="link-btn" aria-current={target === p.id ? 'true' : undefined} onClick={() => go(p.id)}>{p.title}</button>
+                  <span class="where-n">{[p.stickers ? stickerWord(p.stickers) : '', p.notes ? notesWord(p.notes) : ''].filter(Boolean).join(' · ')}</span>
+                </li>
               ))}
             </ul>
           </div>

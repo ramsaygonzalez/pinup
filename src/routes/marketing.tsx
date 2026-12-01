@@ -434,7 +434,8 @@ marketing.get('/terms', (c) => {
         <li>To use it you confirm a school email address and agree to the <a href="/community/guidelines">Community guidelines</a>, which are part of these terms.</li>
         <li>Nothing is shared until you choose to share it. You decide whether your portfolio is seen by verified students at your school or by every verified student, and you can stop sharing at any time.</li>
         <li>When you share, other verified students can view the portfolio inside {b}. That is the only extra permission you give us; your work is still yours.</li>
-        <li>We can remove a portfolio from Community, or remove someone’s access to it, if they break the guidelines.</li>
+        <li>Comments are checked automatically before they show, and some are read by a person on our team. Each student moderates the comments on their own portfolio.</li>
+        <li>We can remove a comment or a portfolio from Community, or remove someone’s access to it, if they break the guidelines.</li>
       </ul>
 
       <h2>AI drafts</h2>
@@ -498,7 +499,7 @@ marketing.get('/privacy', (c) => {
       <h2>Who helps us</h2>
       <p>A few companies process data for us, only to provide {b}:</p>
       <ul>
-        <li><strong>Anthropic</strong> provides the AI model behind {aiName(env)}. It reads your résumé and images to draft your site.</li>
+        <li><strong>Anthropic</strong> provides the AI model behind {aiName(env)}. It reads your résumé and images to draft your site, and reads Community comments to check them before they show.</li>
         <li><strong>Stripe</strong> processes payments.</li>
         <li><strong>Cloudflare</strong> hosts the app and your site, stores your files and sends our emails.</li>
       </ul>
@@ -515,7 +516,8 @@ marketing.get('/privacy', (c) => {
         <li>On the Wall and anywhere your name appears next to others, students see your first name, last initial and school, never your email address.</li>
         <li>When you put a sticker on someone’s work, everyone who can see that portfolio sees the count. Its owner can also see that it came from you (first name, last initial and school), and can block you.</li>
         <li>Images you upload are stored at long, unguessable web addresses that are not behind a sign-in. Someone who can see your portfolio could copy an image’s address, and that address keeps working until you delete the image or your site.</li>
-        <li>If someone reports a portfolio, our team sees the report and who sent it. The person reported is not told who reported them. We keep reports so we can spot repeated problems.</li>
+        <li>Comments you write are shown to everyone who can see that portfolio, with your first name, last initial and school. Before a comment shows, it is checked automatically by {aiName(env)} (the text of the comment is sent to Anthropic for this, and nothing else about you). A comment it is unsure about is held, and a person on our team reads it. The portfolio’s owner can hide or delete comments on their portfolio, and can block you.</li>
+        <li>If someone reports a portfolio or a comment, our team sees the report and who sent it. The person reported is not told who reported them. We keep reports so we can spot repeated problems.</li>
         <li>If we remove someone’s access to Community, we keep a scrambled record of their school email address so the ban holds if they make a new account.</li>
       </ul>
 
@@ -523,7 +525,7 @@ marketing.get('/privacy', (c) => {
       <p>We use one cookie to keep you signed in. No advertising or tracking cookies. Published student sites do not set cookies.</p>
 
       <h2>Keeping and deleting your data</h2>
-      <p>We keep your information while you have an account. Deleting a site in the app deletes its content and every file you uploaded right away. “Delete my account” on the Your sites page also deletes your email address, your name and your school; you can also email {mail} from the address you sign in with and we will do it for you. Copies in backups are cleared within 30 days. We keep payment records as long as tax law requires.</p>
+      <p>We keep your information while you have an account. Deleting a site in the app deletes its content and every file you uploaded right away. “Delete my account” on the Your sites page also deletes your email address, your name, your school, and the stickers and comments you left in Community; you can also email {mail} from the address you sign in with and we will do it for you. Copies in backups are cleared within 30 days. We keep payment records as long as tax law requires.</p>
 
       <h2>Your choices</h2>
       <p>You can see and change what you have given us in the app, or ask us for a copy. You can ask us to correct or delete your information. Depending on where you live (for example California), you may have more rights; we honour them for everyone.</p>
