@@ -9,7 +9,8 @@ import { hmacSha256, newCode, newToken, safeEqual, sha256 } from './crypto.ts';
 import * as db from './db.ts';
 import { escapeHtml, sendMail } from './email.ts';
 
-export type AppEnv = { Bindings: Env; Variables: { user: db.UserRow | null } };
+/** `site` is set only by routes that load one (see ownSite in routes/api.ts). */
+export type AppEnv = { Bindings: Env; Variables: { user: db.UserRow | null; site: db.SiteRow } };
 export type Ctx = Context<AppEnv>;
 
 const COOKIE = 'pinup_session';

@@ -71,6 +71,8 @@ CREATE TABLE assets (
   height      INTEGER,
   -- Image widths stored in R2, as JSON, e.g. [480,960,1600]
   variants    TEXT,
+  -- Up to 6 colours sampled from the image in the browser, as JSON. Helps Claude pick a palette.
+  colors      TEXT,
   bytes       INTEGER NOT NULL DEFAULT 0,
   created_at  INTEGER NOT NULL
 );

@@ -4,6 +4,12 @@
 export interface DraftParams {
   jobId: string;
   siteId: string;
+  /** 'draft' writes the whole site; 'redesign' only makes a new design. */
+  kind: 'draft' | 'redesign';
+  /** What the student told the wizard about themselves (draft). */
+  about?: { school: string; major: string; gradYear: string; goal: string; notes: string };
+  /** Words from the student about the design they want (redesign). */
+  direction?: string;
 }
 
 export interface Env {
@@ -30,6 +36,8 @@ export interface Env {
   STRIPE_WEBHOOK_SECRET?: string;
   CF_API_TOKEN?: string;
   CF_ZONE_ID?: string;
+  /** Where students point custom domains (CNAME). Defaults to customers.<SITES_DOMAIN>. */
+  CNAME_TARGET?: string;
 }
 
 export const isDev = (env: Env) => env.DEV_MODE === 'true';

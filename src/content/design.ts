@@ -337,6 +337,20 @@ export function generateDesign(seed: number, hints: { colors?: string[]; hasFeat
   });
 }
 
+const FEEL_WORDS: Record<string, string> = {
+  hero: '', name: 'your name set large', statement: 'your intro as the headline', feature: 'a big featured image', split: 'your name beside an image', minimal: 'a quiet header that gets straight to the work',
+};
+
+/** A plain description of a design, used as the note for designs made without Claude. */
+export function describeDesign(d: Design): string {
+  const display = getFont(d.fonts.display);
+  const body = getFont(d.fonts.body);
+  const ground = isDark(d.colors.background) ? 'a dark ground' : 'a light ground';
+  const work = { grid: 'an even grid', masonry: 'columns that keep each image its natural shape', index: 'a numbered index', stack: 'one big project at a time', rows: 'rows that pair each image with its story' }[d.layout.work];
+  const pair = display && body && display.id !== body.id ? `${display.family} for headlines and ${body.family} for reading` : `${display?.family ?? 'One typeface'} throughout`;
+  return `A quick shuffle: ${pair}, on ${ground} with your accent colour, opening with ${FEEL_WORDS[d.layout.hero]}, and your projects in ${work}.`;
+}
+
 function chroma(h: string): number {
   const [r, g, b] = parseHex(h);
   const max = Math.max(r, g, b);

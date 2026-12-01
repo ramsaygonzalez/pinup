@@ -48,6 +48,7 @@ export interface AssetRow {
   width: number | null;
   height: number | null;
   variants: string | null;
+  colors: string | null;
   bytes: number;
   created_at: number;
 }
@@ -264,8 +265,8 @@ export async function allSites(db: D1Database, limit = 200): Promise<(SiteRow & 
 
 export async function addAsset(db: D1Database, a: AssetRow): Promise<void> {
   await db.prepare(
-    'INSERT INTO assets (id, site_id, kind, filename, width, height, variants, bytes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
-  ).bind(a.id, a.site_id, a.kind, a.filename, a.width, a.height, a.variants, a.bytes, a.created_at).run();
+    'INSERT INTO assets (id, site_id, kind, filename, width, height, variants, colors, bytes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  ).bind(a.id, a.site_id, a.kind, a.filename, a.width, a.height, a.variants, a.colors, a.bytes, a.created_at).run();
 }
 
 export async function siteAssets(db: D1Database, siteId: string): Promise<AssetRow[]> {
@@ -318,6 +319,15 @@ export async function updateJob(db: D1Database, id: string, fields: { status?: J
   if (!job) return;
   await db.prepare('UPDATE jobs SET status = ?, step = ?, error = ?, updated_at = ? WHERE id = ?')
     .bind(fields.status ?? job.status, fields.step ?? job.step, fields.error === undefined ? job.error : fields.error, now(), id).run();
+}
+
+export function assetColors(a: Pick<AssetRow, 'colors'>): string[] {
+  try {
+    const v = JSON.parse(a.colors ?? '[]');
+    return Array.isArray(v) ? v.filter((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function recentJobs(db: D1Database, limit = 50): Promise<JobRow[]> {

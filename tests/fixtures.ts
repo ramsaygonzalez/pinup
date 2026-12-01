@@ -4,7 +4,7 @@ import type { AssetRow } from '../src/lib/db.ts';
 
 export const assets: AssetRow[] = ['a_1111aaaa', 'a_2222bbbb', 'a_3333cccc', 'a_4444dddd', 'a_5555eeee'].map((id, i) => ({
   id, site_id: 'st_test', kind: i === 4 ? 'portrait' : 'image', filename: `${id}.jpg`, width: 1600, height: i % 2 ? 1200 : 900,
-  variants: '[480,960,1600]', bytes: 1000, created_at: 0,
+  variants: '[480,960,1600]', colors: null, bytes: 1000, created_at: 0,
 }));
 
 export function sampleContent(): SiteContent {
