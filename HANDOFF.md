@@ -39,6 +39,27 @@ Everything in the first handoff's "Not done" list is now built, on branch
 Fixed along the way: static files 500ed (immutable headers in the worker middleware);
 a redesign took a published site offline; a dead workflow could lock a site.
 
+## First deploy (next session, on the "Wallspace" cloud environment)
+
+The owner stores the Cloudflare API token as a network secret for `api.cloudflare.com`
+on the Wallspace environment, so the proxy adds it to every request; wrangler only
+needs a placeholder. Run from `pinup/`:
+
+```bash
+export CLOUDFLARE_API_TOKEN=placeholder-the-proxy-replaces-it
+npx wrangler whoami                                   # confirms the token and shows the account id
+npx wrangler d1 create wallspace                      # put the printed database_id into wrangler.jsonc d1_databases
+npx wrangler r2 bucket create wallspace-files
+npm run deploy                                        # build, remote migrations, deploy (routes + custom domain)
+openssl rand -hex 32 | npx wrangler secret put SESSION_SECRET
+```
+
+Then add two proxied DNS records on the wallspace.site zone (AAAA `100::`): `*` (student
+subdomains) and `customers` (fallback origin for students' own domains), through the
+Cloudflare API (`POST /zones/<zone id>/dns_records`). Check `https://wallspace.site/` loads.
+The owner then sets ADMIN_EMAILS, ANTHROPIC_API_KEY, STRIPE_* and CF_* secrets in the
+dashboard (LAUNCH.md).
+
 ## Still to do
 
 1. **Owner setup and first deploy: see `LAUNCH.md`.** Once the domains are known, fill in
