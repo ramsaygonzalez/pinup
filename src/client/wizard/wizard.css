@@ -2,41 +2,25 @@
    Paper wall, white cards with a pushpin, ink text, pushpin red, a little cobalt. */
 
 :root {
-  --paper: #f4f1ea;
-  --paper-2: #ebe6db;
-  --ink: #141414;
-  --ink-2: #4a4740;      /* 8.6:1 on paper */
-  --muted: #5f5b53;      /* 6.1:1 on paper, 6.6:1 on white */
-  --line: #d9d3c6;
-  --line-strong: #b9b1a1;
-  --card: #ffffff;
-  --red: #ff4a1c;        /* pins, dots and large shapes */
-  --red-text: #c22f08;   /* red used for text: 5.6:1 on white */
-  --red-deep: #a82806;
-  --blue: #2f5bff;
-  --blue-text: #2346d6;  /* 6.6:1 on white */
-  --green-text: #1f6b3a;
+  /* Shared tokens come from /brand/tokens.css (loaded first). These are the wizard's own
+     names for some of them, and a few it alone needs. */
+  --blue: var(--cobalt);
+  --blue-text: var(--cobalt-text);
+  --f-text: var(--f-body);
+  --radius-sm: 6px;
   --warn-bg: #fff4d6;
   --error-bg: #fff0eb;
   --ok-bg: #eaf6ee;
   --info-bg: #eef2ff;
-  --f-head: 'Bricolage Grotesque', 'Inter Tight', system-ui, sans-serif;
-  --f-text: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --radius: 10px;
-  --radius-sm: 6px;
-  --shadow: 0 1px 0 rgba(20, 20, 20, 0.04), 0 10px 24px -14px rgba(20, 20, 20, 0.28);
-  --shadow-lift: 0 2px 0 rgba(20, 20, 20, 0.04), 0 18px 34px -16px rgba(20, 20, 20, 0.35);
-  --focus: 0 0 0 3px var(--paper), 0 0 0 5px var(--blue);
+  --focus: 0 0 0 3px var(--paper), 0 0 0 5px var(--cobalt);
   --gutter: clamp(16px, 4vw, 40px);
-  color-scheme: light;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--paper);
   color: var(--ink);
   font: 400 1rem/1.55 var(--f-text);
   -webkit-font-smoothing: antialiased;

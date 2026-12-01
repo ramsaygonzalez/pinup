@@ -3,7 +3,7 @@
 // only where the content and images come from differs.
 import { raw } from 'hono/html';
 import { PLANS } from '../config.ts';
-import { normalizeDesign } from '../content/design.ts';
+import { normalizeDesign, type Design } from '../content/design.ts';
 import type { SiteContent } from '../content/schema.ts';
 import { appOrigin, scheme, type Env } from '../env.ts';
 import { buildContactEmail, parseSubmission } from '../lib/contact.ts';
@@ -48,6 +48,7 @@ interface ViewFor {
   /** Leave out the "Made with Wallspace" link whatever the plan. */
   noBadge?: boolean;
   newTabLinks?: boolean;
+  embed?: boolean;
 }
 
 function viewFor(env: Env, o: ViewFor) {
@@ -63,6 +64,7 @@ function viewFor(env: Env, o: ViewFor) {
     contactAction: o.contactAction,
     preview: o.preview,
     newTabLinks: o.newTabLinks,
+    embed: o.embed,
   });
 }
 
@@ -257,10 +259,35 @@ export async function pathSiteResponse(env: Env, slug: string, rest: string, ori
   return sitePageResponse(view, rest || '/', { 'Cache-Control': 'public, max-age=60' });
 }
 
+/**
+ * How the home page's live demo asks for a sample: the same student's work
+ * under another design, optionally with the visitor's own name on it.
+ */
+export interface SampleVariant {
+  /** Use this design instead of the sample's own. */
+  design?: Design;
+  /** Shown in place of the sample student's name. */
+  name?: string;
+  /** No "sample site" bar: the page is being shown inside the home page's frame. */
+  embed?: boolean;
+}
+
 /** A sample site (a made-up student), at /samples/<id>/... */
-export function sampleResponse(env: Env, sample: { content: SiteContent; assets: db.AssetRow[]; mediaUrl: (id: string, w: number) => string }, id: string, rest: string, origin: string): Response {
+export function sampleResponse(env: Env, sample: { content: SiteContent; assets: db.AssetRow[]; mediaUrl: (id: string, w: number) => string }, id: string, rest: string, origin: string, variant: SampleVariant = {}): Response {
+  let content = sample.content;
+  if (variant.design || variant.name) {
+    content = structuredClone(sample.content);
+    if (variant.design) content.design = normalizeDesign(variant.design);
+    if (variant.name) {
+      const full = content.person.name;
+      const was = full.split(' ')[0];
+      content.person.name = variant.name;
+      if (was) content.about.greeting = content.about.greeting.replace(was, variant.name.split(' ')[0]);
+      if (full) content.seo.description = content.seo.description.replaceAll(full, variant.name);
+    }
+  }
   const view = viewFor(env, {
-    content: sample.content,
+    content,
     assets: sample.assets,
     base: `/samples/${id}`,
     origin,
@@ -268,6 +295,7 @@ export function sampleResponse(env: Env, sample: { content: SiteContent; assets:
     plan: 'pro',
     contactAction: null,
     mediaUrl: sample.mediaUrl,
+    embed: variant.embed,
   });
   return sitePageResponse(view, rest || '/', { 'Cache-Control': 'public, max-age=300' });
 }

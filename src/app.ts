@@ -9,7 +9,7 @@ import { api } from './routes/api.ts';
 import { community } from './routes/community.tsx';
 import { marketing } from './routes/marketing.tsx';
 import { serveMedia } from './routes/media.ts';
-import { getSample } from './content/samples.ts';
+import { getSample, sampleVariant } from './content/samples.ts';
 import { notice, pathSiteResponse, previewResponse, sampleResponse } from './routes/sites.tsx';
 import { stripeWebhook } from './routes/stripe.ts';
 import { wizardShell } from './routes/wizard.tsx';
@@ -51,7 +51,7 @@ app.get('/samples/:id{[a-z0-9-]+}/*', (c) => {
   const sample = getSample(id);
   if (!sample) return notice(c.env, 'Not found', 'There is no sample site at this address.', 404);
   const url = new URL(c.req.url);
-  return sampleResponse(c.env, sample, id, url.pathname.slice(`/samples/${id}`.length), url.origin);
+  return sampleResponse(c.env, sample, id, url.pathname.slice(`/samples/${id}`.length), url.origin, sampleVariant(sample, url.searchParams));
 });
 
 // The owner's draft preview. Only the owner (or an admin) can open it.

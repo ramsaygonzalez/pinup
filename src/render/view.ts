@@ -15,6 +15,7 @@ export interface ViewOptions {
   contactAction: string | null;
   preview: boolean;
   newTabLinks?: boolean;
+  embed?: boolean;
 }
 
 export function buildView(o: ViewOptions): SiteView {
@@ -47,6 +48,7 @@ export function buildView(o: ViewOptions): SiteView {
     contactAction: o.contactAction,
     preview: o.preview,
     newTabLinks: o.newTabLinks,
+    embed: o.embed,
     year: new Date().getFullYear(),
   };
 }

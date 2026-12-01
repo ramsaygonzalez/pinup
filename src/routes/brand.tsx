@@ -75,7 +75,7 @@ export function SampleImage({ sample, asset, sizes, eager, alt = '' }: { sample:
 /** A screenshot of a sample site's home page (made by tools/shoot-samples.mjs). */
 export const sampleShot = (id: string, width: 640 | 1280) => `/brand/samples/${id}-${width}.webp`;
 
-export function SampleShot({ sample, sizes }: { sample: Sample; sizes: string }) {
+export function SampleShot({ sample, sizes, eager }: { sample: Sample; sizes: string; eager?: boolean }) {
   return (
     <img
       src={sampleShot(sample.id, 640)}
@@ -84,7 +84,8 @@ export function SampleShot({ sample, sizes }: { sample: Sample; sizes: string })
       width={1280}
       height={1600}
       alt={`The home page of ${sample.content.person.name}’s sample site`}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
       decoding="async"
     />
   );
@@ -133,12 +134,14 @@ function Footer({ env }: { env: Env }) {
 }
 
 /** A whole Wallspace page. */
-export function Page({ env, meta, children, current, bare = false, styles = [], inlineCss, bodyClass }: {
+export function Page({ env, meta, children, current, bare = false, styles = [], scripts = [], inlineCss, bodyClass }: {
   env: Env; meta: PageMeta; children: Child; current?: string;
   /** No marketing header or footer: the page brings its own. */
   bare?: boolean;
   /** Extra stylesheets after the brand ones, e.g. '/brand/community.css'. */
   styles?: string[];
+  /** Module scripts to load, e.g. '/app/home.js'. Pages must work without them. */
+  scripts?: string[];
   /** CSS written into the page (font faces for the portfolios on the Wall). Must not contain student text. */
   inlineCss?: string;
   bodyClass?: string;
@@ -169,7 +172,10 @@ export function Page({ env, meta, children, current, bare = false, styles = [], 
           <meta property="og:image:alt" content={`${brand}: portfolio sites for college students`} />
           <meta name="twitter:card" content="summary_large_image" />
           <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+          <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="" />
+          <link rel="preload" href="/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin="" />
           <link rel="stylesheet" href={`/fonts/brand.css?v=${assetVersion(env)}`} />
+          <link rel="stylesheet" href={`/brand/tokens.css?v=${assetVersion(env)}`} />
           <link rel="stylesheet" href={`/brand/marketing.css?v=${assetVersion(env)}`} />
           {styles.map((href) => <link rel="stylesheet" href={`${href}?v=${assetVersion(env)}`} />)}
           {inlineCss && <style>{raw(inlineCss)}</style>}
@@ -179,6 +185,7 @@ export function Page({ env, meta, children, current, bare = false, styles = [], 
           {!bare && <Header env={env} current={current} />}
           <main id="main">{children}</main>
           {!bare && <Footer env={env} />}
+          {scripts.map((src) => <script type="module" src={`${src}?v=${assetVersion(env)}`}></script>)}
         </body>
       </html>
     </>

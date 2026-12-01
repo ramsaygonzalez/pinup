@@ -15,6 +15,7 @@ export function wizardShell(c: Ctx) {
         <meta name="theme-color" content="#f4f1ea" />
         <title>{`Build your portfolio · ${brand}`}</title>
         <link rel="stylesheet" href={`/fonts/brand.css?v=${v}`} />
+        <link rel="stylesheet" href={`/brand/tokens.css?v=${v}`} />
         <link rel="stylesheet" href={`/app/wizard.css?v=${v}`} />
         <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
       </head>

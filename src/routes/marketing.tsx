@@ -9,7 +9,7 @@ import { getFont } from '../content/design.ts';
 import { SAMPLES, type Sample } from '../content/samples.ts';
 import { appOrigin, type Env } from '../env.ts';
 import type { AppEnv } from '../lib/auth.ts';
-import { DraftNote, Page, pageResponse, PinCard, SampleImage, SampleShot } from './brand.tsx';
+import { DraftNote, Page, pageResponse, Pin, PinCard, SampleShot } from './brand.tsx';
 
 export const marketing = new Hono<AppEnv>();
 
@@ -168,14 +168,13 @@ function FaqList({ items }: { items: QA[] }) {
 /* ---------------- Home ---------------- */
 
 // The three pinned to the hero wall: as far apart as the samples go (architecture, graphic design, engineering).
-const HERO_SAMPLES = ['maya-torres', 'felix-osei', 'daniel-okafor'].map((id) => SAMPLES.find((s) => s.id === id)).filter((s): s is Sample => !!s);
 
 marketing.get('/', (c) => {
   const env = c.env;
   const [first] = SAMPLES;
   const low = cheapest();
   return pageResponse(
-    <Page env={env} meta={{ title: '', path: '/', description: `Upload your résumé and your work. ${aiName(env)} writes your portfolio site and designs it just for you. Free to build and preview; pay only to publish, from ${yearly(low)}.` }}>
+    <Page env={env} scripts={['/app/home.js']} meta={{ title: '', path: '/', description: `Upload your résumé and your work. ${aiName(env)} writes your portfolio site and designs it just for you. Free to build and preview; pay only to publish, from ${yearly(low)}.` }}>
       <section class="hero wrap">
         <div class="hero-text">
           <p class="label">Portfolio sites for college students</p>
@@ -188,16 +187,38 @@ marketing.get('/', (c) => {
           </div>
           <p class="small">Free to build and preview. Pay only to publish, from {yearly(low)}.</p>
         </div>
-        <ul class="hero-wall" aria-label="Sample sites">
-          {HERO_SAMPLES.map((s, i) => (
-            <PinCard tag="li" tilt={[-3, 2.5, -1.5][i % 3]} class={`wall-card wall-${i + 1}`}>
-              <a href={`/samples/${s.id}/`}>
-                <span class="wall-shot" style={`background:${s.content.design.colors.background}`}><SampleImage sample={s} sizes="(min-width: 900px) 22vw, 60vw" eager={i === 0} alt="" /></span>
-                <span class="wall-cap">{s.title.split(' · ')[0]}<span>{s.title.split(' · ')[1]}</span></span>
-              </a>
-            </PinCard>
-          ))}
-        </ul>
+        <div class="demo" data-demo data-samples={JSON.stringify(SAMPLES.map((s) => ({ id: s.id, name: s.content.person.name, field: s.title.split(' · ')[1] ?? '' })))}>
+          <div class="demo-sheet">
+            <Pin />
+            <div class="demo-stage">
+              <div class="demo-screen">
+                {/* Until the script takes over (and without it): a still of the first sample. */}
+                <a class="demo-still" href={`/samples/${first.id}/`}><SampleShot sample={first} sizes="(min-width: 900px) 46vw, 92vw" eager /></a>
+              </div>
+              <div class="demo-spec card" style="--tilt:-2.5deg" hidden>
+                <Pin color="#2f5bff" />
+                <p class="label">This design</p>
+                <p class="spec-fonts" data-spec="fonts"></p>
+                <p class="spec-swatches" data-spec="swatches" aria-hidden="true"></p>
+                <p class="spec-words" data-spec="words"></p>
+              </div>
+            </div>
+            <div class="demo-controls" hidden>
+              <label class="demo-name">
+                <span>Try it with your name</span>
+                <input type="text" name="name" maxlength={40} autocomplete="off" spellcheck={false} placeholder={first.content.person.name} />
+              </label>
+              <button type="button" class="btn demo-shuffle" data-shuffle>
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M2 5.5h3.2c1.5 0 2.9.8 3.7 2.1l2.2 3.6c.8 1.3 2.2 2.1 3.7 2.1H18M15 10.5l3 2.8-3 2.8M2 13.3h3.2c.9 0 1.7-.3 2.4-.8M11.9 6.8c.8-.8 1.8-1.3 2.9-1.3H18M15 2.7l3 2.8-3 2.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                Shuffle the design
+              </button>
+            </div>
+          </div>
+          <div class="demo-who" role="group" aria-label="Whose work" hidden>
+            {SAMPLES.map((s, i) => <button type="button" class="chip-btn" data-sample={i} aria-pressed={i === 0}>{s.title.split(' · ')[1]}</button>)}
+          </div>
+          <p class="demo-caption">The same work, designed over and over by the engine that will design yours. <a href="/samples">See the four sample sites</a>.</p>
+        </div>
       </section>
 
       <section class="band" aria-labelledby="how-h">

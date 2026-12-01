@@ -1,0 +1,54 @@
+/* Wallspace's design tokens: one source for the marketing pages, the wizard,
+   the admin pages and Community. Student sites never load this; each of them
+   has its own design.
+
+   The idea behind all of it: work pinned to a studio wall. Paper ground, white
+   sheets, ink, one pushpin red, a little cobalt. Light comes from the top
+   left, so every shadow falls down and slightly right. */
+
+:root {
+  /* Colour */
+  --paper: #f4f1ea;
+  --paper-2: #ebe6db;
+  --ink: #141414;
+  --ink-2: #4a4740;        /* secondary text: 8.6:1 on paper */
+  --muted: #5f5b53;        /* quiet text: 6.1:1 on paper, 6.6:1 on white */
+  --line: #d9d3c6;
+  --line-strong: #b9b1a1;
+  --card: #ffffff;
+  --red: #ff4a1c;          /* pins, dots and large shapes */
+  --red-text: #c22f08;     /* red used for text: 5.3:1 on paper */
+  --red-deep: #a82806;
+  --cobalt: #2f5bff;       /* used sparingly: focus, the school stamp, links in forms */
+  --cobalt-text: #2346d6;  /* 6.6:1 on white */
+  --green-text: #1f6b3a;
+  --tape: #ffe98a;         /* masking tape, sticky notes */
+
+  /* Type */
+  --f-head: 'Bricolage Grotesque', 'Inter Tight', system-ui, sans-serif;
+  --f-body: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Shape */
+  --radius-sheet: 4px;     /* paper: sheets, notes */
+  --radius: 8px;           /* cards and panels */
+  --radius-pill: 999px;
+
+  /* Light from the top left */
+  --shadow: 1px 1px 1px rgb(20 20 20 / 0.05), 3px 12px 24px -14px rgb(20 20 20 / 0.34);
+  --shadow-lift: 1px 2px 2px rgb(20 20 20 / 0.06), 6px 22px 36px -18px rgb(20 20 20 / 0.42);
+
+  /* Motion: things on a wall settle with a little spring */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1.25);
+
+  --wrap: 1180px;
+  --gutter: clamp(18px, 4vw, 40px);
+  color-scheme: light;
+}
+
+/* A very fine paper grain over the ground colour, so flat areas do not look like a screen. */
+body {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0 0.08 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}

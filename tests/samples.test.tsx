@@ -12,7 +12,8 @@ import { assetVariants, type UserRow } from '../src/lib/db.ts';
 import { admin, aiCost } from '../src/routes/admin.tsx';
 import { marketing } from '../src/routes/marketing.tsx';
 import { sampleResponse } from '../src/routes/sites.tsx';
-import { makeUser } from './helpers.ts';
+import { app } from '../src/app.ts';
+import { makeEnv, makeUser } from './helpers.ts';
 
 const env = (over: Partial<Env> = {}) => ({
   BRAND_NAME: 'Wallspace', COMPANY_NAME: 'Colabra Labs LLC', APP_HOST: 'wallspace.example', SITES_DOMAIN: 'wallspace.example', SUPPORT_EMAIL: 'hello@wallspace.example',
@@ -171,5 +172,44 @@ describe('admin', () => {
 describe('sample screenshots', () => {
   it('exist for every sample (run tools/shoot-samples.mjs after changing a sample)', () => {
     for (const s of SAMPLES) for (const w of [640, 1280]) expect(fs.existsSync(`public/brand/samples/${s.id}-${w}.webp`), `${s.id}-${w}`).toBe(true);
+  });
+});
+
+describe('the home page’s live demo', () => {
+  const at = (path: string) => app.request(`https://wallspace.example${path}`, {}, makeEnv());
+
+  it('shows a sample under another sample’s design, a freshly made one, or with the visitor’s name', async () => {
+    const own = await (await at('/samples/maya-torres/')).text();
+    const asFelix = await (await at('/samples/maya-torres/?as=felix-osei&embed=1')).text();
+    expect(asFelix).toContain('Maya Torres');
+    expect(asFelix).toContain("'Dela Gothic One'"); // Felix's display face
+    expect(own).not.toContain("'Dela Gothic One'");
+    expect(own).toContain('All samples');
+    expect(asFelix).not.toContain('All samples'); // no bar inside the home page's frame
+
+    const a = await (await at('/samples/maya-torres/?d=1234')).text();
+    const b = await (await at('/samples/maya-torres/?d=98765')).text();
+    expect(a).not.toBe(b);
+    expect(await (await at('/samples/maya-torres/?d=1234')).text()).toBe(a); // the same number gives the same design
+
+    const named = await (await at('/samples/felix-osei/?name=Ada%20Lovelace')).text();
+    expect(named).toContain('Ada Lovelace');
+    expect(named).not.toContain('Felix Osei');
+  });
+
+  it('ignores anything that is not a plain name or a known design', async () => {
+    const own = await (await at('/samples/maya-torres/')).text();
+    for (const q of ['?name=%3Cscript%3Ealert(1)%3C/script%3E', '?name=http://evil.example', '?name=' + 'a'.repeat(60), '?as=nobody', '?as=maya-torres', '?d=abc', '?d=-5', '?d=1e99']) {
+      const html = await (await at(`/samples/maya-torres/${q}`)).text();
+      expect(html, q).toBe(own);
+    }
+  });
+
+  it('puts the demo on the home page with a still image for when scripts are off', async () => {
+    const html = await (await at('/')).text();
+    expect(html).toContain('data-demo');
+    expect(html).toContain('/brand/samples/maya-torres-640.webp');
+    expect(html).toMatch(/src="\/app\/home\.js\?v=\w+"/);
+    expect(html).toContain('/brand/tokens.css');
   });
 });

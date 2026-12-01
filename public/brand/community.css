@@ -5,10 +5,7 @@
    paper, in their colours, with their name in their own display font, held
    up by a pin in their accent colour. */
 
-/* Pages glide into each other; a sheet grows into the portfolio it opens. */
-@view-transition { navigation: auto; }
-::view-transition-group(*) { animation-duration: 0.38s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+/* Page-to-page transitions are set up in marketing.css; a sheet grows into the portfolio it opens. */
 
 /* ---------- School stamp ---------- */
 .stamp {

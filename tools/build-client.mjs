@@ -9,8 +9,8 @@ fs.copyFileSync('src/client/wizard/wizard.css', 'public/app/wizard.css');
 fs.copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs', 'public/app/pdf.worker.min.mjs');
 
 const options = {
-  // wizard: the student wizard. community: the crit panel on a shared portfolio.
-  entryPoints: { wizard: 'src/client/wizard/main.tsx', community: 'src/client/community/main.tsx' },
+  // wizard: the student wizard. community: the crit panel on a shared portfolio. home: the live demo on the home page.
+  entryPoints: { wizard: 'src/client/wizard/main.tsx', community: 'src/client/community/main.tsx', home: 'src/client/home/main.ts' },
   outdir: 'public/app',
   bundle: true,
   format: 'esm',
