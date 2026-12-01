@@ -54,7 +54,11 @@ export function makeEnv(over: Partial<Env> = {}): TestEnv {
 }
 
 export function makeUser(over: Partial<UserRow> = {}): UserRow {
-  return { id: 'us_test', email: 'student@example.com', name: 'Test Student', created_at: 0, ...over };
+  return {
+    id: 'us_test', email: 'student@example.com', name: 'Test Student', created_at: 0,
+    first_name: null, last_name: null, school_id: null, school_email: null, school_verified_at: null,
+    community_joined_at: null, banned_at: null, school_name: null, ...over,
+  };
 }
 
 /** A browser: remembers its session cookie and sends the header and Origin the wizard sends. */

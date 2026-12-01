@@ -281,6 +281,26 @@ legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
 
 .site-cards { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
 .danger-zone { margin-top: 56px; max-width: 620px; }
+
+/* ---------- school badge & Community card ---------- */
+
+/* A stamp: the school's name, inked in cobalt. */
+.school-badge {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; vertical-align: middle;
+  font: 700 0.72rem/1.2 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue-text);
+  border: 1.5px solid currentColor; border-radius: 4px; padding: 5px 8px 4px; background: #fff;
+  transform: rotate(-1.2deg);
+}
+.school-badge > span:not(.sr-only) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.school-badge svg { flex: none; }
+.school-badge.is-lapsed { color: var(--muted); border-style: dashed; }
+.h2 .school-badge { font-size: 0.95rem; padding: 8px 12px 7px; border-width: 2px; }
+.account-school { min-width: 0; max-width: 24ch; display: inline-flex; }
+@media (max-width: 900px) { .account-school { display: none; } }
+.community-card { max-width: 640px; margin-top: 40px; }
+.community-card .h2 { margin-bottom: 14px; }
+.school-verify { margin-top: 16px; }
+.name-preview { margin: -6px 0 18px; }
 .status { display: inline-block; font: 600 0.72rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 9px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); margin: 0 0 12px; }
 .status-published, .status-domain-active { background: var(--ok-bg); color: var(--green-text); }
 .status-building, .status-domain-pending, .status-domain-requested { background: var(--warn-bg); color: #6e4e00; }
@@ -464,7 +484,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-  .tilt-left, .tilt-right { transform: none; }
+  .tilt-left, .tilt-right, .school-badge { transform: none; }
 }
 @media (forced-colors: active) {
   .pin, .logo-pin { forced-color-adjust: none; }

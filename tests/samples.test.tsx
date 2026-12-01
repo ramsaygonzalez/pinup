@@ -12,6 +12,7 @@ import { assetVariants, type UserRow } from '../src/lib/db.ts';
 import { admin, aiCost } from '../src/routes/admin.tsx';
 import { marketing } from '../src/routes/marketing.tsx';
 import { sampleResponse } from '../src/routes/sites.tsx';
+import { makeUser } from './helpers.ts';
 
 const env = (over: Partial<Env> = {}) => ({
   BRAND_NAME: 'Wallspace', COMPANY_NAME: 'Colabra Labs LLC', APP_HOST: 'wallspace.example', SITES_DOMAIN: 'wallspace.example', SUPPORT_EMAIL: 'hello@wallspace.example',
@@ -139,8 +140,8 @@ describe('admin', () => {
     app.route('/admin', admin);
     return app;
   };
-  const boss: UserRow = { id: 'us_boss', email: 'boss@example.com', name: 'Boss', created_at: 0 };
-  const student: UserRow = { id: 'us_kid', email: 'kid@example.com', name: 'Kid', created_at: 0 };
+  const boss = makeUser({ id: 'us_boss', email: 'boss@example.com', name: 'Boss' });
+  const student = makeUser({ id: 'us_kid', email: 'kid@example.com', name: 'Kid' });
 
   it('is a 404 for anyone who is not an admin', async () => {
     expect((await asUser(null).request('/admin', {}, env())).status).toBe(404);

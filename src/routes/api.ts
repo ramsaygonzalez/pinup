@@ -5,6 +5,8 @@ import { LIMITS, PLAN_ORDER, PLANS, type PlanId } from '../config.ts';
 import { cleanContent } from '../content/clean.ts';
 import { describeDesign, FONTS, generateDesign, LAYOUT, PAIRINGS, TYPE } from '../content/design.ts';
 import { referencedAssets, siteContentSchema, type SiteContent } from '../content/schema.ts';
+import { displayName, isVerified, VERIFIED_FOR_MS } from '../community/schools.ts';
+import { finishSchoolVerify, removeSchool, startSchoolVerify } from '../community/verify.ts';
 import { appOrigin, isDev } from '../env.ts';
 import { finishSignIn, isAdmin, signOut, startSignIn, type AppEnv, type Ctx } from '../lib/auth.ts';
 import { newId } from '../lib/crypto.ts';
@@ -91,7 +93,18 @@ api.post('/auth/logout', async (c) => {
   return c.json({ ok: true });
 });
 
-const userInfo = (c: Ctx, u: db.UserRow): UserInfo => ({ id: u.id, email: u.email, name: u.name, isAdmin: isAdmin(c.env, u) });
+const userInfo = (c: Ctx, u: db.UserRow): UserInfo => ({
+  id: u.id,
+  email: u.email,
+  name: u.name,
+  isAdmin: isAdmin(c.env, u),
+  firstName: u.first_name,
+  lastName: u.last_name,
+  displayName: displayName(u.first_name, u.last_name),
+  school: u.school_id && u.school_email && u.school_verified_at
+    ? { id: u.school_id, name: u.school_name ?? '', email: u.school_email, verifiedAt: u.school_verified_at, renewBy: u.school_verified_at + VERIFIED_FOR_MS, lapsed: !isVerified(u) }
+    : null,
+});
 
 api.get('/me', async (c) => {
   const user = c.get('user');
@@ -207,6 +220,31 @@ api.put('/sites/:id/content', ownSite, async (c) => {
   const content = cleanContent(parsed.data, await db.siteAssets(c.env.DB, site.id));
   await db.saveContent(c.env.DB, site.id, content);
   return c.json({ ok: true, content });
+});
+
+/* ---------- school email (Wallspace Community) ---------- */
+
+api.post('/school/start', signedIn, async (c) => {
+  const user = c.get('user')!;
+  const body = await readJson<{ email?: string; firstName?: string; lastName?: string }>(c);
+  const result = await startSchoolVerify(c, user, body ?? {});
+  if (!result.ok) return fail(c, result.status, result.error, result.field ? { [result.field]: result.error } : undefined);
+  const fresh = result.verified ? await db.getUser(c.env.DB, user.id) : null;
+  return c.json({ ok: true, verified: result.verified, ...(result.devCode ? { devCode: result.devCode } : {}), ...(fresh ? { user: userInfo(c, fresh) } : {}) });
+});
+
+api.post('/school/verify', signedIn, async (c) => {
+  const user = c.get('user')!;
+  const body = await readJson<{ code?: string }>(c);
+  const result = await finishSchoolVerify(c, user, body?.code);
+  if (!result.ok) return fail(c, result.status, result.error, result.field ? { [result.field]: result.error } : undefined);
+  return c.json({ ok: true, user: userInfo(c, (await db.getUser(c.env.DB, user.id))!) });
+});
+
+api.delete('/school', signedIn, async (c) => {
+  const user = c.get('user')!;
+  await removeSchool(c.env.DB, user.id);
+  return c.json({ ok: true, user: userInfo(c, (await db.getUser(c.env.DB, user.id))!) });
 });
 
 /* ---------- uploads ---------- */

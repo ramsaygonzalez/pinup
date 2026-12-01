@@ -107,6 +107,8 @@ export const LIMITS = {
   codesPerEmailPerHour: 8,
   /** Codes one network address can ask for in an hour. Generous: a whole class may share one campus address. */
   codesPerIpPerHour: 200,
+  /** School codes one inbox can be sent in an hour (it may not belong to the person asking). */
+  schoolCodesPerInboxPerHour: 4,
   /** Sessions last this long. */
   sessionDays: 30,
 };

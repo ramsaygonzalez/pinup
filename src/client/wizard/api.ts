@@ -2,8 +2,8 @@
 // Every change sends X-Wallspace: 1; errors become ApiFail with a message a student can read.
 import type {
   AuthStartResponse, AuthVerifyResponse, ConfigResponse, DomainResponse, DraftRequest, JobResponse, MeResponse,
-  PublishRequest, PublishResponse, RedesignRequest, SaveContentResponse, ShuffleResponse, SiteResponse, SlugResponse,
-  UploadResponse,
+  PublishRequest, PublishResponse, RedesignRequest, SaveContentResponse, SchoolResponse, SchoolStartRequest, SchoolStartResponse,
+  ShuffleResponse, SiteResponse, SlugResponse, UploadResponse,
 } from '../../shared/api.ts';
 import type { SiteContent } from '../../content/schema.ts';
 
@@ -102,6 +102,10 @@ export const api = {
   authVerify: (email: string, code: string, name?: string) => request<AuthVerifyResponse>('POST', '/api/auth/verify', { email, code, name }),
   logout: () => request<{ ok: true }>('POST', '/api/auth/logout', {}),
   deleteAccount: (confirm: string) => request<{ ok: true }>('DELETE', '/api/me', { confirm }),
+
+  schoolStart: (body: SchoolStartRequest) => request<SchoolStartResponse>('POST', '/api/school/start', body),
+  schoolVerify: (code: string) => request<SchoolResponse>('POST', '/api/school/verify', { code }),
+  schoolRemove: () => request<SchoolResponse>('DELETE', '/api/school'),
 
   createSite: (name: string) => request<SiteResponse>('POST', '/api/sites', { name }),
   site: (id: string) => request<SiteResponse>('GET', site(id)),

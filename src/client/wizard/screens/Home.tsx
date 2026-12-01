@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteSummary } from '../../../shared/api.ts';
 import { api, errorText } from '../api.ts';
+import { SchoolBadge, SchoolVerify } from '../components/SchoolVerify.tsx';
 import { Button, Card, Link, Notice, Section, TextField, TopBar, useScreen } from '../components/ui.tsx';
 import { navigate } from '../router.ts';
 import { refreshMe, sessionStore, signedOut } from '../state.ts';
@@ -20,6 +21,7 @@ export function AccountMenu({ showSites = true }: { showSites?: boolean }) {
   return (
     <div class="account">
       {showSites && <Link class="btn btn-ghost btn-small" href="/app">Your sites</Link>}
+      {user.school && !user.school.lapsed && <span class="account-school"><SchoolBadge name={user.school.name} /></span>}
       <span class="account-email" title={user.email}>{user.email}</span>
       <Button variant="ghost" size="small" onClick={out} busy={busy}>Sign out</Button>
     </div>
@@ -87,9 +89,70 @@ export function Home() {
             </Card>
           )}
         </ul>
+        {user && <CommunityCard />}
         {user && <DeleteAccount email={user.email} paid={sites.some((s) => !!s.plan)} onDeleted={() => setDeleted(user.email)} />}
       </main>
     </div>
+  );
+}
+
+/**
+ * The student's place in Wallspace Community: confirm a school email to get a
+ * school badge, or see (and change) the one they have.
+ */
+function CommunityCard() {
+  const { user } = sessionStore.use();
+  const [editing, setEditing] = useState(false);
+  const [justVerified, setJustVerified] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  if (!user) return null;
+  const school = user.school;
+
+  async function remove() {
+    if (!confirm('Remove your school from this account? You can confirm it again any time.')) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.schoolRemove();
+      await refreshMe();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card pin="blue" class="community-card" id="community">
+      <p class="label">Wallspace Community</p>
+      {school && !editing ? (
+        <>
+          <h2 class="h2"><SchoolBadge name={school.name} lapsed={school.lapsed} /></h2>
+          {justVerified && <p class="sr-only" role="status">Your school is confirmed.</p>}
+          {school.lapsed ? (
+            <Notice tone="warn"><p>It has been a year since you confirmed <strong>{school.email}</strong>. Confirm it again to keep your badge.</p></Notice>
+          ) : (
+            <>
+              <p class="seen-as">Other students see you as <strong>{user.displayName}</strong></p>
+              <p class="hint">Confirmed with {school.email}, good until {formatDate(school.renewBy)}.</p>
+            </>
+          )}
+          <p class="hint">Community, where students share portfolios with their school and trade feedback, opens soon. You’re in.</p>
+          {error && <Notice tone="error"><p>{error}</p></Notice>}
+          <div class="row">
+            <Button variant={school.lapsed ? 'primary' : 'secondary'} size="small" onClick={() => setEditing(true)}>{school.lapsed ? 'Confirm again' : 'Change name or school'}</Button>
+            <Button variant="ghost" size="small" onClick={remove} busy={busy}>Remove school</Button>
+          </div>
+        </>
+      ) : (
+        <>
+          <h2 class="h2">{school ? 'Change your name or school' : 'Get your school badge'}</h2>
+          {!school && <p>Community is where students share portfolios with their school and trade feedback. It opens soon, and verified students get in first. Confirm your school email to be ready.</p>}
+          <SchoolVerify onDone={() => { setEditing(false); setJustVerified(true); }} onCancel={school ? () => setEditing(false) : undefined} />
+        </>
+      )}
+    </Card>
   );
 }
 

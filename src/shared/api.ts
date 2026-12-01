@@ -47,7 +47,30 @@ export interface AuthVerifyResponse { ok: true; user: UserInfo }
 export interface DeleteAccountRequest { confirm: string }
 
 /* GET /api/me -> who is signed in, and their sites */
-export interface UserInfo { id: string; email: string; name: string | null; isAdmin: boolean }
+export interface UserInfo {
+  id: string;
+  email: string;
+  name: string | null;
+  isAdmin: boolean;
+  firstName: string | null;
+  lastName: string | null;
+  /** What other students see in the Community, e.g. "Maya T." */
+  displayName: string;
+  /** Their confirmed school, or null. `renewBy` is when they must confirm the address again. */
+  school: { id: string; name: string; email: string; verifiedAt: number; renewBy: number; lapsed: boolean } | null;
+}
+
+/*
+ * School email verification (Wallspace Community).
+ * POST /api/school/start  { email, firstName, lastName } -> { ok, verified, devCode?, user? }
+ *   `verified: true` when the address is the one they signed in with (no code needed).
+ * POST /api/school/verify { code } -> { ok, user }
+ * DELETE /api/school -> { ok, user }   removes the school from the account
+ */
+export interface SchoolStartRequest { email: string; firstName: string; lastName: string }
+export interface SchoolStartResponse { ok: true; verified: boolean; devCode?: string; user?: UserInfo }
+export interface SchoolVerifyRequest { code: string }
+export interface SchoolResponse { ok: true; user: UserInfo }
 export interface MeResponse { user: UserInfo | null; sites: SiteSummary[] }
 
 export type SiteStatus = 'draft' | 'building' | 'ready' | 'published' | 'suspended';

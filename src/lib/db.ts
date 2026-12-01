@@ -6,10 +6,24 @@ import { newId } from './crypto.ts';
 
 export interface UserRow {
   id: string;
+  /** The address they sign in with. Never shown to other students. */
   email: string;
   name: string | null;
   created_at: number;
+  /* Wallspace Community (see src/community/). */
+  first_name: string | null;
+  last_name: string | null;
+  school_id: string | null;
+  school_email: string | null;
+  school_verified_at: number | null;
+  community_joined_at: number | null;
+  banned_at: number | null;
+  /** The school's name, joined in by the user lookups below. */
+  school_name: string | null;
 }
+
+/** A user with their school's name. */
+const USER = 'SELECT u.*, sc.name AS school_name FROM users u LEFT JOIN schools sc ON sc.id = u.school_id';
 
 export type SiteStatus = 'draft' | 'building' | 'ready' | 'published' | 'suspended';
 export type DomainStatus = 'none' | 'requested' | 'pending' | 'active' | 'error';
@@ -70,21 +84,21 @@ const now = () => Date.now();
 /* ---------- users ---------- */
 
 export async function findUserByEmail(db: D1Database, email: string): Promise<UserRow | null> {
-  return db.prepare('SELECT * FROM users WHERE email = ?').bind(email).first<UserRow>();
+  return db.prepare(`${USER} WHERE u.email = ?`).bind(email).first<UserRow>();
 }
 
 export async function getUser(db: D1Database, id: string): Promise<UserRow | null> {
-  return db.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<UserRow>();
+  return db.prepare(`${USER} WHERE u.id = ?`).bind(id).first<UserRow>();
 }
 
 /** Finds the person with this email, or creates them. One statement, so two sign-ins at once cannot collide. */
 export async function upsertUser(db: D1Database, email: string, name?: string): Promise<UserRow> {
-  const user = await db.prepare(
+  const row = await db.prepare(
     `INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)
      ON CONFLICT(email) DO UPDATE SET name = COALESCE(users.name, excluded.name)
-     RETURNING *`,
-  ).bind(newId('us'), email, name ?? null, now()).first<UserRow>();
-  return user!;
+     RETURNING id`,
+  ).bind(newId('us'), email, name ?? null, now()).first<{ id: string }>();
+  return (await getUser(db, row!.id))!;
 }
 
 /* ---------- sessions & sign-in codes ---------- */
@@ -97,7 +111,8 @@ export async function createSession(db: D1Database, tokenHash: string, userId: s
 
 export async function sessionUser(db: D1Database, tokenHash: string): Promise<UserRow | null> {
   return db.prepare(
-    'SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?',
+    `SELECT u.*, sc.name AS school_name FROM sessions s JOIN users u ON u.id = s.user_id
+     LEFT JOIN schools sc ON sc.id = u.school_id WHERE s.token_hash = ? AND s.expires_at > ?`,
   ).bind(tokenHash, now()).first<UserRow>();
 }
 

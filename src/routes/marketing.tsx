@@ -465,6 +465,7 @@ marketing.get('/privacy', (c) => {
       <h2>What we collect</h2>
       <ul>
         <li><strong>Your email address and name</strong>, to sign you in and to contact you about your site.</li>
+        <li><strong>Your school email address</strong>, if you choose to confirm one, to show which school you attend. We send it one code and never show the address to anyone. Other students see only your first name, last initial and school.</li>
         <li><strong>Your résumé and the files you upload</strong>, and anything you type into the app (like notes about your projects).</li>
         <li><strong>Your site’s content</strong>: the text and design drafted for you and the changes you make.</li>
         <li><strong>Payment details</strong>: handled by Stripe. We see whether a payment went through and which plan you chose, never your full card number.</li>
@@ -496,7 +497,7 @@ marketing.get('/privacy', (c) => {
       <p>We use one cookie to keep you signed in. No advertising or tracking cookies. Published student sites do not set cookies.</p>
 
       <h2>Keeping and deleting your data</h2>
-      <p>We keep your information while you have an account. Deleting a site in the app deletes its content and every file you uploaded right away. “Delete my account” on the Your sites page also deletes your email address and name; you can also email {mail} from the address you sign in with and we will do it for you. Copies in backups are cleared within 30 days. We keep payment records as long as tax law requires.</p>
+      <p>We keep your information while you have an account. Deleting a site in the app deletes its content and every file you uploaded right away. “Delete my account” on the Your sites page also deletes your email address, your name and your school; you can also email {mail} from the address you sign in with and we will do it for you. Copies in backups are cleared within 30 days. We keep payment records as long as tax law requires.</p>
 
       <h2>Your choices</h2>
       <p>You can see and change what you have given us in the app, or ask us for a copy. You can ask us to correct or delete your information. Depending on where you live (for example California), you may have more rights; we honour them for everyone.</p>

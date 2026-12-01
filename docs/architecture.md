@@ -41,7 +41,8 @@ rewrite it to wallspace.site).
 | `src/routes/api.ts` | JSON API for the wizard. Contract: `src/shared/api.ts`. |
 | `src/routes/sites.tsx` | Live sites, previews, samples, contact form on student sites. |
 | `src/routes/marketing.tsx` | Wallspace's public pages. |
-| `src/routes/admin.tsx` | Admin pages (people in `ADMIN_EMAILS`). |
+| `src/routes/admin.tsx`, `admin-*.tsx` | Admin pages (people in `ADMIN_EMAILS`). `admin-kit.tsx` has the shared frame and the form-token check. |
+| `src/community/*` | Wallspace Community: schools and school-email verification (`schools.ts`, `verify.ts`); its database queries live here too. `docs/community.md` is the brief. |
 | `src/routes/wizard.tsx` | HTML shell that loads the wizard bundle. |
 | `src/client/wizard/*` | The wizard: a Preact app, bundled by `tools/build-client.mjs` to `public/app/`. |
 | `src/ai/*`, `src/workflows/*` | Claude drafting, run as a Cloudflare Workflow. |
