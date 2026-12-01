@@ -58,7 +58,11 @@ export interface UserInfo {
   displayName: string;
   /** Their confirmed school, or null. `renewBy` is when they must confirm the address again. */
   school: { id: string; name: string; email: string; verifiedAt: number; renewBy: number; lapsed: boolean } | null;
+  /** Whether they get the Community email (once a day at most) about new stickers and notes. */
+  digest: boolean;
 }
+
+/* PUT /api/me/digest { on } -> { ok, user }   Switches the Community digest email on or off. */
 
 /*
  * School email verification (Wallspace Community).

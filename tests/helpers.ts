@@ -36,8 +36,8 @@ export function makeEnv(over: Partial<Env> = {}): TestEnv {
     DEV_MODE: 'false', SESSION_SECRET: 'test-secret',
     DB: freshDb(),
     EMAIL: {
-      async send(m: { to: string; subject: string; text: string; html?: string }) {
-        outbox.push({ to: m.to, subject: m.subject, text: m.text, html: m.html });
+      async send(m: { to: string; subject: string; text: string; html?: string; headers?: Record<string, string> }) {
+        outbox.push({ to: m.to, subject: m.subject, text: m.text, html: m.html, headers: m.headers });
       },
     },
     FILES: {
@@ -57,7 +57,7 @@ export function makeUser(over: Partial<UserRow> = {}): UserRow {
   return {
     id: 'us_test', email: 'student@example.com', name: 'Test Student', created_at: 0,
     first_name: null, last_name: null, school_id: null, school_email: null, school_verified_at: null,
-    community_joined_at: null, banned_at: null, school_name: null, ...over,
+    community_joined_at: null, banned_at: null, digest: 'daily', digest_sent_at: null, school_name: null, ...over,
   };
 }
 

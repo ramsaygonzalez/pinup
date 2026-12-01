@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { SiteSummary } from '../../../shared/api.ts';
 import { api, errorText } from '../api.ts';
 import { SchoolBadge, SchoolVerify } from '../components/SchoolVerify.tsx';
-import { Button, Card, Link, Notice, Section, TextField, TopBar, useScreen } from '../components/ui.tsx';
+import { Button, Card, Checkbox, Link, Notice, Section, TextField, TopBar, useScreen } from '../components/ui.tsx';
 import { navigate } from '../router.ts';
 import { refreshMe, sessionStore, signedOut } from '../state.ts';
 import { firstName, formatDate, store } from '../util.ts';
@@ -140,6 +140,12 @@ function CommunityCard() {
             </>
           )}
           <p class="hint">You’re in. Look at what other students have pinned up, and share your own from your site’s Publish tab.</p>
+          <Checkbox
+            checked={user.digest}
+            onChange={(on) => { api.setDigest(on).then(() => refreshMe()).catch((e) => setError(errorText(e))); }}
+            label="Email me when my portfolio gets new stickers or notes"
+            hint="Once a day at most, and only when there is something new."
+          />
           {error && <Notice tone="error"><p>{error}</p></Notice>}
           <div class="row">
             {!school.lapsed && <a class="btn btn-primary btn-small" href="/community">Open Community</a>}

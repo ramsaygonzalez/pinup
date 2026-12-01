@@ -2,7 +2,9 @@
 
 A place inside Wallspace where students share their portfolios with students at their
 school or everywhere, and get reactions and feedback to keep improving them.
-This is the brief agreed with the owner on 2026-12-01. Nothing here is built yet.
+This is the brief agreed with the owner on 2026-12-01. **It is built and live**; the
+section at the end says what was decided along the way and where it differs from the
+brief below. `docs/architecture.md` describes how it works.
 
 ## Decisions made with the owner
 
@@ -55,3 +57,31 @@ This is the brief agreed with the owner on 2026-12-01. Nothing here is built yet
 New D1 migrations (schools, verifications, comments, reactions, reports, blocks, a
 visibility column on sites) must be applied to production as described in
 `HANDOFF.md` before the code that needs them is pushed to `main`.
+
+## What was built (2026-12-01)
+
+All five steps are live. Decisions the owner made while it was being built, and choices
+that differ from the brief above:
+
+- **Verified students only, for everything.** The brief let any signed-in account
+  browse; the owner chose that nobody sees shared work without a confirmed school email.
+- **Names:** first name + last initial · school, confirmed. The portfolio itself shows
+  the name as the student wrote it.
+- **Contact details** are hidden in the Community view unless the student switches them
+  on, and then only email and links. The contact form and résumé never show there: a
+  form would be a private message to a student's inbox.
+- **Schools:** any `.edu` verifies at once; other domains after an admin adds them.
+  Alumni addresses are refused. A verification lasts 12 months.
+- **Reactions are "crit stickers"** (Applause, Fire, Idea, Pin it), drawn by us.
+- **Comments shipped together with their safety**, not before it (the brief's order had
+  comments in step 3 and screening in step 4).
+- **A comment the screening holds goes to an admin, not to the portfolio's owner**, so a
+  student is never shown abuse aimed at them. The owner approves only comments that
+  already passed screening, when they turned "approve first" on.
+- **Classmates see the latest saved draft**, not the paid live version.
+- **Sharing in onboarding is only a question.** Nothing is shared before the student has
+  seen their draft; the editor then offers to share.
+- The digest is one email a day at most, with counts and a link, never anyone's words.
+
+Not built: a reminder before a verification lapses; a list of schools to filter the Wall
+by (there is "Everyone" and "My school"); comment counts in the digest per project.

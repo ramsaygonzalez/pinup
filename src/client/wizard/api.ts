@@ -106,6 +106,7 @@ export const api = {
   schoolStart: (body: SchoolStartRequest) => request<SchoolStartResponse>('POST', '/api/school/start', body),
   schoolVerify: (code: string) => request<SchoolResponse>('POST', '/api/school/verify', { code }),
   schoolRemove: () => request<SchoolResponse>('DELETE', '/api/school'),
+  setDigest: (on: boolean) => request<SchoolResponse>('PUT', '/api/me/digest', { on }),
 
   createSite: (name: string) => request<SiteResponse>('POST', '/api/sites', { name }),
   site: (id: string) => request<SiteResponse>('GET', site(id)),

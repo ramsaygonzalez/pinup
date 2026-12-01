@@ -116,6 +116,11 @@ Verified students share portfolios with their school or with every verified stud
   cannot be raced.
 - **Blocking** (`blocks`): an owner can block anyone who left something on their work.
   It removes that person's stickers there, hides their comments, and makes the owner's portfolios invisible to them.
+- **Daily run** (`src/community/digest.ts`, cron in `wrangler.jsonc`, `scheduled` in
+  `src/worker.ts`): one email per owner with counts of new notes and stickers since their
+  last one (never anyone's words), and a clear-out of expired sessions, codes and limit
+  counters. The link in the email opens a page with a button, so mail scanners cannot
+  switch anyone's emails off; mail apps' own unsubscribe buttons post to the same address.
 - **Local data:** `node tools/seed-community.mjs` fills a local dev server with students
   who have shared portfolios.
 - Uploaded images are served from unguessable addresses without a sign-in check, so

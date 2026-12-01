@@ -11,6 +11,7 @@ import { buildCard, parseCard, type SiteCard } from '../community/card.ts';
 import { countsForSites } from '../community/comments.ts';
 import * as cdb from '../community/db.ts';
 import { DISCIPLINES, disciplineLabel, isDiscipline } from '../community/disciplines.ts';
+import { checkDigestToken } from '../community/digest.ts';
 import { critFor, visibleSite } from '../community/load.ts';
 import { displayName } from '../community/schools.ts';
 import { noStickers, STICKER_KINDS, STICKERS, stickerSvg, stickerWord, totalStickers, type StickerCounts, type StickerKind } from '../community/stickers.ts';
@@ -545,6 +546,56 @@ community.get('/site/:siteId/*', async (c) => {
   if (!found) return notFound(c);
   const url = new URL(c.req.url);
   return communityResponse(c.env, found.site, url.pathname.slice(`/community/site/${found.site.id}`.length), url.origin);
+});
+
+/* ---------- Switching the digest email off, from the link in it ---------- */
+
+// The link opens a page with one button, because mail scanners follow links
+// on their own and must not be able to unsubscribe anyone. Mail apps' own
+// "unsubscribe" buttons post straight to the same address.
+community.get('/emails', async (c) => {
+  const u = c.req.query('u') ?? '';
+  const t = c.req.query('t') ?? '';
+  const ok = await checkDigestToken(c.env, u, t);
+  const done = c.req.query('done') === '1';
+  return pageResponse(
+    <Page env={c.env} current="/community" styles={STYLES} meta={{ title: 'Community emails', description: 'Switch off Community emails.', path: '/community/emails', noindex: true }}>
+      <section class="wrap page-head">
+        <p class="label">{c.env.BRAND_NAME} Community</p>
+        {done ? (
+          <>
+            <h1>Done. No more of these emails.</h1>
+            <p class="lede">You can switch them back on any time from Your sites.</p>
+            <div class="cta-row"><a class="btn" href="/app">Your sites</a></div>
+          </>
+        ) : ok ? (
+          <>
+            <h1>Stop the emails about new stickers and notes?</h1>
+            <p class="lede">You will still see everything on your portfolio in Community. Emails about signing in and your site are not affected.</p>
+            <form method="post" action={`/community/emails?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`} class="join-form">
+              <button class="btn btn-big" type="submit">Stop these emails</button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h1>That link no longer works.</h1>
+            <p class="lede">Sign in and switch the emails off from Your sites, under {c.env.BRAND_NAME} Community.</p>
+            <div class="cta-row"><a class="btn" href="/app">Your sites</a></div>
+          </>
+        )}
+      </section>
+    </Page>,
+    200,
+    PRIVATE,
+  );
+});
+
+community.post('/emails', async (c) => {
+  const u = c.req.query('u') ?? '';
+  if (await checkDigestToken(c.env, u, c.req.query('t') ?? '')) {
+    await c.env.DB.prepare("UPDATE users SET digest = 'off' WHERE id = ?").bind(u).run();
+  }
+  return c.redirect('/community/emails?done=1', 303);
 });
 
 community.all('*', (c) => notFound(c));

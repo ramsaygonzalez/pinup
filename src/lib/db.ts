@@ -19,6 +19,9 @@ export interface UserRow {
   school_verified_at: number | null;
   community_joined_at: number | null;
   banned_at: number | null;
+  /** Community digest emails: 'daily' or 'off'. */
+  digest: 'daily' | 'off';
+  digest_sent_at: number | null;
   /** The school's name, joined in by the user lookups below. */
   school_name: string | null;
 }

@@ -8,6 +8,8 @@ export interface Mail {
   html?: string;
   replyTo?: { email: string; name?: string };
   fromName?: string;
+  /** Extra headers, e.g. List-Unsubscribe on emails people can switch off. */
+  headers?: Record<string, string>;
 }
 
 export async function sendMail(env: Env, mail: Mail): Promise<boolean> {
@@ -16,6 +18,7 @@ export async function sendMail(env: Env, mail: Mail): Promise<boolean> {
       from: { email: env.EMAIL_FROM, name: mail.fromName ?? env.BRAND_NAME },
       to: mail.to,
       ...(mail.replyTo ? { replyTo: mail.replyTo } : {}),
+      ...(mail.headers ? { headers: mail.headers } : {}),
       subject: mail.subject,
       text: mail.text,
       html: mail.html ?? textToHtml(mail.text),

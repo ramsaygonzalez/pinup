@@ -110,3 +110,25 @@ With Stripe in test mode (card `4242 4242 4242 4242`, any future date, any CVC):
 - Have a lawyer read `/terms` and `/privacy` (drafts written for you).
 - Business: Wallspace is run by **Colabra Labs LLC** (named in the terms, privacy page and footer). Use it for Stripe.
 - Set up a support inbox (step 3.2) and check it.
+
+---
+
+## Running Wallspace Community (ongoing, the owner)
+
+Community needs a person behind it. Nothing here needs a terminal.
+
+1. **Check the AI is screening comments** after any change to the Anthropic key or its
+   credit: https://wallspace.site/admin/community → "Try the screening" → type a friendly
+   sentence → it should say "Fine to show". If it says the AI could not be reached, every
+   comment is being held for you until the key works again.
+2. **Read the queue**, ideally daily: https://wallspace.site/admin/community
+   - *Comments held by Wallspace AI*: Approve the ones that are fine, Remove the rest.
+     Nobody but the author can see a held comment.
+   - *Open reports*: Dismiss, remove the comment or portfolio, or ban the student.
+   You get an email when a comment is held or something is reported (at most 20 a day of each).
+3. **Name new schools**: https://wallspace.site/admin/schools. A school nobody has named
+   shows as its domain with a "needs a name" tag. Add schools whose addresses do not end
+   in `.edu` here too; you get one email a day per domain students tried.
+4. **A lawyer should read** `/community/guidelines` and the Community sections of `/terms`
+   and `/privacy`: students can be 13 to 17, comments are checked by an AI provider, and
+   reports and bans are kept.

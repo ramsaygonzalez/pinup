@@ -108,6 +108,7 @@ const userInfo = (c: Ctx, u: db.UserRow): UserInfo => ({
   school: u.school_id && u.school_email && u.school_verified_at
     ? { id: u.school_id, name: u.school_name ?? '', email: u.school_email, verifiedAt: u.school_verified_at, renewBy: u.school_verified_at + VERIFIED_FOR_MS, lapsed: !isVerified(u) }
     : null,
+  digest: u.digest !== 'off',
 });
 
 api.get('/me', async (c) => {
@@ -270,6 +271,13 @@ api.delete('/school', signedIn, async (c) => {
   await removeSchool(c.env.DB, user.id);
   // Without a school there is no Community: their portfolios stop being shared.
   await cdb.unshareAll(c.env.DB, user.id);
+  return c.json({ ok: true, user: userInfo(c, (await db.getUser(c.env.DB, user.id))!) });
+});
+
+api.put('/me/digest', signedIn, async (c) => {
+  const user = c.get('user')!;
+  const body = await readJson<{ on?: boolean }>(c);
+  await c.env.DB.prepare('UPDATE users SET digest = ? WHERE id = ?').bind(body?.on === false ? 'off' : 'daily', user.id).run();
   return c.json({ ok: true, user: userInfo(c, (await db.getUser(c.env.DB, user.id))!) });
 });
 
