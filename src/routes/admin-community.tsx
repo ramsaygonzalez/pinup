@@ -1,7 +1,7 @@
 // Admin → Community: reports from students, portfolios taken out of the
 // Community, and people banned from it.
 import { Hono } from 'hono';
-import { HOLD_LABELS, type HoldReason } from '../ai/screen.ts';
+import { HOLD_LABELS, HOLD_REASONS, screenComment, type HoldReason } from '../ai/screen.ts';
 import * as cm from '../community/comments.ts';
 import * as cdb from '../community/db.ts';
 import { displayName } from '../community/schools.ts';
@@ -46,6 +46,15 @@ communityAdmin.get('/', async (c) => {
         {stat('Open reports', int(reports.length))}
         {stat('Banned', int(lists.banned.length))}
       </div>
+
+      <h2>Try the screening</h2>
+      <p class="muted" style="margin-bottom:10px;max-width:70ch">Type a comment to see what Wallspace AI would do with it. Nothing is posted. Use it to check the AI is switched on: a friendly sentence about someone’s work should come back “fine to show”.</p>
+      {screenResult(c)}
+      <form method="post" action="/admin/community/screen-test" class="admin-form">
+        <input type="hidden" name="_csrf" value={token} />
+        <label>A comment <input name="text" required maxlength={1200} style="width:52ch" placeholder="The grid on your second project is really clear." /></label>
+        <button class="mini" type="submit">Check it</button>
+      </form>
 
       <h2>Comments held by Wallspace AI ({held.length})</h2>
       <p class="muted" style="margin-bottom:12px;max-width:70ch">Nobody but the author can see these. Approve the ones that are fine; remove the rest. The portfolio’s owner only sees that a comment is being checked, never its text.</p>
@@ -154,6 +163,26 @@ communityAdmin.get('/', async (c) => {
     200,
     { 'Cache-Control': 'no-store' },
   );
+});
+
+/** The answer to "Try the screening", read back from the address after the form is sent. */
+function screenResult(c: Ctx) {
+  const verdict = c.req.query('screen');
+  if (verdict === 'ok') return <p class="flash" role="status">Fine to show. Wallspace AI read it and cleared it.</p>;
+  if (verdict !== 'hold') return null;
+  const reason = (HOLD_REASONS as readonly string[]).includes(c.req.query('reason') ?? '') ? (c.req.query('reason') as HoldReason) : 'other';
+  const by = c.req.query('by');
+  const who = by === 'rules' ? 'the plain rules (the AI was not asked)' : by === 'ai' ? 'Wallspace AI' : 'nobody: the AI could not be reached, so every comment is being held. Check that ANTHROPIC_API_KEY is set and has credit';
+  return <p class={by === 'unavailable' ? 'flash err' : 'flash'} role="status">It would be held: {HOLD_LABELS[reason]}. Decided by {who}.</p>;
+}
+
+communityAdmin.post('/screen-test', async (c) => {
+  const form = await c.req.parseBody();
+  if (!(await checkPost(c, form))) return back(c, TO, 'err=refused');
+  const text = String(form.text ?? '').trim().slice(0, 1200);
+  if (!text) return back(c, TO, 'err=failed');
+  const r = await screenComment(c.env, text, null);
+  return back(c, TO, r.ok ? 'screen=ok' : `screen=hold&reason=${r.reason}&by=${r.by}`);
 });
 
 async function tell(c: Ctx, to: string, subject: string, text: string): Promise<void> {

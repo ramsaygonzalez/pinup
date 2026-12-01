@@ -379,3 +379,20 @@ describe('comments when people are reported, banned, or leave', () => {
     expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM comments').first<{ n: number }>())!.n).toBe(0);
   });
 });
+
+describe('admin: trying the screening', () => {
+  it('shows what would happen to a comment without posting anything', async () => {
+    const env = makeEnv({ ANTHROPIC_API_KEY: 'k' });
+    const boss = await signIn(env, 'boss@example.com', 'Boss');
+    const token = (await (await boss.get('/admin/community')).text()).match(/name="_csrf" value="([0-9a-f]+)"/)![1];
+    const send = (text: string) => app.request(`${ORIGIN}/admin/community/screen-test`, { method: 'POST', body: new URLSearchParams({ _csrf: token, text }), headers: { Origin: ORIGIN, Cookie: boss.cookie } }, env);
+    model('ok');
+    expect((await send('The grid is really clear.')).headers.get('Location')).toBe('/admin/community?screen=ok');
+    expect((await send('call me on 864 555 0100')).headers.get('Location')).toBe('/admin/community?screen=hold&reason=personal_info&by=rules');
+    model('throw');
+    const down = (await send('The grid is really clear.')).headers.get('Location')!;
+    expect(down).toBe('/admin/community?screen=hold&reason=unavailable&by=unavailable');
+    expect(await (await boss.get(down)).text()).toContain('ANTHROPIC_API_KEY');
+    expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM comments').first<{ n: number }>())!.n).toBe(0);
+  });
+});
