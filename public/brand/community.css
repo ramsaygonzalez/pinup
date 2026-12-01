@@ -26,6 +26,7 @@
 .wall-head h1 { margin-bottom: 16px; }
 .wall-filters { display: grid; gap: 12px; margin-top: 28px; }
 .chips-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips-top { display: flex; flex-wrap: wrap; gap: 10px 28px; }
 .chip-link {
   display: inline-flex; align-items: center; min-height: 40px; padding: 8px 15px; border-radius: 999px;
   border: 1.5px solid var(--line); background: var(--card); font: 500 15px/1 var(--f-body); text-decoration: none; white-space: nowrap;
@@ -162,3 +163,89 @@ body.cview > main { display: flex; flex-direction: column; height: 100vh; height
 .cv-report .small { margin: 0; font-size: 13px; }
 .cv-report .btn { justify-self: start; }
 .optional { color: var(--ink-2); font-weight: 400; }
+
+/* ---------- Crit stickers ---------- */
+.stk { display: block; filter: drop-shadow(0 1.5px 1.5px rgb(20 20 20 / 0.28)); }
+.stk-wrap { display: inline-flex; }
+
+/* On the Wall: stickers stuck along the bottom edge of a sheet. */
+.sheet-stickers { position: absolute; right: 10px; bottom: -15px; display: flex; flex-direction: row-reverse; align-items: center; z-index: 2; }
+.sheet-stk { margin-left: -12px; transform: rotate(calc((var(--n) - 2.5) * 9deg)) translateY(calc(var(--n) * 1.5px - 3px)); }
+.sheet-stk-count { order: -1; margin-left: 6px; font: 700 12px/1 var(--f-mono); color: var(--ink-2); background: var(--paper); padding: 4px 6px; border-radius: 999px; }
+/* No "+N": only the screen-reader count is inside, so draw nothing. */
+.sheet-stk-count.is-bare { background: none; padding: 0; margin: 0; }
+.sheet:has(.sheet-stickers) { margin-bottom: 8px; }
+
+/* Beside a portfolio: the panel. */
+.cv-stage { grid-template-columns: minmax(0, 1fr) 330px; gap: clamp(8px, 1.4vw, 18px); }
+.crit { min-height: 0; overflow-y: auto; background: var(--card); border-radius: 6px; box-shadow: 0 0 0 1px rgb(20 20 20 / 0.06), 0 24px 40px -28px rgb(20 20 20 / 0.5); }
+.crit-static, .crit-body { padding: 22px 20px 26px; }
+.crit .label { margin-bottom: 6px; }
+.crit-target { font: 800 24px/1.1 var(--f-head); letter-spacing: -0.03em; margin-bottom: 4px; text-wrap: balance; }
+.crit-switch { margin-top: 6px; }
+.crit-handle { display: none; }
+.link-btn { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 14px; color: #2346d6; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; text-align: left; }
+.link-btn:hover { color: var(--ink); }
+.link-btn[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+.link-btn.danger { color: var(--red-text); }
+.link-btn:disabled { color: var(--ink-2); cursor: default; }
+
+.tray { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 18px 0 12px; }
+.tray-item {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center;
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.tray-item .stk-wrap, .tray-item > .stk { grid-row: 1 / 3; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.4); }
+.tray-label { font: 600 14px/1.2 var(--f-body); align-self: end; }
+.tray-count { font: 700 13px/1.2 var(--f-mono); color: var(--ink-2); align-self: start; }
+button.tray-item:hover:not(:disabled) { border-color: var(--ink); background: #fff; }
+button.tray-item:hover:not(:disabled) .stk-wrap { transform: rotate(-8deg) scale(1.08); }
+button.tray-item:active:not(:disabled) { transform: scale(0.97); }
+.tray-item.is-on { border-color: var(--ink); background: #fff; box-shadow: 0 3px 0 var(--ink); }
+.tray-item.is-on .stk-wrap { transform: rotate(-6deg); }
+.tray-item:disabled { cursor: default; opacity: 1; }
+/* The slap: the sticker comes down big and a little crooked, then settles. */
+.tray-item.just-stuck .stk-wrap { animation: slap 0.42s cubic-bezier(0.2, 0.8, 0.2, 1.3); }
+@keyframes slap { 0% { transform: scale(1.9) rotate(-22deg); opacity: 0; } 55% { transform: scale(0.92) rotate(-4deg); opacity: 1; } 100% { transform: rotate(-6deg); } }
+li.tray-item { cursor: default; list-style: none; }
+.crit-hint { font-size: 14px; color: var(--ink-2); }
+.crit-error { margin-top: 10px; padding: 10px 12px; border-radius: 6px; background: #f8d4cf; font-size: 14px; }
+
+.crit-where { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.crit-where ul { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 2px; }
+.crit-where li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.where-n { font: 700 13px/1 var(--f-mono); color: var(--ink-2); }
+
+.crit-people { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; }
+.crit-people summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.crit-people ul { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 10px; }
+.crit-people li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center; }
+.who { display: grid; min-width: 0; }
+.who-school { font-size: 12px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who-kinds { display: inline-flex; }
+.who-kinds .stk-wrap + .stk-wrap { margin-left: -6px; }
+.is-blocked .who b { color: var(--ink-2); }
+
+/* Phones and narrow windows: the panel is a drawer at the bottom. */
+@media (max-width: 899px) {
+  .cv-stage { grid-template-columns: minmax(0, 1fr); padding-bottom: 68px; }
+  .crit { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 78dvh; border-radius: 14px 14px 0 0; box-shadow: 0 -10px 30px -12px rgb(20 20 20 / 0.45); }
+  .crit-handle {
+    display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 10px 18px; border: 0; background: none;
+    font: 700 16px/1 var(--f-body); color: var(--ink); cursor: pointer;
+  }
+  .crit-handle-pile { display: inline-flex; }
+  .crit-handle-pile .stk-wrap + .stk-wrap { margin-left: -9px; }
+  .crit-chevron { margin-left: auto; width: 10px; height: 10px; border-right: 2.5px solid currentColor; border-top: 2.5px solid currentColor; transform: rotate(-45deg) translate(-2px, 2px); transition: transform 0.2s ease; }
+  .is-open .crit-chevron { transform: rotate(135deg) translate(-2px, 2px); }
+  .crit-in:not(.is-open) .crit-body { display: none; }
+  .crit-body { padding-top: 6px; }
+  .crit-static { padding: 12px 18px; }
+  .crit-static .tray { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 6px 0 0; }
+  .crit-static .tray-label { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tray-item, .tray-item .stk-wrap, .crit-chevron { transition: none; animation: none; }
+  .sheet-stk { transform: none; }
+}

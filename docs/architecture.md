@@ -100,6 +100,13 @@ Verified students share portfolios with their school or with every verified stud
   the app address, where the session cookie lives.
 - **The Wall** reads `sites.card` (cover, colours, display font), which `db.saveContent`
   rebuilds on every save. Other students see first name, last initial and school.
+- **Stickers** (`reactions`): four kinds, one of each per person per portfolio or
+  project (`src/community/stickers.ts` has the drawings). `sites.sticker_count` is always
+  written as a recount in the same batch as the change. The panel beside a portfolio is a
+  second small Preact bundle (`src/client/community/`, `/app/community.js`) talking to
+  `/api/community/*` (`src/routes/community-api.ts`); the page works without it.
+- **Blocking** (`blocks`): an owner can block anyone who left something on their work.
+  It removes that person's stickers there and makes the owner's portfolios invisible to them.
 - **Local data:** `node tools/seed-community.mjs` fills a local dev server with students
   who have shared portfolios.
 - Uploaded images are served from unguessable addresses without a sign-in check, so

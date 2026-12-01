@@ -1,4 +1,4 @@
-// Bundles the student wizard (Preact) into public/app/. Run by `npm run build`.
+// Bundles the browser code (Preact) into public/app/. Run by `npm run build`.
 import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 
@@ -9,7 +9,8 @@ fs.copyFileSync('src/client/wizard/wizard.css', 'public/app/wizard.css');
 fs.copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs', 'public/app/pdf.worker.min.mjs');
 
 const options = {
-  entryPoints: { wizard: 'src/client/wizard/main.tsx' },
+  // wizard: the student wizard. community: the crit panel on a shared portfolio.
+  entryPoints: { wizard: 'src/client/wizard/main.tsx', community: 'src/client/community/main.tsx' },
   outdir: 'public/app',
   bundle: true,
   format: 'esm',

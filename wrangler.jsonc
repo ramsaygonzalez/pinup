@@ -47,7 +47,9 @@
     // Contact forms on student sites: 5 a minute per address.
     { "name": "CONTACT_LIMITER", "namespace_id": "2002", "simple": { "limit": 5, "period": 60 } },
     // Starting an AI draft: 3 a minute per account (each one costs money).
-    { "name": "DRAFT_LIMITER", "namespace_id": "2003", "simple": { "limit": 3, "period": 60 } }
+    { "name": "DRAFT_LIMITER", "namespace_id": "2003", "simple": { "limit": 3, "period": 60 } },
+    // Community: sticking and unsticking stickers, 30 a minute per account.
+    { "name": "STICKER_LIMITER", "namespace_id": "2005", "simple": { "limit": 30, "period": 60 } }
   ],
 
   "vars": {

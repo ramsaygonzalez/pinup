@@ -255,3 +255,30 @@ export interface DomainResponse {
 
 /* POST /api/sites/:id/billing -> { ok, url }   Stripe's billing page (change card, cancel). */
 /* DELETE /api/sites/:id -> { ok }   Deletes the site and every uploaded file. */
+
+/*
+ * The crit panel on a shared portfolio (Wallspace Community).
+ * GET    /api/community/sites/:id/crit -> { ok, crit }
+ * PUT    /api/community/sites/:id/stickers { project, kind } -> { ok, crit }   project is '' for the whole portfolio
+ * DELETE /api/community/sites/:id/stickers { project, kind } -> { ok, crit }
+ * GET    /api/community/sites/:id/people -> { ok, people }   owner only
+ * POST   /api/community/blocks { userId } -> { ok }          DELETE /api/community/blocks/:userId -> { ok }
+ */
+export type StickerKind = 'clap' | 'fire' | 'idea' | 'pin';
+export interface CritState {
+  stickers: {
+    /** Counts by target: '' is the whole portfolio, otherwise a project id. */
+    byTarget: Record<string, Record<StickerKind, number>>;
+    /** What the viewer has stuck, as "<project id>:<kind>". */
+    mine: string[];
+    total: number;
+  };
+  canReact: boolean;
+  /** Why not, in words for the viewer. */
+  why: string | null;
+  isOwner: boolean;
+}
+export interface CritResponse { ok: true; crit: CritState }
+export interface CritPerson { id: string; name: string; school: string }
+export interface CritPeople { stuck: (CritPerson & { kinds: StickerKind[] })[]; blocked: CritPerson[] }
+export interface CritPeopleResponse { ok: true; people: CritPeople }

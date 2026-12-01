@@ -302,6 +302,12 @@ export async function countDraft(db: D1Database, siteId: string): Promise<void> 
  */
 export async function deleteUser(db: D1Database, user: Pick<UserRow, 'id' | 'email'>): Promise<void> {
   await db.batch([
+    // Their stickers come off other people's portfolios, so those counts are put right first.
+    db.prepare(
+      `UPDATE sites SET sticker_count = (SELECT COUNT(*) FROM reactions r WHERE r.site_id = sites.id AND r.user_id <> ?1)
+       WHERE id IN (SELECT site_id FROM reactions WHERE user_id = ?1)`,
+    ).bind(user.id),
+    db.prepare('DELETE FROM reactions WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
     db.prepare('DELETE FROM login_codes WHERE email = ?').bind(user.email),
     db.prepare('DELETE FROM sites WHERE user_id = ?').bind(user.id),

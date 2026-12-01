@@ -74,3 +74,16 @@ export function cannotShare(owner: Viewer, site: SharedSite, at = Date.now()): s
   if (site.community_removed_at) return 'This portfolio was taken out of Community by the Wallspace team. Email us if you think that is a mistake.';
   return null;
 }
+
+/**
+ * Why this viewer cannot stick stickers or comment on this owner's work, in
+ * words for the viewer. Null when they can. (Seeing it is checked separately.)
+ */
+export function cannotReact(viewer: Viewer, owner: Owner, at = Date.now()): string | null {
+  if (viewer.id === owner.id) return 'This is your own portfolio.';
+  if (viewer.banned_at) return 'This account can’t use Wallspace Community.';
+  // Admins can look at everything, but only verified students take part.
+  if (!isVerified(viewer, at)) return 'Confirm your school email to take part.';
+  if (!viewer.community_joined_at) return 'Accept the Community guidelines to take part.';
+  return null;
+}

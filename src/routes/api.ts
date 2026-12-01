@@ -21,6 +21,7 @@ import { billingPortal, cancelAtPeriodEnd, createCheckout, stripeReady } from '.
 import { mediaUrl } from '../render/media.ts';
 import type { AssetInfo, ConfigResponse, JobInfo, Sharing, SharingRequest, SiteDetail, SiteSummary, UploadMeta, UserInfo } from '../shared/api.ts';
 import { imageKey, resumeKey, serveResume } from './media.ts';
+import { communityApi } from './community-api.ts';
 import { isLive, siteUrl } from './sites.tsx';
 
 type SiteEnv = AppEnv;
@@ -635,5 +636,8 @@ api.delete('/me', signedIn, async (c) => {
   if (paid.length) await alertAdmins(c.env, 'An account with a paid site was deleted', `A student deleted their account, including ${paid.length} paid site${paid.length === 1 ? '' : 's'} (${paid.map((s) => s.slug ?? s.id).join(', ')}).`);
   return c.json({ ok: true });
 });
+
+// Wallspace Community (stickers, blocking). Before the catch-all, so it inherits the checks at the top of this file.
+api.route('/community', communityApi);
 
 api.all('*', (c) => fail(c, 404, 'Not found.'));

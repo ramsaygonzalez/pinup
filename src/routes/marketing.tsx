@@ -513,6 +513,7 @@ marketing.get('/privacy', (c) => {
         <li>If you share your portfolio, the students you chose (your school, or every verified student) can see your latest saved draft, with your name as you wrote it on your site.</li>
         <li>Your email address and links are hidden there unless you switch them on. Your contact form and résumé download are never shown there.</li>
         <li>On the Wall and anywhere your name appears next to others, students see your first name, last initial and school, never your email address.</li>
+        <li>When you put a sticker on someone’s work, everyone who can see that portfolio sees the count. Its owner can also see that it came from you (first name, last initial and school), and can block you.</li>
         <li>Images you upload are stored at long, unguessable web addresses that are not behind a sign-in. Someone who can see your portfolio could copy an image’s address, and that address keeps working until you delete the image or your site.</li>
         <li>If someone reports a portfolio, our team sees the report and who sent it. The person reported is not told who reported them. We keep reports so we can spot repeated problems.</li>
         <li>If we remove someone’s access to Community, we keep a scrambled record of their school email address so the ban holds if they make a new account.</li>

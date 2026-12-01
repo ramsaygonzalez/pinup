@@ -6,6 +6,7 @@ import type { SiteRow, UserRow } from '../lib/db.ts';
 import type { Env } from '../env.ts';
 import type { Owner, Viewer } from './access.ts';
 import { VERIFIED_FOR_MS } from './schools.ts';
+import { isStickerKind, noStickers, type StickerCounts, type StickerKind } from './stickers.ts';
 
 export const viewerOf = (env: Env, user: UserRow | null): Viewer | null =>
   user ? { id: user.id, school_id: user.school_id, school_verified_at: user.school_verified_at, community_joined_at: user.community_joined_at, banned_at: user.banned_at, isAdmin: isAdmin(env, user) } : null;
@@ -36,7 +37,7 @@ export interface WallQuery {
 }
 
 /** What the WHERE clause needs to know about who is looking. */
-export interface WallViewer { school_id: string | null; isAdmin: boolean }
+export interface WallViewer { id: string; school_id: string | null; isAdmin: boolean }
 
 /** The SQL for one page of the Wall, and its values. Exported so a test can check the query plan. */
 export function wallSql(viewer: WallViewer, q: WallQuery, at = Date.now()): { sql: string; params: (string | number)[] } {
@@ -49,6 +50,11 @@ export function wallSql(viewer: WallViewer, q: WallQuery, at = Date.now()): { sq
     // "Everyone" portfolios, plus "My school" ones from the viewer's own school.
     where.push(q.scope === 'school' ? 'u.school_id = ?' : "(s.visibility = 'everyone' OR u.school_id = ?)");
     params.push(viewer.school_id ?? '');
+  }
+  if (!viewer.isAdmin) {
+    // Not the portfolios of people who have blocked the viewer.
+    where.push('NOT EXISTS (SELECT 1 FROM blocks b WHERE b.owner_id = s.user_id AND b.blocked_id = ?)');
+    params.push(viewer.id);
   }
   if (q.discipline) {
     where.push('s.discipline = ?');
@@ -188,6 +194,7 @@ export async function ban(db: D1Database, userId: string, emailHash: string | nu
   await db.batch([
     db.prepare('UPDATE users SET banned_at = ? WHERE id = ?').bind(t, userId),
     ...(emailHash ? [db.prepare('INSERT OR IGNORE INTO community_bans (email_hash, created_at) VALUES (?, ?)').bind(emailHash, t)] : []),
+    ...removeStickersBy(db, userId),
   ]);
 }
 
@@ -214,4 +221,119 @@ export async function moderationLists(db: D1Database): Promise<ModerationLists> 
   ]);
   const n = (r: D1Result) => ((r.results[0] as { n: number } | undefined)?.n ?? 0);
   return { removed: removed.results as ModerationLists['removed'], banned: banned.results as ModerationLists['banned'], shared: n(shared), verified: n(verified) };
+}
+
+/* ---------- stickers ---------- */
+
+/** Stickers on each of these sites, by kind (everything on the site and its projects added up). */
+export async function stickersForSites(db: D1Database, siteIds: string[]): Promise<Map<string, StickerCounts>> {
+  const out = new Map<string, StickerCounts>();
+  if (!siteIds.length) return out;
+  const { results } = await db.prepare(
+    `SELECT site_id, kind, COUNT(*) AS n FROM reactions WHERE site_id IN (${siteIds.map(() => '?').join(', ')}) GROUP BY site_id, kind`,
+  ).bind(...siteIds).all<{ site_id: string; kind: string; n: number }>();
+  for (const r of results) {
+    if (!isStickerKind(r.kind)) continue;
+    const counts = out.get(r.site_id) ?? noStickers();
+    counts[r.kind] = r.n;
+    out.set(r.site_id, counts);
+  }
+  return out;
+}
+
+export interface StickerSummary {
+  /** Stickers by target: '' is the whole portfolio, otherwise a project id. */
+  byTarget: Record<string, StickerCounts>;
+  /** What the viewer has stuck: "<project id>:<kind>". */
+  mine: string[];
+  total: number;
+}
+
+/** Every sticker on a site, grouped by what it is stuck on, and which ones are the viewer's. */
+export async function stickerSummary(db: D1Database, siteId: string, viewerId: string): Promise<StickerSummary> {
+  const [counts, own] = await db.batch([
+    db.prepare('SELECT project_id, kind, COUNT(*) AS n FROM reactions WHERE site_id = ? GROUP BY project_id, kind').bind(siteId),
+    db.prepare('SELECT project_id, kind FROM reactions WHERE site_id = ? AND user_id = ?').bind(siteId, viewerId),
+  ]);
+  const byTarget: Record<string, StickerCounts> = {};
+  let total = 0;
+  for (const r of counts.results as { project_id: string; kind: string; n: number }[]) {
+    if (!isStickerKind(r.kind)) continue;
+    (byTarget[r.project_id] ??= noStickers())[r.kind] = r.n;
+    total += r.n;
+  }
+  return { byTarget, mine: (own.results as { project_id: string; kind: string }[]).map((r) => `${r.project_id}:${r.kind}`), total };
+}
+
+// The site's count is always worked out again from the stickers themselves, in
+// the same batch as the change, so it cannot drift. updated_at is left alone:
+// a sticker is not an edit to the site.
+const recount = (db: D1Database, siteId: string) =>
+  db.prepare('UPDATE sites SET sticker_count = (SELECT COUNT(*) FROM reactions WHERE site_id = ?1) WHERE id = ?1').bind(siteId);
+
+export async function addSticker(db: D1Database, siteId: string, projectId: string, userId: string, kind: StickerKind): Promise<void> {
+  await db.batch([
+    db.prepare('INSERT OR IGNORE INTO reactions (site_id, project_id, user_id, kind, created_at) VALUES (?, ?, ?, ?, ?)').bind(siteId, projectId, userId, kind, Date.now()),
+    recount(db, siteId),
+  ]);
+}
+
+export async function removeSticker(db: D1Database, siteId: string, projectId: string, userId: string, kind: StickerKind): Promise<void> {
+  await db.batch([
+    db.prepare('DELETE FROM reactions WHERE site_id = ? AND project_id = ? AND user_id = ? AND kind = ?').bind(siteId, projectId, userId, kind),
+    recount(db, siteId),
+  ]);
+}
+
+/** Takes every sticker a person stuck off everyone's work (they were banned, or are leaving), keeping the counts right. */
+export function removeStickersBy(db: D1Database, userId: string): D1PreparedStatement[] {
+  return [
+    db.prepare(
+      `UPDATE sites SET sticker_count = (SELECT COUNT(*) FROM reactions r WHERE r.site_id = sites.id AND r.user_id <> ?1)
+       WHERE id IN (SELECT site_id FROM reactions WHERE user_id = ?1)`,
+    ).bind(userId),
+    db.prepare('DELETE FROM reactions WHERE user_id = ?').bind(userId),
+  ];
+}
+
+/* ---------- blocking ---------- */
+
+export async function isBlocked(db: D1Database, ownerId: string, viewerId: string): Promise<boolean> {
+  return !!(await db.prepare('SELECT 1 AS x FROM blocks WHERE owner_id = ? AND blocked_id = ?').bind(ownerId, viewerId).first());
+}
+
+/** Whether this person has stuck anything on the owner's work (the people an owner can block). */
+export async function hasInteracted(db: D1Database, ownerId: string, userId: string): Promise<boolean> {
+  return !!(await db.prepare('SELECT 1 AS x FROM reactions r JOIN sites s ON s.id = r.site_id WHERE s.user_id = ? AND r.user_id = ? LIMIT 1').bind(ownerId, userId).first());
+}
+
+/** Blocks a person: their stickers come off the owner's work, and they can no longer see it. */
+export async function block(db: D1Database, ownerId: string, blockedId: string): Promise<void> {
+  await db.batch([
+    db.prepare('INSERT OR IGNORE INTO blocks (owner_id, blocked_id, created_at) VALUES (?, ?, ?)').bind(ownerId, blockedId, Date.now()),
+    db.prepare('DELETE FROM reactions WHERE user_id = ?1 AND site_id IN (SELECT id FROM sites WHERE user_id = ?2)').bind(blockedId, ownerId),
+    db.prepare('UPDATE sites SET sticker_count = (SELECT COUNT(*) FROM reactions r WHERE r.site_id = sites.id) WHERE user_id = ?').bind(ownerId),
+  ]);
+}
+
+export async function unblock(db: D1Database, ownerId: string, blockedId: string): Promise<void> {
+  await db.prepare('DELETE FROM blocks WHERE owner_id = ? AND blocked_id = ?').bind(ownerId, blockedId).run();
+}
+
+export interface PersonRow { id: string; first_name: string | null; last_name: string | null; school_name: string | null }
+
+/** For the owner: who stuck what on this site, and who they have blocked. */
+export async function peopleFor(db: D1Database, siteId: string, ownerId: string): Promise<{ stuck: (PersonRow & { kinds: string })[]; blocked: PersonRow[] }> {
+  const [stuck, blocked] = await db.batch([
+    db.prepare(
+      `SELECT u.id, u.first_name, u.last_name, sc.name AS school_name, GROUP_CONCAT(DISTINCT r.kind) AS kinds, MAX(r.created_at) AS latest
+       FROM reactions r JOIN users u ON u.id = r.user_id LEFT JOIN schools sc ON sc.id = u.school_id
+       WHERE r.site_id = ? GROUP BY u.id ORDER BY latest DESC LIMIT 200`,
+    ).bind(siteId),
+    db.prepare(
+      `SELECT u.id, u.first_name, u.last_name, sc.name AS school_name FROM blocks b JOIN users u ON u.id = b.blocked_id
+       LEFT JOIN schools sc ON sc.id = u.school_id WHERE b.owner_id = ? ORDER BY b.created_at DESC LIMIT 200`,
+    ).bind(ownerId),
+  ]);
+  return { stuck: stuck.results as (PersonRow & { kinds: string })[], blocked: blocked.results as PersonRow[] };
 }
