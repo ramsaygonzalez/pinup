@@ -50,7 +50,6 @@ a redesign took a published site offline; a dead workflow could lock a site.
 4. Custom domain run against real Cloudflare for SaaS.
 5. Nice to have: the editor chunk carries all of zod (~114 KB gz) because `src/content/design.ts`
    imports it; split the zod-free parts (fonts, colour helpers) into their own module.
-   Long names are cut off in the bar nav on phones.
 
 ## Running locally
 
