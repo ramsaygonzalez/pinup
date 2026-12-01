@@ -32,7 +32,7 @@ Everything in the first handoff's "Not done" list is now built, on branch
 | AI drafting | `src/ai/*`, `src/workflows/draft-site.ts` | Done. Three Claude steps (profile, work, design; redesign = design only), structured outputs, refusal fallbacks, usage recorded, failed drafts refunded. Offline stand-in when no key in dev. **Not yet run against the real Claude API** (no key in the build environment). |
 | Wizard | `src/client/wizard/**` | Done and driven end to end in Chromium (sign-in, about, résumé, upload incl. PDFs, build, editor, publish in dev). Safari falls back to JPEG uploads (untested on a real Safari). |
 | Marketing | `src/routes/marketing.tsx`, `src/routes/brand.tsx`, `public/brand/*` | Done: home, samples, pricing, FAQ, terms, privacy (drafts for a lawyer), robots, sitemap, favicon, social image. |
-| Sample students | `tools/make-samples.mjs`, `src/content/samples/*`, `public/samples/media/*` | Done: three made-up students with clearly different designs. |
+| Sample students | `tools/make-samples.mjs`, `src/content/samples/*`, `public/samples/media/*` | Done: four made-up students (architecture, graphic design, UX, mechanical engineering) with clearly different designs. |
 | Admin | `src/routes/admin.tsx` | Done: overview + AI cost, sites with suspend/restore/approve/delete, domain requests, failed jobs. CSRF: same Origin + HMAC token. |
 | Tests | `tests/*` | 37 passing. |
 

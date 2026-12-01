@@ -86,6 +86,11 @@ function faqs(env: Env): QA[] {
       home: true,
     },
     {
+      q: 'Is it only for art and design students?',
+      a: <p>No. It works for any major with work you can show in pictures. Architecture and design, yes, but also engineering (CAD renders, prototypes, test results, research posters), marketing and communications (campaigns, social posts, writing samples as PDFs), film, photography and lab research. Have a look at <a href="/samples/daniel-okafor/">Daniel’s sample site</a>: he studies mechanical engineering. If your work is mostly numbers or text with nothing to show, a good résumé may serve you better than a portfolio.</p>,
+      home: true,
+    },
+    {
       q: 'Is it really free to try?',
       a: <p>Yes. Building and previewing your site is free, including {LIMITS.freeDrafts} drafts written by Claude. You only pay when you want your site on the internet for other people to see. No card needed to start.</p>,
       home: true,
@@ -154,6 +159,9 @@ function FaqList({ items }: { items: QA[] }) {
 
 /* ---------------- Home ---------------- */
 
+// The three pinned to the hero wall: as far apart as the samples go (architecture, graphic design, engineering).
+const HERO_SAMPLES = ['maya-torres', 'felix-osei', 'daniel-okafor'].map((id) => SAMPLES.find((s) => s.id === id)).filter((s): s is Sample => !!s);
+
 marketing.get('/', (c) => {
   const env = c.env;
   const [first] = SAMPLES;
@@ -165,6 +173,7 @@ marketing.get('/', (c) => {
           <p class="label">Portfolio sites for college students</p>
           <h1>Your work deserves wall space.</h1>
           <p class="lede">Upload your résumé and your best work. Claude writes your portfolio site, sorts your images into projects and designs a look made just for you. You check it, tweak it and put it online.</p>
+          <p class="majors">For any major with work to show: design, architecture, engineering, marketing, research.</p>
           <div class="cta-row">
             <a class="btn btn-big" href="/start">Start your site, free</a>
             <a class="link-arrow" href="/samples">See sample sites <span aria-hidden="true">→</span></a>
@@ -172,7 +181,7 @@ marketing.get('/', (c) => {
           <p class="small">Free to build and preview. Pay only to publish, from {yearly(low)}.</p>
         </div>
         <ul class="hero-wall" aria-label="Sample sites">
-          {SAMPLES.map((s, i) => (
+          {HERO_SAMPLES.map((s, i) => (
             <PinCard tag="li" tilt={[-3, 2.5, -1.5][i % 3]} class={`wall-card wall-${i + 1}`}>
               <a href={`/samples/${s.id}/`}>
                 <span class="wall-shot" style={`background:${s.content.design.colors.background}`}><SampleImage sample={s} sizes="(min-width: 900px) 22vw, 60vw" eager={i === 0} alt="" /></span>
@@ -211,7 +220,7 @@ marketing.get('/', (c) => {
         <div class="section-head">
           <div>
             <p class="label">Sample sites</p>
-            <h2 id="samples-h">Three students. Three very different sites.</h2>
+            <h2 id="samples-h">Four students. Four very different sites.</h2>
           </div>
           <p class="section-note">These students are made up and their work was drawn for these samples, but each site was put together the same way yours will be.</p>
         </div>
@@ -277,7 +286,7 @@ marketing.get('/', (c) => {
 /* ---------------- Samples ---------------- */
 
 marketing.get('/samples', (c) => pageResponse(
-  <Page env={c.env} current="/samples" meta={{ title: 'Sample sites', path: '/samples', description: `See three sample portfolio sites made with ${c.env.BRAND_NAME}: architecture, graphic design and UX. Each one has its own design.` }}>
+  <Page env={c.env} current="/samples" meta={{ title: 'Sample sites', path: '/samples', description: `See four sample portfolio sites made with ${c.env.BRAND_NAME}: architecture, graphic design, UX and mechanical engineering. Each one has its own design.` }}>
     <section class="wrap page-head">
       <p class="label">Sample sites</p>
       <h1>Same tool. Nothing alike.</h1>

@@ -5,6 +5,7 @@
 //   public/samples/media/<asset>/<w>.webp
 import type { AssetRow } from '../lib/db.ts';
 import { siteContentSchema, type SiteContent } from './schema.ts';
+import daniel from './samples/daniel-okafor.json';
 import felix from './samples/felix-osei.json';
 import maya from './samples/maya-torres.json';
 import priya from './samples/priya-nair.json';
@@ -37,7 +38,7 @@ function load(file: SampleFile): Sample {
   };
 }
 
-export const SAMPLES: Sample[] = [maya, felix, priya].map((f) => load(f as SampleFile));
+export const SAMPLES: Sample[] = [maya, felix, priya, daniel].map((f) => load(f as SampleFile));
 
 export const getSample = (id: string) => SAMPLES.find((s) => s.id === id);
 

@@ -1,0 +1,410 @@
+{
+  "id": "daniel-okafor",
+  "title": "Daniel Okafor · Engineering",
+  "blurb": "CAD renders, test data and a research poster, listed like a drawing set.",
+  "content": {
+    "version": 1,
+    "person": {
+      "name": "Daniel Okafor",
+      "headline": "Mechanical engineering student",
+      "location": "Columbus, OH",
+      "school": "Westbrook Institute of Technology",
+      "intro": "I design machines that have to work outside the lab, then test them until the numbers agree.",
+      "availability": "Looking for a mechanical design co-op or internship for summer 2027.",
+      "publicEmail": "daniel@example.com",
+      "links": [
+        {
+          "label": "LinkedIn",
+          "url": "https://www.linkedin.com/in/example"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/example"
+        }
+      ],
+      "portrait": "",
+      "heroImage": "sm_y48w6djqcc10"
+    },
+    "about": {
+      "greeting": "Hi, I'm Daniel.",
+      "bio": [
+        "Fourth-year mechanical engineering student. I like design problems with a test at the end: mechanisms, structures and anything that gets hot.",
+        "I lead the suspension group on our Formula SAE team, spent a summer on a heat transfer research project, and machine most of my own prototypes.",
+        "About this sample: Daniel is a made-up student, and every image here was drawn in code for Wallspace. Real sites are written and designed from a real student's own résumé and work."
+      ],
+      "short": "Fourth-year mechanical engineering student. I like design problems with a test at the end: a cart that climbs stairs, a race car part that survives hard braking, anything that gets hot.",
+      "experience": [
+        {
+          "when": "Aug 2025 – Present",
+          "role": "Suspension lead",
+          "org": "Westbrook Racing (Formula SAE)",
+          "place": "Columbus, OH",
+          "text": "Lead a group of five designing the front suspension. Own the uprights from CAD and FEA to machining drawings."
+        },
+        {
+          "when": "Summer 2026",
+          "role": "Undergraduate researcher",
+          "org": "Thermal Systems Lab",
+          "place": "Columbus, OH",
+          "text": "Compared heat sink fin shapes at low airflow in a wind tunnel and in CFD. Presented a poster at Undergraduate Research Day."
+        },
+        {
+          "when": "Summer 2025",
+          "role": "Manufacturing engineering co-op",
+          "org": "Hartline Fabrication",
+          "place": "Dayton, OH",
+          "text": "Redesigned a welding fixture that cut setup time on one line from 20 to 8 minutes."
+        }
+      ],
+      "education": [
+        {
+          "what": "BS Mechanical Engineering",
+          "where": "Westbrook Institute of Technology",
+          "when": "Expected May 2027"
+        }
+      ],
+      "skills": [
+        "SolidWorks",
+        "Ansys Mechanical",
+        "MATLAB",
+        "GD&T",
+        "CNC machining",
+        "Arduino",
+        "Python"
+      ],
+      "strengths": [
+        "Testing and data analysis",
+        "Design for manufacture"
+      ],
+      "languages": [
+        "English",
+        "Yoruba"
+      ],
+      "resume": ""
+    },
+    "groups": [],
+    "projects": [
+      {
+        "id": "staircart",
+        "title": "StairCart: a delivery cart that climbs stairs",
+        "group": "",
+        "kind": "Senior design project",
+        "summary": "A powered cart that carries 25 kg up ordinary stairs on two pairs of three-wheel clusters, for couriers in buildings without lifts.",
+        "tags": "Capstone · Mechanism design · Testing",
+        "description": [
+          "Our sponsor delivers to old apartment buildings with no lifts. Couriers carry everything up by hand. We were asked for a cart one person can steer that climbs the stairs on its own.",
+          "I designed the drivetrain: two gearmotors turning three-wheel clusters that roll on flat ground and tumble over each step. I also built the test rig, a set of plywood steps with load cells.",
+          "The first prototype pulled 28 A per motor on each step and tripped its motor drivers. New gearing and a softer start brought the peak down to 18 A, and v2 climbed 12 steps with a full load without a stop."
+        ],
+        "facts": [
+          {
+            "label": "Course",
+            "value": "ME 495, senior design"
+          },
+          {
+            "label": "Year",
+            "value": "2026–27"
+          },
+          {
+            "label": "Team",
+            "value": "4 students"
+          },
+          {
+            "label": "My role",
+            "value": "Drivetrain design, test rig, data analysis"
+          },
+          {
+            "label": "Tools",
+            "value": "SolidWorks, MATLAB, Arduino"
+          }
+        ],
+        "note": "Senior design project. The sponsor is made up.",
+        "cover": [
+          "sm_y48w6djqcc10"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_y48w6djqcc10",
+            "alt": "A render of a blue cargo cart on a dark frame with a tall handle and two three-wheel clusters on each side, in front of two steps.",
+            "caption": "StairCart v2, rendered in SolidWorks.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_rtx499rpl9rf",
+            "alt": "A side-view engineering drawing of the cart with dimensions of 800 by 820 mm, the wheel clusters, the stairs it climbs dashed in, and a parts list.",
+            "caption": "General arrangement drawing.",
+            "kind": "drawing",
+            "width": "full"
+          },
+          {
+            "asset": "sm_f53h8yh7rqq9",
+            "alt": "A line chart of motor current over 40 seconds of climbing: the orange v1 line spikes to 28 amps on every step, the blue v2 line peaks at 18.",
+            "caption": "Motor current, v1 against v2.",
+            "kind": "drawing",
+            "width": "full"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#2546c9",
+            "name": "Cart blue"
+          },
+          {
+            "hex": "#ff6a13",
+            "name": "Safety orange"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "fsae-front-upright",
+        "title": "Front upright for a Formula SAE car",
+        "group": "",
+        "kind": "Race car part",
+        "summary": "A lighter machined aluminium upright that holds the front wheel, brake caliper and suspension joints.",
+        "tags": "Structures · FEA · Machining",
+        "description": [
+          "The upright connects the wheel to the suspension and takes every braking and cornering load. Last year’s was steel and heavy, and it was hard to machine.",
+          "I redesigned it in 7075 aluminium, ran it through three load cases in Ansys, and took material out wherever the stress stayed low. It went from 1.9 kg to 1.3 kg per corner with a safety factor of 1.6."
+        ],
+        "facts": [
+          {
+            "label": "Team",
+            "value": "Westbrook Racing (made-up)"
+          },
+          {
+            "label": "Year",
+            "value": "2025–26 season"
+          },
+          {
+            "label": "My role",
+            "value": "Design, FEA, machining drawings"
+          },
+          {
+            "label": "Material",
+            "value": "7075-T6 aluminium"
+          },
+          {
+            "label": "Tools",
+            "value": "SolidWorks, Ansys Mechanical"
+          }
+        ],
+        "note": "",
+        "cover": [
+          "sm_djuf7b8ak3is"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_djuf7b8ak3is",
+            "alt": "A render of a machined aluminium suspension upright with a round bearing boss in the middle, lying on a dark surface.",
+            "caption": "The new upright.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_hfq6zbmtk8px",
+            "alt": "A stress plot of the upright, mostly blue, turning yellow and red near the caliper mount, with load arrows and a colour scale up to 200 MPa.",
+            "caption": "Stress under braking and cornering together.",
+            "kind": "drawing",
+            "width": "full"
+          }
+        ],
+        "palette": [
+          {
+            "hex": "#b9bfc7",
+            "name": "Aluminium"
+          }
+        ],
+        "hidden": false
+      },
+      {
+        "id": "heat-sink-research",
+        "title": "Cooling a heat sink with almost no airflow",
+        "group": "",
+        "kind": "Undergraduate research",
+        "summary": "Wind tunnel tests and CFD comparing plate fins and pin fins for small electronics at low air speeds.",
+        "tags": "Research · Heat transfer · Poster",
+        "description": [
+          "Small sealed boxes, like outdoor sensors, get very little airflow. Pin fins are often said to be better, but most data is for fast air.",
+          "I tested two heat sinks of the same mass at five air speeds. Below about 0.6 m/s, plate fins ran up to 11% cooler. I presented the results as a poster at the university’s research day."
+        ],
+        "facts": [
+          {
+            "label": "Lab",
+            "value": "Thermal Systems Lab"
+          },
+          {
+            "label": "Year",
+            "value": "Summer 2026"
+          },
+          {
+            "label": "Advisor",
+            "value": "Prof. L. Moreno"
+          },
+          {
+            "label": "Tools",
+            "value": "Wind tunnel, thermocouples, Ansys Fluent"
+          }
+        ],
+        "note": "The lab, people and results are made up for this sample.",
+        "cover": [
+          "sm_uk2e6liy4pz4"
+        ],
+        "processIntro": "",
+        "process": [],
+        "gallery": [
+          {
+            "asset": "sm_uk2e6liy4pz4",
+            "alt": "A render of an aluminium plate-fin heat sink with nine thin fins and a red thermocouple wire taped to the top.",
+            "caption": "The plate-fin heat sink.",
+            "kind": "photo",
+            "width": "full"
+          },
+          {
+            "asset": "sm_s14yah5ngh8a",
+            "alt": "A research poster with a blue title bar, the question and method, a sketch of the wind tunnel set-up, a results chart and two short conclusions.",
+            "caption": "Poster for Undergraduate Research Day.",
+            "kind": "drawing",
+            "width": "half"
+          }
+        ],
+        "palette": [],
+        "hidden": false
+      }
+    ],
+    "design": {
+      "fonts": {
+        "display": "archivo",
+        "body": "archivo",
+        "label": "jetbrains-mono"
+      },
+      "type": {
+        "weight": "bold",
+        "italic": false,
+        "case": "upper",
+        "tracking": "tight",
+        "scale": "modest"
+      },
+      "colors": {
+        "background": "#f3f5f8",
+        "surface": "#e8ecf1",
+        "text": "#1b2230",
+        "accent": "#2546c9"
+      },
+      "layout": {
+        "hero": "statement",
+        "work": "index",
+        "project": "sidebar",
+        "nav": "bar",
+        "density": "compact",
+        "corners": "soft",
+        "frame": "border",
+        "motif": "marks"
+      },
+      "rationale": "Your work is measured and precise, so the site reads like a good drawing set: a sturdy grotesque in capitals for headings, a monospace for labels and facts, a thin border around every image and small registration marks at the corners. Projects are listed as a numbered index, like a drawing register, and the blue is the blue of your test charts.",
+      "seed": 495
+    },
+    "contact": {
+      "enabled": true,
+      "topics": [
+        "A job or internship",
+        "A freelance project",
+        "Just saying hello"
+      ]
+    },
+    "seo": {
+      "description": "Daniel Okafor, mechanical engineering student: a stair-climbing cart, a Formula SAE upright and heat sink research."
+    }
+  },
+  "assets": [
+    {
+      "id": "sm_y48w6djqcc10",
+      "site_id": "sample_daniel-okafor",
+      "kind": "image",
+      "filename": "staircart-render.png",
+      "width": 1600,
+      "height": 1067,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#e0e0e0\",\"#c0c0c0\",\"#c0c0e0\",\"#c0e0e0\",\"#2040a0\"]",
+      "bytes": 28326,
+      "created_at": 0
+    },
+    {
+      "id": "sm_rtx499rpl9rf",
+      "site_id": "sample_daniel-okafor",
+      "kind": "image",
+      "filename": "staircart-drawing.png",
+      "width": 1600,
+      "height": 1000,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#e0ffff\",\"#e0e0ff\",\"#c0c0c0\"]",
+      "bytes": 58212,
+      "created_at": 0
+    },
+    {
+      "id": "sm_f53h8yh7rqq9",
+      "site_id": "sample_daniel-okafor",
+      "kind": "image",
+      "filename": "staircart-test.png",
+      "width": 1600,
+      "height": 900,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#ffe0e0\",\"#e0e0e0\",\"#ffffe0\",\"#ffe0ff\"]",
+      "bytes": 111546,
+      "created_at": 0
+    },
+    {
+      "id": "sm_djuf7b8ak3is",
+      "site_id": "sample_daniel-okafor",
+      "kind": "image",
+      "filename": "upright-render.png",
+      "width": 1600,
+      "height": 1067,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#404040\",\"#202020\",\"#202040\",\"#404060\",\"#204040\"]",
+      "bytes": 21868,
+      "created_at": 0
+    },
+    {
+      "id": "sm_hfq6zbmtk8px",
+      "site_id": "sample_daniel-okafor",
+      "kind": "image",
+      "filename": "upright-fea.png",
+      "width": 1600,
+      "height": 1000,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#ffffff\",\"#e0e0e0\",\"#e0e0ff\",\"#60a0e0\",\"#2060e0\"]",
+      "bytes": 83246,
+      "created_at": 0
+    },
+    {
+      "id": "sm_uk2e6liy4pz4",
+      "site_id": "sample_daniel-okafor",
+      "kind": "image",
+      "filename": "fins-render.png",
+      "width": 1600,
+      "height": 1067,
+      "variants": "[480,960,1600]",
+      "colors": "[\"#e0e0e0\",\"#c0c0c0\",\"#808080\",\"#a0a0a0\",\"#c0c0e0\"]",
+      "bytes": 26170,
+      "created_at": 0
+    },
+    {
+      "id": "sm_s14yah5ngh8a",
+      "site_id": "sample_daniel-okafor",
+      "kind": "image",
+      "filename": "fins-poster.png",
+      "width": 1200,
+      "height": 1600,
+      "variants": "[480,960]",
+      "colors": "[\"#ffffff\",\"#2040c0\",\"#e0e0e0\",\"#e0e0ff\",\"#c0e0ff\"]",
+      "bytes": 72144,
+      "created_at": 0
+    }
+  ]
+}

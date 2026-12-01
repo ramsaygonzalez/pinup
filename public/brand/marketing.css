@@ -42,6 +42,7 @@ h3 { font-weight: 700; font-size: 22px; line-height: 1.15; }
 .h-small { font-size: clamp(24px, 2.8vw, 32px); margin-bottom: 22px; }
 .label { font: 500 12px/1.4 var(--f-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 14px; }
 .lede { font-size: clamp(18px, 1.7vw, 21px); line-height: 1.5; max-width: 38em; color: var(--ink); }
+.majors { margin-top: 14px; font: 500 13px/1.6 var(--f-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); max-width: 44em; }
 .small { font-size: 15px; color: var(--ink-2); margin-top: 16px; }
 
 /* ---------- Buttons ---------- */
@@ -135,7 +136,8 @@ a:hover > .card, .card:has(> a:hover) { transform: rotate(0deg) translateY(-3px)
 @media (max-width: 860px) { .steps { grid-template-columns: minmax(0, 1fr); max-width: 520px; } }
 
 /* Sample cards */
-.samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
+.samples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2.4vw, 36px); }
+@media (max-width: 1180px) { .samples { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .sample { padding: 14px 14px 20px; }
 .sample-link { display: block; text-decoration: none; }
 .sample-shot { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; }

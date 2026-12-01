@@ -1,3 +1,4 @@
+import { LAYOUT } from '../src/content/design.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Hono } from 'hono';
@@ -18,8 +19,8 @@ const env = (over: Partial<Env> = {}) => ({
 }) as unknown as Env;
 
 describe('sample sites', () => {
-  it('there are three, with the ids the marketing pages link to', () => {
-    expect(SAMPLES.map((s) => s.id)).toEqual(['maya-torres', 'felix-osei', 'priya-nair']);
+  it('there are four, with the ids the marketing pages link to', () => {
+    expect(SAMPLES.map((s) => s.id)).toEqual(['maya-torres', 'felix-osei', 'priya-nair', 'daniel-okafor']);
     expect(getSample('felix-osei')?.content.person.name).toBe('Felix Osei');
   });
 
@@ -61,8 +62,9 @@ describe('sample sites', () => {
 
   it('each sample has a clearly different design', () => {
     const designs = SAMPLES.map((s) => s.content.design);
+    // As different as the options allow (there are only three project layouts and three navs).
     for (const key of ['hero', 'work', 'project', 'nav', 'frame', 'motif'] as const) {
-      expect(new Set(designs.map((d) => d.layout[key])).size, key).toBe(designs.length);
+      expect(new Set(designs.map((d) => d.layout[key])).size, key).toBe(Math.min(designs.length, LAYOUT[key].length));
     }
     expect(new Set(designs.map((d) => d.fonts.display)).size).toBe(designs.length);
     expect(new Set(designs.map((d) => d.fonts.body)).size).toBe(designs.length);

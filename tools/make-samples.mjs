@@ -1,4 +1,4 @@
-// Makes Wallspace's sample sites: three made-up students with original artwork
+// Makes Wallspace's sample sites: four made-up students with original artwork
 // drawn here in code. Writes
 //   public/samples/media/<assetId>/<width>.webp   (480, 960 and 1600 wide, capped at the source width)
 //   src/content/samples/<id>.json                 ({ id, title, blurb, content, assets })
@@ -1658,6 +1658,387 @@ function priya() {
   return { id, title: 'Priya Nair · UX and product', blurb: 'App screens and research, one calm project at a time.', images: img.list, content: c };
 }
 
+/* =====================================================================
+   Daniel Okafor: mechanical engineering. CAD renders, a drawing, test
+   data, a stress plot and a research poster.
+   ===================================================================== */
+
+const E = { paper: '#f3f5f8', ink: '#1b2230', blue: '#2546c9', steel: '#5d6672', alu: '#c3c8ce', dark: '#2b3038', rubber: '#1c1f24', orange: '#ff6a13', grid: '#d9dee6', mute: '#6b7380' };
+
+/** A circle lying in a plane, as projected points: in the x–z plane (normal y) or the x–y plane (normal z). */
+function ringPts(cam, c, r, plane = 'xz', n = 28) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    const p = plane === 'xz' ? [c[0] + r * Math.cos(a), c[1], c[2] + r * Math.sin(a)] : [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2]];
+    const [x, y] = cam.project(p);
+    out.push([x, y]);
+  }
+  return out;
+}
+
+/** A dimension line with arrowheads and a label. */
+function dimH(x1, x2, y, label, ink = E.ink) {
+  const a = 9;
+  return line(x1, y, x2, y, `stroke="${ink}" stroke-width="1.1"`) +
+    poly([[x1, y], [x1 + a, y - 3.5], [x1 + a, y + 3.5]], `fill="${ink}"`) + poly([[x2, y], [x2 - a, y - 3.5], [x2 - a, y + 3.5]], `fill="${ink}"`) +
+    text((x1 + x2) / 2, y - 9, label, { size: 15, fill: ink, family: MONO, anchor: 'middle' });
+}
+function dimV(x, y1, y2, label, ink = E.ink) {
+  const a = 9;
+  return line(x, y1, x, y2, `stroke="${ink}" stroke-width="1.1"`) +
+    poly([[x, y1], [x - 3.5, y1 + a], [x + 3.5, y1 + a]], `fill="${ink}"`) + poly([[x, y2], [x - 3.5, y2 - a], [x + 3.5, y2 - a]], `fill="${ink}"`) +
+    text(x - 12, (y1 + y2) / 2, label, { size: 15, fill: ink, family: MONO, anchor: 'middle', rotate: -90 });
+}
+
+/** The cart, in world units of centimetres. Wheel clusters are three wheels on a turning arm. */
+const CART = { len: [-40, 40], width: 22, deckZ: [18, 22], bin: [-34, 30, 22, 52], handleX: [34, 37], handleTop: 82, clusters: [-26, 26], hub: 11, arm: 7, wheel: 4 };
+
+function cartRender() {
+  const W = 1600, H = 1067;
+  const cam = camera({ W, H, pos: [-150, 125, 95], target: [2, 0, 30], f: 1650, shift: [0, 40] });
+  const light = norm([-0.4, 0.7, 1.2]);
+  const sh = { dir: [-0.4, 0.7, 1.2], color: '#20242b', opacity: 0.25, filter: 'soft' };
+  const C = CART, w = C.width;
+  const solids = [
+    box(C.len[0], -w, C.deckZ[0], C.len[1], w, C.deckZ[1], { fill: E.dark, shade: true, ambient: 0.5 }),
+    box(C.bin[0], -w + 4, C.bin[2], C.bin[1], w - 4, C.bin[3], { fill: E.blue, shade: true, ambient: 0.55 }),
+    box(C.bin[0] - 1, -w + 3, C.bin[3], C.bin[1] + 1, w - 3, C.bin[3] + 2, { fill: E.dark, shade: true, ambient: 0.5 }),
+    box(C.handleX[0], -16, C.deckZ[1], C.handleX[1], -13, C.handleTop, { fill: E.alu, shade: true }),
+    box(C.handleX[0], 13, C.deckZ[1], C.handleX[1], 16, C.handleTop, { fill: E.alu, shade: true }),
+    box(C.handleX[0] - 0.5, -17, C.handleTop - 4, C.handleX[1] + 0.5, 17, C.handleTop, { fill: E.rubber, shade: true, ambient: 0.6 }),
+    box(C.len[0] + 6, -w - 2, 6, C.len[1] - 6, -w, C.deckZ[0], { fill: E.steel, shade: true }),
+    box(C.len[0] + 6, w, 6, C.len[1] - 6, w + 2, C.deckZ[0], { fill: E.steel, shade: true }),
+  ];
+  // Wheel clusters on both sides, drawn as flat discs in the side planes, sorted with the solids.
+  const extra = [];
+  for (const side of [-1, 1]) for (const cx of C.clusters) {
+    const y = side * (w + 4);
+    const hub = [cx, y, C.hub];
+    const wheels = [-90, 30, 150].map((deg) => [cx + C.arm * Math.cos((deg * Math.PI) / 180), y, C.hub + C.arm * Math.sin((deg * Math.PI) / 180)]);
+    let svg = poly(wheels.map((p) => cam.project(p)).map(([x, yy]) => [x, yy]), `fill="${E.steel}" stroke="${E.dark}" stroke-width="2" stroke-linejoin="round"`);
+    for (const wc of wheels) {
+      svg += poly(ringPts(cam, wc, C.wheel), `fill="${E.rubber}"`) + poly(ringPts(cam, wc, C.wheel * 0.45), `fill="${E.alu}"`);
+    }
+    svg += poly(ringPts(cam, hub, 1.6), `fill="${E.orange}"`);
+    extra.push({ depth: cam.depth(hub) - (side > 0 ? 6 : -6), svg });
+  }
+  // A plain studio floor with a step behind the cart, so it reads as a stair machine.
+  const step = [box(55, -60, 0, 120, 60, 18, { fill: '#d4d9e0', shade: true, ambient: 0.75, noShadow: true }), box(90, -60, 18, 120, 60, 36, { fill: '#d4d9e0', shade: true, ambient: 0.75, noShadow: true })];
+  const defs = backdrop(W, H, '#e6e9ee', '#c9ced6') + blurFilter('soft', 7) + vignette('vig', 0.22) + grainFilter('grain', 0.05);
+  const body = rect(0, 0, W, H, 'fill="url(#bd)"') + rect(0, 0, W, H, 'fill="url(#spot)"') +
+    drawSolids(cam, step, { light }) + drawSolids(cam, solids, { light, shadow: sh, extra }) +
+    rect(0, 0, W, H, 'fill="url(#vig)"') + grain(W, H);
+  return { w: W, h: H, svg: svgDoc(W, H, body, defs) };
+}
+
+function cartDrawing() {
+  const W = 1600, H = 1000, s = 7;
+  const X = (x) => 330 + (x - CART.len[0]) * s, Z = (z) => 780 - z * s;
+  const C = CART;
+  let b = rect(0, 0, W, H, `fill="#fbfcfd"`);
+  for (let gx = 40; gx < W; gx += 40) b += line(gx, 0, gx, H, `stroke="${E.grid}" stroke-width="0.6"`);
+  for (let gy = 40; gy < H; gy += 40) b += line(0, gy, W, gy, `stroke="${E.grid}" stroke-width="0.6"`);
+  const ink = E.ink, st = `stroke="${ink}" stroke-width="2.2" fill="#fbfcfd"`;
+  // Stairs it climbs, dashed, to the right.
+  let sx = X(C.len[1]) + 60, sz = Z(0);
+  const stairs = [[sx, sz]];
+  for (let k = 0; k < 3; k++) { stairs.push([sx, sz - 18 * s]); sx += 28 * s; sz -= 18 * s; stairs.push([sx, sz]); }
+  b += polyline(stairs, `stroke="${E.mute}" stroke-width="1.6" stroke-dasharray="8 6"`);
+  b += line(X(C.len[0]) - 60, Z(0), X(C.len[1]) + 60, Z(0), `stroke="${ink}" stroke-width="1.4"`);
+  // Body.
+  b += rect(X(C.len[0]), Z(C.deckZ[1]), (C.len[1] - C.len[0]) * s, (C.deckZ[1] - C.deckZ[0]) * s, st);
+  b += rect(X(C.bin[0]), Z(C.bin[3]), (C.bin[1] - C.bin[0]) * s, (C.bin[3] - C.bin[2]) * s, st);
+  b += rect(X(C.handleX[0]), Z(C.handleTop), (C.handleX[1] - C.handleX[0]) * s, (C.handleTop - C.deckZ[1]) * s, st);
+  b += rect(X(C.len[0] + 6), Z(C.deckZ[0]), (C.len[1] - C.len[0] - 12) * s, (C.deckZ[0] - 6) * s, `stroke="${ink}" stroke-width="1.4" fill="none"`);
+  for (const cx of C.clusters) {
+    const pts3 = [-90, 30, 150].map((deg) => [X(cx + C.arm * Math.cos((deg * Math.PI) / 180)), Z(C.hub + C.arm * Math.sin((deg * Math.PI) / 180))]);
+    b += poly(pts3, `stroke="${ink}" stroke-width="1.6" fill="none"`);
+    for (const [px, py] of pts3) b += circle(px, py, C.wheel * s, `stroke="${ink}" stroke-width="2.2" fill="#fbfcfd"`) + circle(px, py, 1.6 * s, `stroke="${ink}" stroke-width="1.2" fill="none"`);
+    b += circle(X(cx), Z(C.hub), 1.3 * s, `fill="${ink}"`);
+    b += line(X(cx), Z(C.hub) - 16, X(cx), Z(C.hub) + 16, `stroke="${E.blue}" stroke-width="0.9" stroke-dasharray="10 4 2 4"`) + line(X(cx) - 16, Z(C.hub), X(cx) + 16, Z(C.hub), `stroke="${E.blue}" stroke-width="0.9" stroke-dasharray="10 4 2 4"`);
+  }
+  // Dimensions (mm).
+  b += dimH(X(C.len[0]), X(C.len[1]), Z(0) + 70, '800');
+  b += dimH(X(C.clusters[0]), X(C.clusters[1]), Z(0) + 36, '520');
+  b += dimV(X(C.len[0]) - 50, Z(C.handleTop), Z(0), '820');
+  b += dimV(X(C.len[1]) + 60 + 28 * s + 30, Z(18), Z(0), '180 MAX');
+  // Callouts.
+  const call = (x, y, tx, ty, n) => line(x, y, tx, ty, `stroke="${E.blue}" stroke-width="1.2"`) + circle(tx, ty, 15, `fill="#fbfcfd" stroke="${E.blue}" stroke-width="1.6"`) + text(tx, ty + 5, n, { size: 15, fill: E.blue, family: MONO, anchor: 'middle', weight: 600 });
+  b += call(X(-10), Z(40), X(-10) - 40, Z(70), '1') + call(X(C.clusters[1]), Z(C.hub), X(C.clusters[1]) + 30, Z(-8) + 40, '2') + call(X(C.handleX[1]), Z(70), X(C.handleX[1]) + 70, Z(86), '3');
+  const parts = [['1', 'CARGO BIN, HDPE, 40 L'], ['2', 'TRI-WHEEL CLUSTER ×4, 6061-T6'], ['3', 'HANDLE, 25 × 25 AL TUBE'], ['4', 'DRIVE: 2 × 24 V GEARMOTOR, 90 RPM']];
+  parts.forEach(([n, label], i) => { b += text(1130, 150 + i * 34, `${n}  ${label}`, { size: 16, fill: ink, family: MONO }); });
+  b += rect(1110, 112, 430, 4 * 34 + 26, `fill="none" stroke="${ink}" stroke-width="1.2"`);
+  b += text(60, 80, 'GENERAL ARRANGEMENT — SIDE VIEW', { size: 28, family: SANS, weight: 700, fill: ink, spacing: 0.5 });
+  b += text(60, 112, 'Dimensions in mm. Climbs steps up to 180 mm with a 25 kg load.', { size: 17, family: SANS, fill: ink, opacity: 0.7 });
+  b += titleBlock(W, H, 'STAIRCART — GA-001 — SCALE 1:10 — REV C', 'D. OKAFOR · ME 495 SENIOR DESIGN', { ink });
+  return { w: W, h: H, svg: svgDoc(W, H, b) };
+}
+
+/** A line chart on a white sheet. series: [{ label, color, pts: [[x, y]], dash? }] */
+function chart(W, H, { title, sub, xLabel, yLabel, xMax, yMax, xStep, yStep, series, notes = [] }) {
+  const L = 140, R = W - 60, T = 170, B = H - 120;
+  const px = (x) => L + (x / xMax) * (R - L), py = (y) => B - (y / yMax) * (B - T);
+  let b = rect(0, 0, W, H, 'fill="#ffffff"');
+  b += text(60, 72, title, { size: 30, family: SANS, weight: 700, fill: E.ink });
+  b += text(60, 106, sub, { size: 17, family: SANS, fill: E.ink, opacity: 0.65 });
+  for (let x = 0; x <= xMax + 1e-9; x += xStep) {
+    b += line(px(x), T, px(x), B, `stroke="${E.grid}" stroke-width="1"`) + text(px(x), B + 28, `${Math.round(x * 10) / 10}`, { size: 15, family: MONO, fill: E.mute, anchor: 'middle' });
+  }
+  for (let y = 0; y <= yMax + 1e-9; y += yStep) {
+    b += line(L, py(y), R, py(y), `stroke="${E.grid}" stroke-width="1"`) + text(L - 14, py(y) + 5, `${Math.round(y * 100) / 100}`, { size: 15, family: MONO, fill: E.mute, anchor: 'end' });
+  }
+  b += line(L, B, R, B, `stroke="${E.ink}" stroke-width="1.6"`) + line(L, T, L, B, `stroke="${E.ink}" stroke-width="1.6"`);
+  b += text((L + R) / 2, H - 50, xLabel, { size: 17, family: SANS, fill: E.ink, anchor: 'middle' });
+  b += text(58, (T + B) / 2, yLabel, { size: 17, family: SANS, fill: E.ink, anchor: 'middle', rotate: -90 });
+  series.forEach((s, i) => {
+    b += polyline(s.pts.map(([x, y]) => [px(x), py(y)]), `stroke="${s.color}" stroke-width="${s.width ?? 3}" stroke-linejoin="round"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}`);
+    if (s.dots) for (const [x, y] of s.pts) b += circle(px(x), py(y), 6, `fill="#fff" stroke="${s.color}" stroke-width="3"`);
+    const ly = T - 34 + i * 0;
+    const lx = R - 360 + i * 190;
+    b += line(lx, ly, lx + 36, ly, `stroke="${s.color}" stroke-width="4"${s.dash ? ` stroke-dasharray="${s.dash}"` : ''}`) + text(lx + 46, ly + 6, s.label, { size: 16, family: SANS, fill: E.ink });
+  });
+  for (const n of notes) b += text(px(n.x), py(n.y), n.text, { size: 15, family: SANS, fill: n.color ?? E.ink, anchor: n.anchor ?? 'start', weight: 600 });
+  return b;
+}
+
+function cartTest() {
+  const W = 1600, H = 900;
+  const r = rng(495);
+  const series = [{ label: 'Prototype v1', color: E.orange, k: 1, base: 6 }, { label: 'v2 (new gearing)', color: E.blue, k: 0.62, base: 5 }].map((s) => {
+    const pts = [];
+    for (let t = 0; t <= 40; t += 0.25) {
+      const phase = (t % 3.3) / 3.3;
+      const peak = phase < 0.35 ? Math.sin((phase / 0.35) * Math.PI) : 0;
+      pts.push([t, s.base + peak * 22 * s.k + (r() - 0.5) * 1.4]);
+    }
+    return { label: s.label, color: s.color, pts, width: 2.4 };
+  });
+  const body = chart(W, H, {
+    title: 'Motor current while climbing 12 steps', sub: 'Bench test, 25 kg load, 24 V supply. Each spike is one step.',
+    xLabel: 'Time (s)', yLabel: 'Current per motor (A)', xMax: 40, yMax: 32, xStep: 5, yStep: 8, series,
+    notes: [{ x: 26.5, y: 30, text: 'v1 peak 28 A: driver cut out twice', color: E.orange }, { x: 26.5, y: 21.5, text: 'v2 peak 18 A, no cut-outs', color: E.blue }],
+  });
+  return { w: W, h: H, svg: svgDoc(W, H, body) };
+}
+
+/** The front upright's outline, in centimetres, counter-clockwise seen from above. */
+const UPRIGHT = [[-6, -24], [6, -24], [9, -7], [17, -3], [17, 5], [9, 9], [6, 26], [-6, 26], [-9, 9], [-15, 5], [-15, -3], [-9, -7]];
+
+function uprightRender() {
+  const W = 1600, H = 1067;
+  const cam = camera({ W, H, pos: [-55, -78, 92], target: [0, 1, 3], f: 2500, shift: [0, 10] });
+  const light = norm([-0.3, -0.6, 1.2]);
+  const sh = { dir: [-0.3, -0.6, 1.2], color: '#0c0d10', opacity: 0.45, filter: 'soft' };
+  const style = { fill: '#b9bfc7', shade: true, ambient: 0.5 };
+  const plate = prism(UPRIGHT, 0, 4, style);
+  const ring = (r, n = 24) => Array.from({ length: n }, (_, i) => [r * Math.cos((i / n) * Math.PI * 2), r * Math.sin((i / n) * Math.PI * 2)]);
+  const boss = prism(ring(7.5), 4, 9, style);
+  let body = rect(0, 0, W, H, 'fill="url(#bd)"') + rect(0, 0, W, H, 'fill="url(#spot)"');
+  body += drawSolids(cam, [plate], { light, shadow: sh });
+  for (const [x, y, r] of [[0, -20, 1.6], [0, 22, 1.6], [-12.5, 1, 1.4], [14.5, 1, 1.4]]) body += poly(ringPts(cam, [x, y, 4.01], r, 'xy'), 'fill="#15171b"');
+  body += drawSolids(cam, [boss], { light });
+  body += poly(ringPts(cam, [0, 0, 9.01], 4.2, 'xy'), 'fill="#15171b"') + polyline([...ringPts(cam, [0, 0, 9.01], 7.5, 'xy'), ringPts(cam, [0, 0, 9.01], 7.5, 'xy')[0]], 'stroke="#eef1f4" stroke-width="2" opacity="0.6"');
+  // Machining marks on the top face: faint concentric passes.
+  for (let k = 1; k < 6; k++) body += polyline([...ringPts(cam, [0, 0, 4.01], 8 + k * 2.2, 'xy', 40)], `stroke="#ffffff" stroke-width="0.8" opacity="0.12"`);
+  const defs = backdrop(W, H, '#23262c', '#3a3e46') + blurFilter('soft', 8) + vignette('vig', 0.45) + grainFilter('grain', 0.06);
+  body += rect(0, 0, W, H, 'fill="url(#vig)"') + grain(W, H);
+  return { w: W, h: H, svg: svgDoc(W, H, body, defs) };
+}
+
+function uprightFea() {
+  const W = 1600, H = 1000, s = 13, cx = 600, cy = 540;
+  const P = (x, y) => [cx + x * s, cy - y * s];
+  const outline = UPRIGHT.map(([x, y]) => P(x, y));
+  let b = rect(0, 0, W, H, 'fill="#ffffff"');
+  const defs = `<clipPath id="part"><polygon points="${pts(outline)}"/></clipPath>` + blurFilter('fea', 34) +
+    `<linearGradient id="scale" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1d3fd6"/><stop offset="0.25" stop-color="#18b7d9"/><stop offset="0.5" stop-color="#3fcf58"/><stop offset="0.75" stop-color="#f2d22e"/><stop offset="1" stop-color="#e5321f"/></linearGradient>`;
+  let field = rect(0, 0, W, H, 'fill="#1d3fd6"');
+  const blobs = [[[0, 0], 9, '#18b7d9'], [[-12, 1], 5, '#3fcf58'], [[14, 1], 5.5, '#3fcf58'], [[8.6, -6], 3.8, '#f2d22e'], [[8.4, 8.2], 3.5, '#f2d22e'], [[9.2, -6.6], 2.6, '#e5321f'], [[0, -21], 4, '#18b7d9'], [[0, 23], 4, '#18b7d9']];
+  for (const [[x, y], r, c] of blobs) { const [X, Y] = P(x, y); field += circle(X, Y, r * s, `fill="${c}"`); }
+  b += `<g clip-path="url(#part)"><g filter="url(#fea)">${field}</g>`;
+  // The mesh: thin white lines in two directions.
+  for (let k = -60; k < 60; k++) b += line(cx + k * 14 - 600, 0, cx + k * 14 + 600, H, 'stroke="#ffffff" stroke-width="0.6" opacity="0.35"') + line(0, cy + k * 14, W, cy + k * 14, 'stroke="#ffffff" stroke-width="0.6" opacity="0.35"');
+  b += '</g>';
+  b += poly(outline, `fill="none" stroke="${E.ink}" stroke-width="2.2"`);
+  for (const [x, y, r] of [[0, 0, 4.2], [0, -20, 1.6], [0, 22, 1.6], [-12.5, 1, 1.4], [14.5, 1, 1.4]]) { const [X, Y] = P(x, y); b += circle(X, Y, r * s, `fill="#ffffff" stroke="${E.ink}" stroke-width="1.8"`); }
+  // Loads and supports.
+  const arrow = (x, y, dx, dy, label) => { const [X, Y] = P(x, y); const X2 = X + dx, Y2 = Y + dy; return line(X2, Y2, X, Y, `stroke="${E.ink}" stroke-width="3"`) + poly([[X, Y], [X - Math.sign(dx || 1) * 0 - dy * 0.12 + (dx ? -Math.sign(dx) * 16 : -7), Y + (dy ? -Math.sign(dy) * 16 : -7)], [X + (dx ? -Math.sign(dx) * 16 : 7), Y + (dy ? -Math.sign(dy) * 16 : 7)]], `fill="${E.ink}"`) + text(X2 + (dx > 0 ? 10 : dx < 0 ? -10 : 0), Y2 + (dy > 0 ? 24 : -12), label, { size: 16, fill: E.ink, family: MONO, anchor: dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle' }); };
+  b += arrow(14.5, 1, 110, 0, 'CALIPER 4.1 kN') + arrow(0, 22, 0, -90, 'UPPER BALL JOINT 2.6 kN') + arrow(0, -20, 0, 58, 'LOWER 3.4 kN');
+  // Legend.
+  b += rect(1220, 260, 34, 460, 'fill="url(#scale)" stroke="#1b2230" stroke-width="1"');
+  [0, 50, 100, 150, 200].forEach((v, i) => { const y = 720 - (i / 4) * 460; b += line(1254, y, 1264, y, `stroke="${E.ink}" stroke-width="1.2"`) + text(1272, y + 5, `${v}`, { size: 15, family: MONO, fill: E.ink }); });
+  b += text(1220, 238, 'VON MISES STRESS (MPa)', { size: 15, family: MONO, fill: E.ink, spacing: 0.5 });
+  b += text(60, 80, 'FEA: COMBINED BRAKING + CORNERING', { size: 28, family: SANS, weight: 700, fill: E.ink, spacing: 0.5 });
+  b += text(60, 112, 'Peak 186 MPa at the caliper mount. Safety factor 1.6 against yield (7075-T6).', { size: 17, family: SANS, fill: E.ink, opacity: 0.7 });
+  b += titleBlock(W, H, 'FRONT UPRIGHT — FEA LOAD CASE 3 — MESH 2 mm TET', 'D. OKAFOR · WESTBROOK RACING', { ink: E.ink });
+  return { w: W, h: H, svg: svgDoc(W, H, b, defs) };
+}
+
+function finsRender() {
+  const W = 1600, H = 1067;
+  const cam = camera({ W, H, pos: [-70, -95, 70], target: [0, 0, 10], f: 1900, shift: [0, 30] });
+  const light = norm([-0.5, -0.4, 1.1]);
+  const sh = { dir: [-0.5, -0.4, 1.1], color: '#2a2d33', opacity: 0.3, filter: 'soft' };
+  const alu = { fill: '#c8cdd3', shade: true, ambient: 0.48 };
+  const solids = [box(-26, -18, 0, 26, 18, 4, alu)];
+  for (let k = 0; k < 9; k++) { const x = -25 + k * 6.1; solids.push(box(x, -18, 4, x + 1.3, 18, 24, alu)); }
+  // A thermocouple wire taped to the top of one fin.
+  const defs = backdrop(W, H, '#eef0f3', '#cfd4db') + blurFilter('soft', 6) + vignette('vig', 0.2) + grainFilter('grain', 0.05);
+  let body = rect(0, 0, W, H, 'fill="url(#bd)"') + rect(0, 0, W, H, 'fill="url(#spot)"');
+  body += drawSolids(cam, solids, { light, shadow: sh });
+  const t0 = cam.project([20, 10, 24.2]);
+  body += `<path d="M${f1(t0[0])} ${f1(t0[1])} C ${f1(t0[0] + 140)} ${f1(t0[1] - 160)}, ${f1(t0[0] + 320)} ${f1(t0[1] - 40)}, ${W + 20} ${f1(t0[1] - 120)}" fill="none" stroke="#c8402a" stroke-width="5"/>` + circle(t0[0], t0[1], 7, 'fill="#c8402a"');
+  body += rect(0, 0, W, H, 'fill="url(#vig)"') + grain(W, H);
+  return { w: W, h: H, svg: svgDoc(W, H, body, defs) };
+}
+
+function finsPoster() {
+  const W = 1200, H = 1600;
+  let b = rect(0, 0, W, H, 'fill="#ffffff"');
+  b += rect(0, 0, W, 210, `fill="${E.blue}"`);
+  b += text(60, 92, 'Plate fins or pin fins?', { size: 54, family: SANS, weight: 800, fill: '#ffffff' });
+  b += text(60, 140, 'Cooling a small heat sink when there is almost no airflow', { size: 26, family: SANS, fill: '#ffffff', opacity: 0.9 });
+  b += text(60, 182, 'D. OKAFOR · R. PATEL · PROF. L. MORENO   —   THERMAL SYSTEMS LAB, WESTBROOK INSTITUTE OF TECHNOLOGY', { size: 15, family: MONO, fill: '#ffffff', opacity: 0.85, spacing: 0.4 });
+  const col = (x, y, w, title, lines) => {
+    let o = text(x, y, title.toUpperCase(), { size: 18, family: MONO, weight: 600, fill: E.blue, spacing: 1 }) + line(x, y + 12, x + w, y + 12, `stroke="${E.blue}" stroke-width="2"`);
+    lines.forEach((l, i) => { o += text(x, y + 46 + i * 27, l, { size: 18, family: SANS, fill: E.ink }); });
+    return o;
+  };
+  b += col(60, 280, 520, 'Question', ['Small sealed electronics boxes get very little', 'airflow. Which fin shape keeps a 20 W part', 'coolest at 0.2 to 1.5 m/s?']);
+  b += col(620, 280, 520, 'Method', ['Two aluminium heat sinks, same base and mass.', 'Wind tunnel at 5 speeds, 20 W heater,', '4 thermocouples. 3 runs each, plus CFD.']);
+  // Set-up sketch.
+  b += rect(60, 440, 1080, 300, `fill="${E.paper}" stroke="${E.grid}"`);
+  b += text(80, 470, 'TEST SET-UP', { size: 15, family: MONO, fill: E.mute, spacing: 1 });
+  b += rect(160, 540, 700, 150, `fill="none" stroke="${E.ink}" stroke-width="2"`) + text(510, 720, 'wind tunnel section, 150 × 150 mm', { size: 15, family: MONO, fill: E.mute, anchor: 'middle' });
+  for (let k = 0; k < 5; k++) b += line(180, 570 + k * 25, 300, 570 + k * 25, `stroke="${E.blue}" stroke-width="2"`) + poly([[300, 570 + k * 25], [290, 565 + k * 25], [290, 575 + k * 25]], `fill="${E.blue}"`);
+  b += rect(450, 640, 160, 16, `fill="${E.steel}"`);
+  for (let k = 0; k < 8; k++) b += rect(456 + k * 19, 590, 6, 50, `fill="${E.steel}"`);
+  b += rect(450, 656, 160, 12, `fill="${E.orange}"`) + text(630, 668, '20 W heater', { size: 15, family: SANS, fill: E.ink });
+  b += text(940, 600, 'T1–T4', { size: 18, family: MONO, fill: '#c8402a' }) + line(930, 595, 600, 650, 'stroke="#c8402a" stroke-width="1.5"');
+  // Results chart.
+  const speeds = [0.2, 0.5, 0.8, 1.1, 1.5];
+  const plate = [3.9, 2.6, 2.0, 1.7, 1.45], pin = [4.4, 2.7, 1.9, 1.5, 1.25];
+  const chartSvg = chart(1080, 520, {
+    title: 'Results', sub: 'Thermal resistance, lower is better. Mean of 3 runs.', xLabel: 'Air speed (m/s)', yLabel: 'R (K/W)',
+    xMax: 1.6, yMax: 5, xStep: 0.4, yStep: 1,
+    series: [{ label: 'Plate fins', color: E.blue, pts: speeds.map((v, i) => [v, plate[i]]), dots: true }, { label: 'Pin fins', color: E.orange, pts: speeds.map((v, i) => [v, pin[i]]), dots: true, dash: '10 6' }],
+    notes: [{ x: 0.62, y: 4.2, text: 'Below 0.6 m/s plate fins win', color: E.ink }],
+  });
+  b += `<g transform="translate(60 780)">${chartSvg}</g>`;
+  b += col(60, 1360, 520, 'Takeaway', ['Below about 0.6 m/s, plate fins run up to 11%', 'cooler: pins block the little air there is.', 'Above 0.8 m/s, pin fins win by up to 14%.']);
+  b += col(620, 1360, 520, 'Next', ['Test a hybrid: plates at the inlet,', 'pins at the outlet. CFD says 6% better', 'than either at 0.5 m/s.']);
+  b += text(60, 1560, 'Undergraduate Research Day, 2026 (made-up)', { size: 15, family: MONO, fill: E.mute });
+  return { w: W, h: H, svg: svgDoc(W, H, b) };
+}
+
+function daniel() {
+  const id = 'daniel-okafor';
+  const img = makeImages(id);
+  const cart = img.add('staircart-render', 0, 0, cartRender(), 'photo');
+  const ga = img.add('staircart-drawing', 0, 0, cartDrawing(), 'drawing');
+  const test = img.add('staircart-test', 0, 0, cartTest(), 'drawing');
+  const upright = img.add('upright-render', 0, 0, uprightRender(), 'photo');
+  const fea = img.add('upright-fea', 0, 0, uprightFea(), 'drawing');
+  const fins = img.add('fins-render', 0, 0, finsRender(), 'photo');
+  const poster = img.add('fins-poster', 0, 0, finsPoster(), 'drawing');
+
+  const c = base(
+    {
+      name: 'Daniel Okafor',
+      headline: 'Mechanical engineering student',
+      location: 'Columbus, OH',
+      school: 'Westbrook Institute of Technology',
+      intro: 'I design machines that have to work outside the lab, then test them until the numbers agree.',
+      availability: 'Looking for a mechanical design co-op or internship for summer 2027.',
+      publicEmail: 'daniel@example.com',
+      links: [{ label: 'LinkedIn', url: 'https://www.linkedin.com/in/example' }, { label: 'GitHub', url: 'https://github.com/example' }],
+      heroImage: cart,
+    },
+    {
+      greeting: "Hi, I'm Daniel.",
+      short: 'Fourth-year mechanical engineering student. I like design problems with a test at the end: a cart that climbs stairs, a race car part that survives hard braking, anything that gets hot.',
+      bio: [
+        'Fourth-year mechanical engineering student. I like design problems with a test at the end: mechanisms, structures and anything that gets hot.',
+        'I lead the suspension group on our Formula SAE team, spent a summer on a heat transfer research project, and machine most of my own prototypes.',
+        SAMPLE_NOTE('Daniel'),
+      ],
+      experience: [
+        { when: 'Aug 2025 – Present', role: 'Suspension lead', org: 'Westbrook Racing (Formula SAE)', place: 'Columbus, OH', text: 'Lead a group of five designing the front suspension. Own the uprights from CAD and FEA to machining drawings.' },
+        { when: 'Summer 2026', role: 'Undergraduate researcher', org: 'Thermal Systems Lab', place: 'Columbus, OH', text: 'Compared heat sink fin shapes at low airflow in a wind tunnel and in CFD. Presented a poster at Undergraduate Research Day.' },
+        { when: 'Summer 2025', role: 'Manufacturing engineering co-op', org: 'Hartline Fabrication', place: 'Dayton, OH', text: 'Redesigned a welding fixture that cut setup time on one line from 20 to 8 minutes.' },
+      ],
+      education: [{ what: 'BS Mechanical Engineering', where: 'Westbrook Institute of Technology', when: 'Expected May 2027' }],
+      skills: ['SolidWorks', 'Ansys Mechanical', 'MATLAB', 'GD&T', 'CNC machining', 'Arduino', 'Python'],
+      strengths: ['Testing and data analysis', 'Design for manufacture'],
+      languages: ['English', 'Yoruba'],
+    },
+  );
+  c.projects = [
+    project({
+      id: 'staircart', title: 'StairCart: a delivery cart that climbs stairs', kind: 'Senior design project',
+      summary: 'A powered cart that carries 25 kg up ordinary stairs on two pairs of three-wheel clusters, for couriers in buildings without lifts.',
+      tags: 'Capstone · Mechanism design · Testing',
+      description: [
+        'Our sponsor delivers to old apartment buildings with no lifts. Couriers carry everything up by hand. We were asked for a cart one person can steer that climbs the stairs on its own.',
+        'I designed the drivetrain: two gearmotors turning three-wheel clusters that roll on flat ground and tumble over each step. I also built the test rig, a set of plywood steps with load cells.',
+        'The first prototype pulled 28 A per motor on each step and tripped its motor drivers. New gearing and a softer start brought the peak down to 18 A, and v2 climbed 12 steps with a full load without a stop.',
+      ],
+      facts: [{ label: 'Course', value: 'ME 495, senior design' }, { label: 'Year', value: '2026–27' }, { label: 'Team', value: '4 students' }, { label: 'My role', value: 'Drivetrain design, test rig, data analysis' }, { label: 'Tools', value: 'SolidWorks, MATLAB, Arduino' }],
+      note: 'Senior design project. The sponsor is made up.',
+      cover: [cart],
+      gallery: [
+        shot(cart, 'photo', 'full', 'A render of a blue cargo cart on a dark frame with a tall handle and two three-wheel clusters on each side, in front of two steps.', 'StairCart v2, rendered in SolidWorks.'),
+        shot(ga, 'drawing', 'full', 'A side-view engineering drawing of the cart with dimensions of 800 by 820 mm, the wheel clusters, the stairs it climbs dashed in, and a parts list.', 'General arrangement drawing.'),
+        shot(test, 'drawing', 'full', 'A line chart of motor current over 40 seconds of climbing: the orange v1 line spikes to 28 amps on every step, the blue v2 line peaks at 18.', 'Motor current, v1 against v2.'),
+      ],
+      palette: [{ hex: E.blue, name: 'Cart blue' }, { hex: E.orange, name: 'Safety orange' }],
+    }),
+    project({
+      id: 'fsae-front-upright', title: 'Front upright for a Formula SAE car', kind: 'Race car part',
+      summary: 'A lighter machined aluminium upright that holds the front wheel, brake caliper and suspension joints.',
+      tags: 'Structures · FEA · Machining',
+      description: [
+        'The upright connects the wheel to the suspension and takes every braking and cornering load. Last year’s was steel and heavy, and it was hard to machine.',
+        'I redesigned it in 7075 aluminium, ran it through three load cases in Ansys, and took material out wherever the stress stayed low. It went from 1.9 kg to 1.3 kg per corner with a safety factor of 1.6.',
+      ],
+      facts: [{ label: 'Team', value: 'Westbrook Racing (made-up)' }, { label: 'Year', value: '2025–26 season' }, { label: 'My role', value: 'Design, FEA, machining drawings' }, { label: 'Material', value: '7075-T6 aluminium' }, { label: 'Tools', value: 'SolidWorks, Ansys Mechanical' }],
+      cover: [upright],
+      gallery: [
+        shot(upright, 'photo', 'full', 'A render of a machined aluminium suspension upright with a round bearing boss in the middle, lying on a dark surface.', 'The new upright.'),
+        shot(fea, 'drawing', 'full', 'A stress plot of the upright, mostly blue, turning yellow and red near the caliper mount, with load arrows and a colour scale up to 200 MPa.', 'Stress under braking and cornering together.'),
+      ],
+      palette: [{ hex: '#b9bfc7', name: 'Aluminium' }],
+    }),
+    project({
+      id: 'heat-sink-research', title: 'Cooling a heat sink with almost no airflow', kind: 'Undergraduate research',
+      summary: 'Wind tunnel tests and CFD comparing plate fins and pin fins for small electronics at low air speeds.',
+      tags: 'Research · Heat transfer · Poster',
+      description: [
+        'Small sealed boxes, like outdoor sensors, get very little airflow. Pin fins are often said to be better, but most data is for fast air.',
+        'I tested two heat sinks of the same mass at five air speeds. Below about 0.6 m/s, plate fins ran up to 11% cooler. I presented the results as a poster at the university’s research day.',
+      ],
+      facts: [{ label: 'Lab', value: 'Thermal Systems Lab' }, { label: 'Year', value: 'Summer 2026' }, { label: 'Advisor', value: 'Prof. L. Moreno' }, { label: 'Tools', value: 'Wind tunnel, thermocouples, Ansys Fluent' }],
+      note: 'The lab, people and results are made up for this sample.',
+      cover: [fins],
+      gallery: [
+        shot(fins, 'photo', 'full', 'A render of an aluminium plate-fin heat sink with nine thin fins and a red thermocouple wire taped to the top.', 'The plate-fin heat sink.'),
+        shot(poster, 'drawing', 'half', 'A research poster with a blue title bar, the question and method, a sketch of the wind tunnel set-up, a results chart and two short conclusions.', 'Poster for Undergraduate Research Day.'),
+      ],
+    }),
+  ];
+  c.seo.description = 'Daniel Okafor, mechanical engineering student: a stair-climbing cart, a Formula SAE upright and heat sink research.';
+  c.design = {
+    fonts: { display: 'archivo', body: 'archivo', label: 'jetbrains-mono' },
+    type: { weight: 'bold', italic: false, case: 'upper', tracking: 'tight', scale: 'modest' },
+    colors: { background: '#f3f5f8', surface: '#e8ecf1', text: '#1b2230', accent: '#2546c9' },
+    layout: { hero: 'statement', work: 'index', project: 'sidebar', nav: 'bar', density: 'compact', corners: 'soft', frame: 'border', motif: 'marks' },
+    rationale: 'Your work is measured and precise, so the site reads like a good drawing set: a sturdy grotesque in capitals for headings, a monospace for labels and facts, a thin border around every image and small registration marks at the corners. Projects are listed as a numbered index, like a drawing register, and the blue is the blue of your test charts.',
+    seed: 495,
+  };
+  return { id, title: 'Daniel Okafor · Engineering', blurb: 'CAD renders, test data and a research poster, listed like a drawing set.', images: img.list, content: c };
+}
+
 /* ===================================================================== STUDENTS-END */
 
 /* =====================================================================
@@ -1717,7 +2098,7 @@ async function build(student) {
   return bytes;
 }
 
-const STUDENTS = [maya, felix, priya];
+const STUDENTS = [maya, felix, priya, daniel];
 // A full run starts from an empty media folder, so images that were dropped do not linger.
 if (!ONLY) fs.rmSync(MEDIA_DIR, { recursive: true, force: true });
 let total = 0;
