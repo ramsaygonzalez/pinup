@@ -10,7 +10,7 @@ import { finishSignIn, isAdmin, signOut, startSignIn, type AppEnv, type Ctx } fr
 import { newId } from '../lib/crypto.ts';
 import * as db from '../lib/db.ts';
 import { connectDomain, refreshDomain, removeDomain, requestRegistration } from '../lib/domains.ts';
-import { alertAdmins, sendMail } from '../lib/email.ts';
+import { alertAdmins, sendMail, siteDeletedMail } from '../lib/email.ts';
 import { checkSlug } from '../lib/hosts.ts';
 import { billingPortal, cancelAtPeriodEnd, createCheckout, stripeReady } from '../lib/stripe.ts';
 import { mediaUrl } from '../render/media.ts';
@@ -511,13 +511,11 @@ async function removeSite(c: Ctx, site: db.SiteRow): Promise<void> {
 api.delete('/sites/:id', ownSite, async (c) => {
   const site = c.get('site');
   const user = c.get('user')!;
+  // An admin can delete someone else's site: the email goes to its owner.
+  const owner = site.user_id === user.id ? user : await db.getUser(c.env.DB, site.user_id);
   await removeSite(c, site);
-  await sendMail(c.env, {
-    to: user.email,
-    subject: `Your ${c.env.BRAND_NAME} site was deleted`,
-    text: `Your site${site.slug ? ` (${site.slug}.${c.env.SITES_DOMAIN})` : ''} and every file you uploaded have been deleted.${site.stripe_subscription_id ? ' Your plan will not renew.' : ''}\n\nIf this was a mistake, reply to this email.`,
-  });
-  if (site.plan) await alertAdmins(c.env, 'A paid site was deleted', `${user.email} deleted site ${site.id} (${site.slug ?? 'no address'}, ${site.plan}).`);
+  if (owner) await sendMail(c.env, siteDeletedMail(c.env, site, owner.email, owner.id !== user.id));
+  if (site.plan) await alertAdmins(c.env, 'A paid site was deleted', `${user.email} deleted site ${site.id} (${site.slug ?? 'no address'}, ${site.plan})${owner && owner.id !== user.id ? `, which belonged to ${owner.email}` : ''}.`);
   return c.json({ ok: true });
 });
 

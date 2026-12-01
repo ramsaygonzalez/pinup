@@ -1,9 +1,11 @@
 // The page that hosts the student wizard (a Preact app in src/client/wizard).
 import { raw } from 'hono/html';
+import { assetVersion } from '../env.ts';
 import type { Ctx } from '../lib/auth.ts';
 
 export function wizardShell(c: Ctx) {
   const brand = c.env.BRAND_NAME;
+  const v = assetVersion(c.env);
   const page = (
     <html lang="en">
       <head>
@@ -12,13 +14,13 @@ export function wizardShell(c: Ctx) {
         <meta name="robots" content="noindex" />
         <meta name="theme-color" content="#f4f1ea" />
         <title>{`Build your portfolio · ${brand}`}</title>
-        <link rel="stylesheet" href="/fonts/brand.css" />
-        <link rel="stylesheet" href="/app/wizard.css" />
+        <link rel="stylesheet" href={`/fonts/brand.css?v=${v}`} />
+        <link rel="stylesheet" href={`/app/wizard.css?v=${v}`} />
         <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
       </head>
       <body>
         <div id="app"><noscript>The {brand} builder needs JavaScript. Please turn it on and reload.</noscript></div>
-        <script type="module" src="/app/wizard.js"></script>
+        <script type="module" src={`/app/wizard.js?v=${v}`}></script>
       </body>
     </html>
   );

@@ -19,6 +19,7 @@ export interface Env {
   DRAFT_SITE: Workflow<DraftParams>;
   EMAIL: SendEmail;
   AUTH_LIMITER?: RateLimit;
+  AUTH_IP_LIMITER?: RateLimit;
   CONTACT_LIMITER?: RateLimit;
   DRAFT_LIMITER?: RateLimit;
 
@@ -41,9 +42,21 @@ export interface Env {
   CF_ZONE_ID?: string;
   /** Where students point custom domains (CNAME). Defaults to customers.<SITES_DOMAIN>. */
   CNAME_TARGET?: string;
+  /** Which deploy this is (wrangler.jsonc version_metadata); used to refresh cached stylesheets. */
+  CF_VERSION?: { id: string };
 }
 
-export const isDev = (env: Env) => env.DEV_MODE === 'true';
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+/**
+ * Local development only. DEV_MODE shows sign-in codes on screen and publishes
+ * without payment, so it also needs the app to be running on localhost: a
+ * stray DEV_MODE=true in production does nothing.
+ */
+export const isDev = (env: Env) => env.DEV_MODE === 'true' && LOCAL_HOST.test(env.APP_HOST ?? '');
+
+/** A short tag that changes with every deploy, added to stylesheet and script addresses. */
+export const assetVersion = (env: Env) => env.CF_VERSION?.id?.slice(0, 8) || 'dev';
 
 /** The scheme for links Wallspace writes: plain http only when developing on localhost. */
 export function scheme(env: Env, host: string): 'http' | 'https' {

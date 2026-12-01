@@ -77,19 +77,14 @@ export async function getUser(db: D1Database, id: string): Promise<UserRow | nul
   return db.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<UserRow>();
 }
 
+/** Finds the person with this email, or creates them. One statement, so two sign-ins at once cannot collide. */
 export async function upsertUser(db: D1Database, email: string, name?: string): Promise<UserRow> {
-  const existing = await findUserByEmail(db, email);
-  if (existing) {
-    if (name && !existing.name) {
-      await db.prepare('UPDATE users SET name = ? WHERE id = ?').bind(name, existing.id).run();
-      existing.name = name;
-    }
-    return existing;
-  }
-  const user: UserRow = { id: newId('us'), email, name: name ?? null, created_at: now() };
-  await db.prepare('INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)')
-    .bind(user.id, user.email, user.name, user.created_at).run();
-  return user;
+  const user = await db.prepare(
+    `INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(email) DO UPDATE SET name = COALESCE(users.name, excluded.name)
+     RETURNING *`,
+  ).bind(newId('us'), email, name ?? null, now()).first<UserRow>();
+  return user!;
 }
 
 /* ---------- sessions & sign-in codes ---------- */
@@ -126,8 +121,15 @@ export async function latestLoginCode(db: D1Database, email: string): Promise<Lo
     .bind(email, now()).first<LoginCodeRow>();
 }
 
-export async function bumpLoginAttempts(db: D1Database, email: string): Promise<void> {
-  await db.prepare('UPDATE login_codes SET attempts = attempts + 1 WHERE email = ?').bind(email).run();
+/**
+ * Uses up one try on the email's current code. False when the tries have run
+ * out. Call this before comparing the code, so tries sent at the same moment
+ * each count.
+ */
+export async function claimLoginAttempt(db: D1Database, email: string, maxAttempts: number): Promise<boolean> {
+  const r = await db.prepare('UPDATE login_codes SET attempts = attempts + 1 WHERE email = ? AND expires_at > ? AND attempts < ?')
+    .bind(email, now(), maxAttempts).run();
+  return (r.meta.changes ?? 0) > 0;
 }
 
 export async function clearLoginCodes(db: D1Database, email: string): Promise<void> {

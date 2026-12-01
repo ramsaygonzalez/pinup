@@ -8,6 +8,7 @@ import { adminEmails, isDev, type Env } from '../env.ts';
 import { hmacSha256, newCode, newToken, safeEqual, sha256 } from './crypto.ts';
 import * as db from './db.ts';
 import { escapeHtml, sendMail } from './email.ts';
+import { HOUR, withinLimit } from './limits.ts';
 
 /** `site` is set only by routes that load one (see ownSite in routes/api.ts). */
 export type AppEnv = { Bindings: Env; Variables: { user: db.UserRow | null; site: db.SiteRow } };
@@ -18,13 +19,18 @@ const EMAIL = /^[^\s@<>()[\]\\,;:"]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?
 
 export const validEmail = (email: string) => EMAIL.test(email) && !email.includes('..') && email.length <= 254;
 
-function secret(env: Env): string {
+/** The key that signs codes and form tokens. */
+export function sessionSecret(env: Env): string {
   if (env.SESSION_SECRET) return env.SESSION_SECRET;
   if (isDev(env)) return 'dev-only-secret';
   throw new Error('SESSION_SECRET is not set. Run: npx wrangler secret put SESSION_SECRET');
 }
 
-const codeHash = (env: Env, email: string, code: string) => hmacSha256(secret(env), `${email.toLowerCase()}:${code}`);
+const codeHash = (env: Env, email: string, code: string) => hmacSha256(sessionSecret(env), `${email.toLowerCase()}:${code}`);
+
+export const clientIp = (c: Ctx) => c.req.header('CF-Connecting-IP') ?? 'local';
+
+const TOO_MANY_CODES = 'Too many codes requested. Please wait a while and try again.';
 
 /** Looks up the signed-in user, if any, for every request to the app. */
 export const loadUser: MiddlewareHandler<AppEnv> = async (c, next) => {
@@ -40,11 +46,16 @@ export async function startSignIn(c: Ctx, rawEmail: string): Promise<{ ok: true;
   const email = rawEmail.trim().toLowerCase();
   if (!validEmail(email)) return { ok: false, error: 'Please enter a valid email address.', status: 400 };
 
-  const ip = c.req.header('CF-Connecting-IP') ?? 'local';
-  if (c.env.AUTH_LIMITER) {
-    const [a, b] = await Promise.all([c.env.AUTH_LIMITER.limit({ key: `ip:${ip}` }), c.env.AUTH_LIMITER.limit({ key: `em:${email}` })]);
-    if (!a.success || !b.success) return { ok: false, error: 'Too many codes requested. Please wait a minute and try again.', status: 429 };
-  }
+  // Short bursts: the rate-limit bindings. Over an hour: counts in the database,
+  // which also cap how many guesses a person's codes can add up to.
+  const ip = clientIp(c);
+  const [a, b] = await Promise.all([
+    c.env.AUTH_LIMITER ? c.env.AUTH_LIMITER.limit({ key: `em:${email}` }) : { success: true },
+    c.env.AUTH_IP_LIMITER ? c.env.AUTH_IP_LIMITER.limit({ key: `ip:${ip}` }) : { success: true },
+  ]);
+  if (!a.success || !b.success) return { ok: false, error: 'Too many codes requested. Please wait a minute and try again.', status: 429 };
+  if (!(await withinLimit(c.env.DB, `code-ip:${ip}`, LIMITS.codesPerIpPerHour, HOUR))) return { ok: false, error: TOO_MANY_CODES, status: 429 };
+  if (!(await withinLimit(c.env.DB, `code-em:${email}`, LIMITS.codesPerEmailPerHour, HOUR))) return { ok: false, error: TOO_MANY_CODES, status: 429 };
 
   const code = newCode();
   await db.saveLoginCode(c.env.DB, email, await codeHash(c.env, email, code), LIMITS.codeMinutes);
@@ -68,11 +79,15 @@ export async function startSignIn(c: Ctx, rawEmail: string): Promise<{ ok: true;
 export async function finishSignIn(c: Ctx, rawEmail: string, rawCode: string, name?: string): Promise<{ ok: true; user: db.UserRow } | { ok: false; error: string }> {
   const email = rawEmail.trim().toLowerCase();
   const code = rawCode.replace(/\D/g, '');
+  if (c.env.AUTH_IP_LIMITER) {
+    const { success } = await c.env.AUTH_IP_LIMITER.limit({ key: `try:${clientIp(c)}` });
+    if (!success) return { ok: false, error: 'Too many tries. Please wait a minute and try again.' };
+  }
   const row = await db.latestLoginCode(c.env.DB, email);
   if (!row) return { ok: false, error: 'That code has expired. Ask for a new one.' };
-  if (row.attempts >= 5) return { ok: false, error: 'Too many tries. Ask for a new code.' };
+  // Use up a try first, then compare: guesses sent at the same moment each count.
+  if (!(await db.claimLoginAttempt(c.env.DB, email, LIMITS.codeAttempts))) return { ok: false, error: 'Too many tries. Ask for a new code.' };
   if (!safeEqual(row.code_hash, await codeHash(c.env, email, code))) {
-    await db.bumpLoginAttempts(c.env.DB, email);
     return { ok: false, error: 'That code is not right. Check the email and try again.' };
   }
   await db.clearLoginCodes(c.env.DB, email);

@@ -6,11 +6,12 @@
 import { Hono } from 'hono';
 import type { Child } from 'hono/jsx';
 import { PLANS } from '../config.ts';
-import { isDev, type Env } from '../env.ts';
-import { isAdmin, type AppEnv, type Ctx } from '../lib/auth.ts';
+import type { Env } from '../env.ts';
+import { isAdmin, sessionSecret, type AppEnv, type Ctx } from '../lib/auth.ts';
 import { hmacSha256, safeEqual } from '../lib/crypto.ts';
 import * as db from '../lib/db.ts';
 import { attachRegisteredDomain, removeDomain } from '../lib/domains.ts';
+import { sendMail, siteDeletedMail } from '../lib/email.ts';
 import { cancelAtPeriodEnd, stripeReady } from '../lib/stripe.ts';
 import { Logo, Page, pageResponse } from './brand.tsx';
 import { imageKey, resumeKey } from './media.ts';
@@ -47,8 +48,7 @@ admin.use('*', async (c, next) => {
 });
 
 function csrfSecret(env: Env): string | null {
-  if (env.SESSION_SECRET) return env.SESSION_SECRET;
-  return isDev(env) ? 'dev-only-secret' : null;
+  try { return sessionSecret(env); } catch { return null; }
 }
 
 async function csrfToken(c: Ctx): Promise<string> {
@@ -348,8 +348,10 @@ admin.post('/sites/:id/:action{suspend|restore|approve|delete}', async (c) => {
     }
     if (site.custom_domain) await removeDomain(c.env, site);
     for (const a of await db.siteAssets(c.env.DB, site.id)) await deleteAssetFiles(c.env, a);
+    const owner = await db.getUser(c.env.DB, site.user_id);
     await db.deleteSite(c.env.DB, site.id);
     console.log(`Admin ${c.get('user')?.email} deleted site ${site.id}`);
+    if (owner) await sendMail(c.env, siteDeletedMail(c.env, site, owner.email, true));
     return back(c, to, 'done=deleted');
   } catch (error) {
     console.error(`Admin ${action} failed`, site.id, (error as Error).message);

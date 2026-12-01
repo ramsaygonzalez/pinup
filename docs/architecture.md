@@ -16,7 +16,8 @@ contrast and that long names fit.
 
 ## One Worker, routed by address
 
-`src/worker.ts` receives every request.
+`src/worker.ts` receives every request and sends it on by address. Everything at the
+app address is one Hono app in `src/app.ts`.
 
 | Address | What |
 | --- | --- |
@@ -44,7 +45,7 @@ rewrite it to wallspace.site).
 | `src/routes/wizard.tsx` | HTML shell that loads the wizard bundle. |
 | `src/client/wizard/*` | The wizard: a Preact app, bundled by `tools/build-client.mjs` to `public/app/`. |
 | `src/ai/*`, `src/workflows/*` | Claude drafting, run as a Cloudflare Workflow. |
-| `src/lib/*` | Database (`db.ts`), sign-in (`auth.ts`), email, Stripe, domains, hosts. |
+| `src/lib/*` | Database (`db.ts`), sign-in (`auth.ts`), hourly and daily limits (`limits.ts`), email, Stripe, domains, hosts. |
 | `src/config.ts` | Plans, prices, limits. |
 | `migrations/*.sql` | D1 schema. |
 
@@ -82,6 +83,22 @@ flow works locally. Without Stripe keys and with `DEV_MODE=true`, publishing
 skips payment. With `DEV_MODE=true` the sign-in code is returned by the API
 (`devCode`) so no email is needed.
 
+## Tests
+
+`npm test` runs vitest in Node. `tests/d1.ts` stands in for D1 using Node's own
+SQLite and applies the real `migrations/*.sql`, so API and database code is tested
+against the same SQL as production. `tests/helpers.ts` has `makeEnv()` (database,
+captured email, fake file storage), a `Client` that keeps its cookie and sends the
+headers the wizard sends, and `signIn()`, which goes through the real code flow.
+
+## Limits
+
+Per-minute limits use Cloudflare rate-limit bindings (`wrangler.jsonc`), which are
+optional. Anything longer (codes per hour, later comments per day) is counted in the
+`rate_counts` table by `withinLimit()` in `src/lib/limits.ts`, and that count is the
+one that must hold. A sign-in code allows five guesses; a guess is used up before the
+code is compared.
+
 ## Rules
 
 - Julissa Gonzalez's personal portfolio (julissajustdesigns.com and its repository)
@@ -89,5 +106,9 @@ skips payment. With `DEV_MODE=true` the sign-in code is returned by the API
   fonts (Poppins, DM Sans, DM Mono), layouts or content.
 - Student text is untrusted: render it through JSX (escaped), allow only http(s)
   and mailto links (`safeHref`), never inject raw HTML from content.
+- `DEV_MODE` shortcuts (codes on screen, publishing without payment) only work when
+  `APP_HOST` is localhost (`isDev` in `src/env.ts`).
+- Pages at the app address send `Content-Security-Policy: frame-ancestors 'self'`.
+  Stylesheet and script links carry `?v=<deploy>` (`assetVersion`) and are cached for good.
 - Accessibility: real headings, alt text, visible focus, 4.5:1 text contrast,
   works with a keyboard, works at 360px wide.

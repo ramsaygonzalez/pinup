@@ -39,6 +39,16 @@ export async function alertAdmins(env: Env, subject: string, text: string): Prom
   await Promise.all(to.map((address) => sendMail(env, { to: address, subject: `[${env.BRAND_NAME}] ${subject}`, text })));
 }
 
+/** The email a site's owner gets when it is deleted, by them or by the team. */
+export function siteDeletedMail(env: Env, site: { slug: string | null; stripe_subscription_id: string | null }, to: string, byTeam: boolean): Mail {
+  const what = `${byTeam ? `The ${env.BRAND_NAME} team deleted your site` : 'Your site'}${site.slug ? ` (${site.slug}.${env.SITES_DOMAIN})` : ''}`;
+  return {
+    to,
+    subject: `Your ${env.BRAND_NAME} site was deleted`,
+    text: `${what}${byTeam ? ', along with every file you uploaded.' : ' and every file you uploaded have been deleted.'}${site.stripe_subscription_id ? ' Your plan will not renew.' : ''}\n\nIf this was a mistake, reply to this email.`,
+  };
+}
+
 export const escapeHtml = (value: string): string =>
   value.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 

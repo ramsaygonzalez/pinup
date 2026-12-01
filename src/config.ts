@@ -101,6 +101,12 @@ export const LIMITS = {
   imageWidths: [480, 960, 1600, 2400] as const,
   /** Sign-in codes stay valid this long. */
   codeMinutes: 10,
+  /** Wrong guesses allowed on one code. */
+  codeAttempts: 5,
+  /** Codes one email address can be sent in an hour (each new code allows `codeAttempts` more guesses). */
+  codesPerEmailPerHour: 8,
+  /** Codes one network address can ask for in an hour. Generous: a whole class may share one campus address. */
+  codesPerIpPerHour: 200,
   /** Sessions last this long. */
   sessionDays: 30,
 };

@@ -5,7 +5,7 @@
 // Styles live in public/brand/marketing.css. Fonts come from /fonts/brand.css.
 import type { Child } from 'hono/jsx';
 import { raw } from 'hono/html';
-import { appOrigin, isDev, type Env } from '../env.ts';
+import { appOrigin, assetVersion, isDev, type Env } from '../env.ts';
 import type { Sample } from '../content/samples.ts';
 import { sampleCover } from '../content/samples.ts';
 import { assetVariants } from '../lib/db.ts';
@@ -159,8 +159,8 @@ export function Page({ env, meta, children, current, bare = false }: { env: Env;
           <meta property="og:image:alt" content={`${brand}: portfolio sites for college students`} />
           <meta name="twitter:card" content="summary_large_image" />
           <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
-          <link rel="stylesheet" href="/fonts/brand.css" />
-          <link rel="stylesheet" href="/brand/marketing.css" />
+          <link rel="stylesheet" href={`/fonts/brand.css?v=${assetVersion(env)}`} />
+          <link rel="stylesheet" href={`/brand/marketing.css?v=${assetVersion(env)}`} />
         </head>
         <body class={bare ? 'bare' : undefined}>
           <a class="skip" href="#main">Skip to content</a>
