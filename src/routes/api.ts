@@ -498,21 +498,50 @@ api.post('/sites/:id/billing', ownSite, async (c) => {
   }
 });
 
-api.delete('/sites/:id', ownSite, async (c) => {
-  const site = c.get('site');
-  const user = c.get('user')!;
+/** Everything a site leaves behind: its plan stops renewing, its domain is let go, its files and rows are deleted. */
+async function removeSite(c: Ctx, site: db.SiteRow): Promise<void> {
   if (site.stripe_subscription_id && stripeReady(c.env)) {
     try { await cancelAtPeriodEnd(c.env, site.stripe_subscription_id); } catch (error) { console.error('Cancel failed', (error as Error).message); }
   }
   if (site.custom_domain) await removeDomain(c.env, site);
   for (const a of await db.siteAssets(c.env.DB, site.id)) await deleteFiles(c, a);
   await db.deleteSite(c.env.DB, site.id);
+}
+
+api.delete('/sites/:id', ownSite, async (c) => {
+  const site = c.get('site');
+  const user = c.get('user')!;
+  await removeSite(c, site);
   await sendMail(c.env, {
     to: user.email,
     subject: `Your ${c.env.BRAND_NAME} site was deleted`,
     text: `Your site${site.slug ? ` (${site.slug}.${c.env.SITES_DOMAIN})` : ''} and every file you uploaded have been deleted.${site.stripe_subscription_id ? ' Your plan will not renew.' : ''}\n\nIf this was a mistake, reply to this email.`,
   });
   if (site.plan) await alertAdmins(c.env, 'A paid site was deleted', `${user.email} deleted site ${site.id} (${site.slug ?? 'no address'}, ${site.plan}).`);
+  return c.json({ ok: true });
+});
+
+/*
+ * DELETE /api/me { confirm }   confirm must be the account's email address.
+ * Deletes every site (files, plans, domains), then the account itself, and signs out.
+ */
+api.delete('/me', signedIn, async (c) => {
+  const user = c.get('user')!;
+  const body = await readJson<{ confirm?: string }>(c);
+  if (String(body?.confirm ?? '').trim().toLowerCase() !== user.email.toLowerCase()) {
+    return fail(c, 400, 'Type your email address exactly to confirm.', { confirm: 'Type your email address exactly to confirm.' });
+  }
+  const sites = await db.userSites(c.env.DB, user.id);
+  for (const site of sites) await removeSite(c, site);
+  await signOut(c);
+  await db.deleteUser(c.env.DB, user);
+  const paid = sites.filter((s) => s.plan);
+  await sendMail(c.env, {
+    to: user.email,
+    subject: `Your ${c.env.BRAND_NAME} account was deleted`,
+    text: `Your ${c.env.BRAND_NAME} account, your site${sites.length === 1 ? '' : 's'} and every file you uploaded have been deleted.${paid.some((s) => s.stripe_subscription_id) ? ' Your plan will not renew.' : ''}\n\nWe keep no copy, except payment records that Stripe holds for tax and accounting. If this was a mistake, reply to this email; we can't bring the files back, but you can start again any time.`,
+  });
+  if (paid.length) await alertAdmins(c.env, 'An account with a paid site was deleted', `A student deleted their account, including ${paid.length} paid site${paid.length === 1 ? '' : 's'} (${paid.map((s) => s.slug ?? s.id).join(', ')}).`);
   return c.json({ ok: true });
 });
 

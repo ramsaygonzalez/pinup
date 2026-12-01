@@ -2,10 +2,10 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { SiteSummary } from '../../../shared/api.ts';
 import { api, errorText } from '../api.ts';
-import { Button, Card, Link, Notice, TopBar, useScreen } from '../components/ui.tsx';
+import { Button, Card, Link, Notice, Section, TextField, TopBar, useScreen } from '../components/ui.tsx';
 import { navigate } from '../router.ts';
 import { refreshMe, sessionStore, signedOut } from '../state.ts';
-import { firstName, formatDate } from '../util.ts';
+import { firstName, formatDate, store } from '../util.ts';
 
 export function AccountMenu({ showSites = true }: { showSites?: boolean }) {
   const { user } = sessionStore.use();
@@ -40,6 +40,22 @@ export function Home() {
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { refreshMe().catch((e) => setError(errorText(e))); }, []);
   const name = firstName(user?.name);
+  const [deleted, setDeleted] = useState<string | null>(null);
+
+  if (deleted) {
+    return (
+      <div class="page">
+        <TopBar />
+        <main class="main" id="main">
+          <div class="intro"><h1 ref={h1} tabIndex={-1}>Your account is deleted.</h1></div>
+          <Notice tone="success" role="status">
+            <p>Your sites, your files and your account are gone. We sent a confirmation to {deleted}.</p>
+            <p><a href="/">Back to the home page</a></p>
+          </Notice>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div class="page">
@@ -71,7 +87,38 @@ export function Home() {
             </Card>
           )}
         </ul>
+        {user && <DeleteAccount email={user.email} paid={sites.some((s) => !!s.plan)} onDeleted={() => setDeleted(user.email)} />}
       </main>
+    </div>
+  );
+}
+
+/** Deletes the account and everything in it. The student types their email to confirm. */
+function DeleteAccount({ email, paid, onDeleted }: { email: string; paid: boolean; onDeleted: () => void }) {
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function del() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api.deleteAccount(typed.trim());
+      store.clearAll();
+      // Show the confirmation in place; the session is already gone, so any further request returns to sign-in.
+      onDeleted();
+    } catch (e) {
+      setError(errorText(e));
+      setBusy(false);
+    }
+  }
+  return (
+    <div class="danger-zone">
+      <Section title="Delete my account">
+        <p>This deletes your account, every site you made and every file you uploaded. It can’t be undone.{paid ? ' Your plan won’t renew, and your live site goes offline right away.' : ''}</p>
+        <TextField label={`Type your email (${email}) to confirm`} type="email" value={typed} onValue={setTyped} autoComplete="off" />
+        {error && <Notice tone="error"><p>{error}</p></Notice>}
+        <Button variant="danger" onClick={del} busy={busy} disabled={typed.trim().toLowerCase() !== email.toLowerCase()}>Delete my account</Button>
+      </Section>
     </div>
   );
 }

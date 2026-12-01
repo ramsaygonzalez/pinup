@@ -101,6 +101,7 @@ export const api = {
   authStart: (email: string) => request<AuthStartResponse>('POST', '/api/auth/start', { email }),
   authVerify: (email: string, code: string, name?: string) => request<AuthVerifyResponse>('POST', '/api/auth/verify', { email, code, name }),
   logout: () => request<{ ok: true }>('POST', '/api/auth/logout', {}),
+  deleteAccount: (confirm: string) => request<{ ok: true }>('DELETE', '/api/me', { confirm }),
 
   createSite: (name: string) => request<SiteResponse>('POST', '/api/sites', { name }),
   site: (id: string) => request<SiteResponse>('GET', site(id)),

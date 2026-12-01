@@ -250,6 +250,19 @@ export async function countDraft(db: D1Database, siteId: string): Promise<void> 
   await db.prepare('UPDATE sites SET drafts_used = drafts_used + 1 WHERE id = ?').bind(siteId).run();
 }
 
+/**
+ * Removes a person: their sessions, any sign-in codes, and the user row.
+ * Their sites must be removed first (files live in R2, which the database cannot reach).
+ */
+export async function deleteUser(db: D1Database, user: Pick<UserRow, 'id' | 'email'>): Promise<void> {
+  await db.batch([
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+    db.prepare('DELETE FROM login_codes WHERE email = ?').bind(user.email),
+    db.prepare('DELETE FROM sites WHERE user_id = ?').bind(user.id),
+    db.prepare('DELETE FROM users WHERE id = ?').bind(user.id),
+  ]);
+}
+
 /** Gives back a draft that failed, so it does not count against the student. */
 export async function refundDraft(db: D1Database, siteId: string): Promise<void> {
   await db.prepare('UPDATE sites SET drafts_used = MAX(0, drafts_used - 1) WHERE id = ?').bind(siteId).run();

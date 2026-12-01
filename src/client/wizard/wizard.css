@@ -280,6 +280,7 @@ legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
 /* ---------- home ---------- */
 
 .site-cards { list-style: none; padding: 0; margin: 24px 0; display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+.danger-zone { margin-top: 56px; max-width: 620px; }
 .status { display: inline-block; font: 600 0.72rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 9px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); margin: 0 0 12px; }
 .status-published, .status-domain-active { background: var(--ok-bg); color: var(--green-text); }
 .status-building, .status-domain-pending, .status-domain-requested { background: var(--warn-bg); color: #6e4e00; }

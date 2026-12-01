@@ -134,8 +134,8 @@ function faqs(env: Env): QA[] {
       a: <p>You do. We use your files only to make and host your site. We do not sell your information and we do not use your work to train AI models. See the <a href="/privacy">privacy page</a> for the details.</p>,
     },
     {
-      q: 'How do I delete my site?',
-      a: <p>In the app, open your site and choose “Delete site”. That removes the site and every file you uploaded. You can also email <a href={`mailto:${env.SUPPORT_EMAIL}`}>{env.SUPPORT_EMAIL}</a> and we will delete your account.</p>,
+      q: 'How do I delete my site or my account?',
+      a: <p>In the app, open your site and choose “Delete site” to remove the site and every file you uploaded. To remove everything, including your account and email address, go to “Your sites” and choose “Delete my account”. Both take effect right away. You can also email <a href={`mailto:${env.SUPPORT_EMAIL}`}>{env.SUPPORT_EMAIL}</a> and we will do it for you.</p>,
     },
     {
       q: `What does ${sig.name} add?`,
@@ -438,7 +438,7 @@ marketing.get('/terms', (c) => {
       <p>On plans that include a domain, we can register one for you; the first year is included. If you leave, ask us and we will help you move the domain to your own account. If you connect a domain you already own, it stays yours and you keep paying for it where you bought it.</p>
 
       <h2>Ending things</h2>
-      <p>You can delete your site at any time in the app, or ask us to delete your account. We may close accounts that break these terms or that are used to harm others.</p>
+      <p>You can delete your site or your whole account at any time in the app. We may close accounts that break these terms or that are used to harm others.</p>
 
       <h2>The legal part</h2>
       <p>We work hard to keep {b} running, but it is provided “as is”, without warranties of any kind. To the extent the law allows, we are not responsible for indirect losses, and our total responsibility to you is limited to what you paid us in the 12 months before the problem. Nothing here limits rights you have under consumer protection laws.</p>
@@ -492,7 +492,7 @@ marketing.get('/privacy', (c) => {
       <p>We use one cookie to keep you signed in. No advertising or tracking cookies. Published student sites do not set cookies.</p>
 
       <h2>Keeping and deleting your data</h2>
-      <p>We keep your information while you have an account. Deleting a site in the app deletes its content and every file you uploaded right away. To delete your whole account, email {mail} from the address you sign in with. Copies in backups are cleared within 30 days. We keep payment records as long as tax law requires.</p>
+      <p>We keep your information while you have an account. Deleting a site in the app deletes its content and every file you uploaded right away. “Delete my account” on the Your sites page also deletes your email address and name; you can also email {mail} from the address you sign in with and we will do it for you. Copies in backups are cleared within 30 days. We keep payment records as long as tax law requires.</p>
 
       <h2>Your choices</h2>
       <p>You can see and change what you have given us in the app, or ask us for a copy. You can ask us to correct or delete your information. Depending on where you live (for example California), you may have more rights; we honour them for everyone.</p>

@@ -28,6 +28,12 @@ export const store = {
   del(key: string) {
     try { localStorage.removeItem(key); } catch { /* storage unavailable */ }
   },
+  /** Removes everything the wizard saved in this browser (keys starting with "wallspace."). */
+  clearAll() {
+    try {
+      for (const key of Object.keys(localStorage)) if (key.startsWith('wallspace.')) localStorage.removeItem(key);
+    } catch { /* storage unavailable */ }
+  },
 };
 
 export function formatDate(ms: number): string {

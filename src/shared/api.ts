@@ -43,6 +43,9 @@ export interface AuthVerifyResponse { ok: true; user: UserInfo }
 
 /* POST /api/auth/logout -> { ok } */
 
+/* DELETE /api/me { confirm } -> { ok }   confirm is the account's email. Deletes every site and the account, and signs out. */
+export interface DeleteAccountRequest { confirm: string }
+
 /* GET /api/me -> who is signed in, and their sites */
 export interface UserInfo { id: string; email: string; name: string | null; isAdmin: boolean }
 export interface MeResponse { user: UserInfo | null; sites: SiteSummary[] }
