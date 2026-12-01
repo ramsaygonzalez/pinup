@@ -20,7 +20,7 @@ https://dash.cloudflare.com/ → **Add a domain** → `wallspace.site` → Free 
 two nameservers → paste them at the registrar where you bought it (Namecheap: Domain List →
 Manage → Nameservers → Custom DNS). It can take from minutes to a few hours to switch.
 
-## 2. Cloudflare account
+## 2. Cloudflare account ✅ (deployed: https://wallspace.site, builds from `main`)
 
 1. Sign up or sign in: https://dash.cloudflare.com/sign-up
 2. Upgrade to **Workers Paid** ($5/month), needed to email sign-in codes to students:
@@ -52,7 +52,7 @@ Manage → Nameservers → Custom DNS). It can take from minutes to a few hours 
    add a rule forwarding `hello@wallspace.site` to your personal inbox.
    Docs: https://developers.cloudflare.com/email-routing/
 
-## 4. Custom domains for students (Pro and Signature plans)
+## 4. Custom domains for students (Pro and Signature plans) ✅
 
 1. Cloudflare dashboard → `wallspace.site` → **SSL/TLS** → **Custom Hostnames** →
    enable Cloudflare for SaaS. Set the **fallback origin** to `customers.wallspace.site`
