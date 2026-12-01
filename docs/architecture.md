@@ -1,0 +1,91 @@
+# Pinup architecture
+
+Pinup turns a college student's résumé and portfolio images into a finished
+portfolio website. A student goes through a wizard, Claude drafts the site
+(writing, project grouping and a **personal design made for that student**),
+the student reviews and tweaks it, pays, and it is live at
+`<name>.<SITES_DOMAIN>` or their own domain.
+
+**Every site must feel made for its student.** There are no fixed themes.
+Claude writes a design direction (`src/content/design.ts`): fonts from a
+curated library, colours drawn from the student's own work, layout choices
+(hero, how work is listed, project page, navigation), density, corners,
+image framing, a motif, and a short note to the student explaining the
+choices. The renderer draws any combination; code guarantees readable
+contrast and that long names fit.
+
+## One Worker, routed by address
+
+`src/worker.ts` receives every request.
+
+| Address | What |
+| --- | --- |
+| `APP_HOST` (e.g. `pinup.example`) | the app: marketing pages, `/start` + `/app/*` (wizard), `/api/*`, `/admin/*`, `/preview/<siteId>/*` (owner's draft), `/samples/<id>/*` (sample sites), `/s/<slug>/*` (a live site through the app address) |
+| `<slug>.SITES_DOMAIN` | a student's live site (`src/routes/sites.tsx`) |
+| any other host | maybe a student's custom domain |
+
+Local development: `http://localhost:8787` is the app; live student sites are
+at `http://<slug>.localhost:8787`.
+
+## Code map
+
+| Path | What |
+| --- | --- |
+| `src/content/schema.ts` | `SiteContent`: everything about a site (person, about, groups, projects, design, contact). zod schema. |
+| `src/content/design.ts` | `Design` spec, font library, colour helpers, `normalizeDesign`, `designTokens`, `fontFaceCss`, `generateDesign` (no-AI fallback / shuffle). |
+| `src/content/samples.ts` | Made-up sample students for the marketing pages. |
+| `src/render/*` | The site renderer: `site.tsx` (markup for every layout), `document.tsx` (head, scripts), `pages.tsx` (address → page), `view.ts`, `media.ts`, `shared.tsx`. Styles: `public/site/base.css`, `public/site/site.css`. |
+| `src/routes/api.ts` | JSON API for the wizard. Contract: `src/shared/api.ts`. |
+| `src/routes/sites.tsx` | Live sites, previews, samples, contact form on student sites. |
+| `src/routes/marketing.tsx` | Pinup's public pages. |
+| `src/routes/admin.tsx` | Admin pages (people in `ADMIN_EMAILS`). |
+| `src/routes/wizard.tsx` | HTML shell that loads the wizard bundle. |
+| `src/client/wizard/*` | The wizard: a Preact app, bundled by `tools/build-client.mjs` to `public/app/`. |
+| `src/ai/*`, `src/workflows/*` | Claude drafting, run as a Cloudflare Workflow. |
+| `src/lib/*` | Database (`db.ts`), sign-in (`auth.ts`), email, Stripe, domains, hosts. |
+| `src/config.ts` | Plans, prices, limits. |
+| `migrations/*.sql` | D1 schema. |
+
+Server JSX is `hono/jsx` (escapes text by default). Client JSX is Preact.
+Imports use explicit `.ts`/`.tsx` extensions.
+
+## Pinup's own brand (marketing, wizard, admin, emails)
+
+Not used on student sites, which each have their own design.
+
+- Name: **Pinup**, as in pinning your work up on the studio wall for a crit.
+- Colours: paper `#f4f1ea`, ink `#141414`, pushpin red `#ff4a1c`, with cobalt `#2f5bff` used sparingly; white cards.
+- Type: **Bricolage Grotesque** (headlines, 600–800), **Inter Tight** (text), **JetBrains Mono** (small labels). Load `/fonts/brand.css`.
+- Motif: work pinned to a wall: cards with a small round pushpin, a slight tilt here and there, generous paper space. Playful but clean, never cluttered.
+- Voice: plain, warm, direct, written for a 20-year-old and their parent. Short sentences. No jargon, no hype words ("revolutionary", "seamless", "unlock").
+
+## Running it
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars
+npm run build          # fonts + wizard bundle
+npx wrangler d1 migrations apply pinup --local
+npx wrangler dev       # http://localhost:8787
+npm test               # vitest
+npm run typecheck
+```
+
+Several people can run dev servers at once with separate ports and local
+state, e.g. `npx wrangler dev --port 8790 --persist-to .wrangler/state-mine`
+(apply migrations with the same `--persist-to` first).
+
+Without `ANTHROPIC_API_KEY`, drafting uses an offline stand-in so the whole
+flow works locally. Without Stripe keys and with `DEV_MODE=true`, publishing
+skips payment. With `DEV_MODE=true` the sign-in code is returned by the API
+(`devCode`) so no email is needed.
+
+## Rules
+
+- Julissa Gonzalez's personal portfolio (julissajustdesigns.com and its repository)
+  is **not** a template, example or reference for Pinup. Do not copy its design,
+  fonts (Poppins, DM Sans, DM Mono), layouts or content.
+- Student text is untrusted: render it through JSX (escaped), allow only http(s)
+  and mailto links (`safeHref`), never inject raw HTML from content.
+- Accessibility: real headings, alt text, visible focus, 4.5:1 text contrast,
+  works with a keyboard, works at 360px wide.
