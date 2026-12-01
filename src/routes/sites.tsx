@@ -70,10 +70,10 @@ export function notice(env: Env, title: string, text: string, status: number): R
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex" />
         <title>{title}</title>
-        <link rel="stylesheet" href={`${appOrigin(env)}/fonts/fonts.css`} />
-        <style>{raw(`body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f1ea;color:#141414;font:16px/1.5 'DM Sans',system-ui,sans-serif;padding:24px}
-main{max-width:520px}h1{font:italic 800 clamp(40px,8vw,72px)/.9 Poppins,'Arial Black',sans-serif;letter-spacing:-.06em;text-transform:uppercase;margin:0 0 20px}
-a{color:inherit}p{margin:0 0 14px;font-size:18px}.m{font:12px/1.4 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#666;margin-top:28px}`)}</style>
+        <link rel="stylesheet" href={`${appOrigin(env)}/fonts/brand.css`} />
+        <style>{raw(`body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f1ea;color:#141414;font:16px/1.5 'Inter Tight',system-ui,sans-serif;padding:24px}
+main{max-width:520px}h1{font:700 clamp(38px,7vw,64px)/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 18px}
+a{color:inherit}p{margin:0 0 14px;font-size:18px}.m{font:12px/1.4 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#666;margin-top:28px}`)}</style>
       </head>
       <body>
         <main>

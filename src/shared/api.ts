@@ -136,7 +136,7 @@ export interface UploadResponse { ok: true; asset: AssetInfo }
  */
 export interface DraftRequest {
   about: {
-    /** e.g. "Clemson University" */
+    /** e.g. "State University" */
     school: string;
     /** e.g. "Architecture" */
     major: string;
