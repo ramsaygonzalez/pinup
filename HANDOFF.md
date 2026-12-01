@@ -1,4 +1,4 @@
-# Pinup: handoff (updated 2026-12-01)
+# Wallspace: handoff (updated 2026-12-01)
 
 Work paused to save usage. This file says where things stand and what to do next.
 Read `docs/architecture.md` for how the code fits together.
@@ -58,8 +58,8 @@ a redesign took a published site offline; a dead workflow could lock a site.
 npm install
 cp .dev.vars.example .dev.vars
 npm run build
-npx wrangler d1 migrations apply pinup --local
-npx wrangler dev        # http://localhost:8787 ; student sites at http://<slug>.localhost:8787
+npx wrangler d1 migrations apply wallspace --local
+npx wrangler dev        # http://localhost:8787 ; student sites at http://localhost:8787/s/<slug>/
 npm test
 npm run typecheck
 ```

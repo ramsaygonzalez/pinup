@@ -31,7 +31,7 @@ const fail = (c: Ctx, status: Status, error: string, errors?: Record<string, str
 api.use('*', async (c, next) => {
   c.header('Cache-Control', 'no-store');
   if (!['GET', 'HEAD', 'OPTIONS'].includes(c.req.method)) {
-    if (c.req.header('X-Pinup') !== '1') return fail(c, 403, 'This request is missing a header the app adds.');
+    if (c.req.header('X-Wallspace') !== '1') return fail(c, 403, 'This request is missing a header the app adds.');
     const origin = c.req.header('Origin');
     if (origin) {
       let host = '';

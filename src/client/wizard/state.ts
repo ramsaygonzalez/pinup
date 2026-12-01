@@ -71,12 +71,12 @@ export interface AboutAnswers {
 
 export const emptyAbout = (name = ''): AboutAnswers => ({ name, school: '', major: '', gradYear: '', goal: '', notes: '' });
 
-const aboutKey = (siteId: string) => `pinup.about.${siteId}`;
+const aboutKey = (siteId: string) => `wallspace.about.${siteId}`;
 export const loadAbout = (siteId: string | null | undefined): AboutAnswers | null => (siteId ? store.get<AboutAnswers | null>(aboutKey(siteId), null) : null);
 export const saveAbout = (siteId: string, a: AboutAnswers) => store.set(aboutKey(siteId), a);
 
 /** Where to go back to after signing in again. */
-const RETURN_KEY = 'pinup.returnTo';
+const RETURN_KEY = 'wallspace.returnTo';
 export const rememberReturn = (path: string) => store.set(RETURN_KEY, path);
 export function takeReturn(): string | null {
   const v = store.get<string | null>(RETURN_KEY, null);
@@ -85,6 +85,6 @@ export function takeReturn(): string | null {
 }
 
 /** The words a student gave for "New direction", so a failed redesign can be retried. */
-const directionKey = (siteId: string) => `pinup.direction.${siteId}`;
+const directionKey = (siteId: string) => `wallspace.direction.${siteId}`;
 export const loadDirection = (siteId: string) => store.get<string>(directionKey(siteId), '');
 export const saveDirection = (siteId: string, d: string) => store.set(directionKey(siteId), d);

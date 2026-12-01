@@ -1,5 +1,5 @@
 // The wizard's side of the JSON API (contract: src/shared/api.ts).
-// Every change sends X-Pinup: 1; errors become ApiFail with a message a student can read.
+// Every change sends X-Wallspace: 1; errors become ApiFail with a message a student can read.
 import type {
   AuthStartResponse, AuthVerifyResponse, ConfigResponse, DomainResponse, DraftRequest, JobResponse, MeResponse,
   PublishRequest, PublishResponse, RedesignRequest, SaveContentResponse, ShuffleResponse, SiteResponse, SlugResponse,
@@ -17,7 +17,7 @@ export class ApiFail extends Error {
   }
 }
 
-export const OFFLINE = 'We could not reach Pinup. Check your internet connection and try again.';
+export const OFFLINE = 'We could not reach Wallspace. Check your internet connection and try again.';
 
 function statusMessage(status: number): string {
   if (status === 401) return 'Please sign in again to keep going.';
@@ -35,7 +35,7 @@ export const setUnauthorizedHandler = (fn: () => void) => { onUnauthorized = fn;
 
 export async function request<T>(method: string, path: string, body?: unknown, opts: { keepalive?: boolean; signal?: AbortSignal } = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (method !== 'GET') headers['X-Pinup'] = '1';
+  if (method !== 'GET') headers['X-Wallspace'] = '1';
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let res: Response;
   try {
@@ -72,7 +72,7 @@ export function upload(siteId: string, form: FormData, opts: { onProgress?: (fra
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `/api/sites/${encodeURIComponent(siteId)}/assets`);
-    xhr.setRequestHeader('X-Pinup', '1');
+    xhr.setRequestHeader('X-Wallspace', '1');
     xhr.setRequestHeader('Accept', 'application/json');
     xhr.withCredentials = true;
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) opts.onProgress?.(e.loaded / e.total); };

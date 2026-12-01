@@ -1,4 +1,4 @@
-// Pinup's own look for its public and admin pages: the page shell (<head>,
+// Wallspace's own look for its public and admin pages: the page shell (<head>,
 // header, footer), the logo and the pinned card. Student sites never use this;
 // each of them has its own design (see src/render/*).
 //
@@ -31,15 +31,13 @@ export function Pin({ class: cls = 'pin', color = '#ff4a1c' }: { class?: string;
   );
 }
 
-/** The wordmark: "Pinup" with a pushpin for the dot of the i. */
+/** The wordmark: a red pushpin, then the name. */
 export function Logo({ env, href = '/' }: { env: Env; href?: string }) {
-  const name = env.BRAND_NAME || 'Pinup';
-  const i = name.indexOf('i');
-  // The dot of the first "i" becomes the pin. Any other brand name is set plainly.
-  const word = i < 0 ? name : <>{name.slice(0, i)}<span class="logo-i">ı<Pin class="logo-pin" /></span>{name.slice(i + 1)}</>;
+  const name = env.BRAND_NAME || 'Wallspace';
   return (
     <a class="logo" href={href} aria-label={`${name} home`}>
-      <span aria-hidden="true">{word}</span>
+      <Pin class="logo-pin" />
+      <span aria-hidden="true">{name}</span>
     </a>
   );
 }
@@ -133,7 +131,7 @@ function Footer({ env }: { env: Env }) {
   );
 }
 
-/** A whole Pinup page. */
+/** A whole Wallspace page. */
 export function Page({ env, meta, children, current, bare = false }: { env: Env; meta: PageMeta; children: Child; current?: string; bare?: boolean }) {
   const origin = appOrigin(env);
   const brand = env.BRAND_NAME;

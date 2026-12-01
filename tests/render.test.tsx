@@ -8,7 +8,7 @@ import { assets, sampleContent } from './fixtures.ts';
 
 function view(design = generateDesign(7)) {
   const content = { ...sampleContent(), design };
-  return buildView({ content, media: makeMedia(assets), base: '', origin: 'https://sam.pinup.site', badge: true, brand: { name: 'Pinup', url: 'https://pinup.example' }, resumeUrl: null, contactAction: '/api/contact', preview: false });
+  return buildView({ content, media: makeMedia(assets), base: '', origin: 'https://sam.wallspace.site', badge: true, brand: { name: 'Wallspace', url: 'https://wallspace.example' }, resumeUrl: null, contactAction: '/api/contact', preview: false });
 }
 
 describe('renderer', () => {

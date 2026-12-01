@@ -13,8 +13,8 @@ import { marketing } from '../src/routes/marketing.tsx';
 import { sampleResponse } from '../src/routes/sites.tsx';
 
 const env = (over: Partial<Env> = {}) => ({
-  BRAND_NAME: 'Pinup', APP_HOST: 'pinup.example', SITES_DOMAIN: 'pinup.example', SUPPORT_EMAIL: 'hello@pinup.example',
-  EMAIL_FROM: 'hello@pinup.example', ADMIN_EMAILS: 'boss@example.com', DEV_MODE: 'false', ...over,
+  BRAND_NAME: 'Wallspace', APP_HOST: 'wallspace.example', SITES_DOMAIN: 'wallspace.example', SUPPORT_EMAIL: 'hello@wallspace.example',
+  EMAIL_FROM: 'hello@wallspace.example', ADMIN_EMAILS: 'boss@example.com', DEV_MODE: 'false', ...over,
 }) as unknown as Env;
 
 describe('sample sites', () => {
@@ -47,14 +47,14 @@ describe('sample sites', () => {
       it('renders every page', async () => {
         const paths = ['/', '/about/', ...sample.content.projects.map((p) => `/work/${p.id}/`), ...sample.content.groups.map((g) => `/g/${g.id}/`)];
         for (const p of paths) {
-          const res = sampleResponse(env(), sample, sample.id, p, 'https://pinup.example');
+          const res = sampleResponse(env(), sample, sample.id, p, 'https://wallspace.example');
           expect(res.status, p).toBe(200);
           const html = await res.text();
           expect(html).toContain(sample.content.person.name);
           expect(html).toContain(`/samples/media/`);
           expect(html).toContain('noindex');
         }
-        expect(sampleResponse(env(), sample, sample.id, '/work/nope/', 'https://pinup.example').status).toBe(404);
+        expect(sampleResponse(env(), sample, sample.id, '/work/nope/', 'https://wallspace.example').status).toBe(404);
       });
     });
   }
@@ -85,13 +85,13 @@ describe('marketing pages', () => {
       expect(res.status, p).toBe(200);
       const html = await res.text();
       expect(html.startsWith('<!doctype html>'), p).toBe(true);
-      expect(html).toContain(`<link rel="canonical" href="https://pinup.example${p}"/>`);
-      expect(html).toContain('https://pinup.example/brand/og.png');
+      expect(html).toContain(`<link rel="canonical" href="https://wallspace.example${p}"/>`);
+      expect(html).toContain('https://wallspace.example/brand/og.png');
       expect(html).toContain('/brand/favicon.svg');
       expect(html).toContain('/fonts/brand.css');
       expect(html).toContain('href="/start"');
       expect(html).toContain('href="/app"');
-      expect(html).toContain('mailto:hello@pinup.example');
+      expect(html).toContain('mailto:hello@wallspace.example');
       expect(html).not.toContain('/examples/');
       expect(html).not.toMatch(/revolutionary|seamless|unlock|elevate/i);
     }
@@ -123,10 +123,10 @@ describe('marketing pages', () => {
 
   it('serves robots.txt and sitemap.xml for the app address', async () => {
     const robots = await (await marketing.request('/robots.txt', {}, env())).text();
-    expect(robots).toContain('Sitemap: https://pinup.example/sitemap.xml');
+    expect(robots).toContain('Sitemap: https://wallspace.example/sitemap.xml');
     expect(robots).toContain('Disallow: /admin');
     const sitemap = await (await marketing.request('/sitemap.xml', {}, env())).text();
-    expect(sitemap).toContain('<loc>https://pinup.example/pricing</loc>');
+    expect(sitemap).toContain('<loc>https://wallspace.example/pricing</loc>');
   });
 });
 

@@ -1,6 +1,6 @@
 // Decides what a request is for, from the address it was sent to.
 //
-//   APP_HOST                 -> the Pinup app (marketing, wizard, admin, API)
+//   APP_HOST                 -> the Wallspace app (marketing, wizard, admin, API)
 //   <slug>.SITES_DOMAIN      -> a student's published site
 //   www.APP_HOST             -> redirect to APP_HOST
 //   anything else            -> maybe a student's custom domain (looked up in the database)
@@ -35,11 +35,11 @@ function sameLocal(host: string, app: string): boolean {
   return (host.split(':')[1] ?? '') === (app.split(':')[1] ?? '');
 }
 
-/** Addresses students cannot take, because Pinup uses them or they would confuse visitors. */
+/** Addresses students cannot take, because Wallspace uses them or they would confuse visitors. */
 export const RESERVED_SLUGS = new Set([
   'www', 'app', 'api', 'admin', 'mail', 'email', 'smtp', 'imap', 'ftp', 'ns1', 'ns2', 'cdn', 'static', 'assets',
   'media', 'files', 'img', 'images', 'help', 'support', 'docs', 'blog', 'status', 'about', 'pricing', 'login',
-  'signin', 'signup', 'account', 'billing', 'dashboard', 'start', 'pinup', 'team', 'staff', 'security', 'abuse',
+  'signin', 'signup', 'account', 'billing', 'dashboard', 'start', 'pinup', 'wallspace', 'team', 'staff', 'security', 'abuse',
   'postmaster', 'webmaster', 'hostmaster', 'root', 'test', 'demo', 'example', 'examples', 'preview', 'customers',
 ]);
 

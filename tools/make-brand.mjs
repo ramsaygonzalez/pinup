@@ -1,6 +1,6 @@
-// Makes Pinup's brand files in public/brand/:
-//   favicon.svg   the tab icon: a "P" with a red pushpin, drawn as paths (no fonts needed)
-//   og.png        the 1200 × 630 picture shown when a Pinup link is shared
+// Makes Wallspace's brand files in public/brand/:
+//   favicon.svg   the tab icon: a "W" with a red pushpin, drawn as paths (no fonts needed)
+//   og.png        the 1200 × 630 picture shown when a Wallspace link is shared
 //
 //   node tools/make-brand.mjs
 //
@@ -22,9 +22,9 @@ const PAPER = '#f4f1ea', INK = '#141414', RED = '#ff4a1c';
 /* ---------- favicon.svg ---------- */
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <rect width="64" height="64" rx="14" fill="${INK}"/>
-<path fill="${PAPER}" fill-rule="evenodd" d="M15 54V12h17.5C42 12 48 17.6 48 26s-6 14-15.5 14H25v14zM25 20.5v11h7c4 0 6.2-2.1 6.2-5.5S36 20.5 32 20.5z"/>
-<circle cx="50" cy="13" r="8.5" fill="${RED}"/>
-<circle cx="47.2" cy="10.2" r="2.6" fill="#fff" opacity="0.6"/>
+<path fill="${PAPER}" d="M7 21h9.5l4.6 21.5L26.5 21h11l5.4 21.5L47.5 21H57l-9.6 35h-9.6L32 35l-5.8 21h-9.6z"/>
+<circle cx="32" cy="13.5" r="8.5" fill="${RED}"/>
+<circle cx="29.2" cy="10.7" r="2.6" fill="#fff" opacity="0.6"/>
 </svg>
 `;
 fs.writeFileSync(path.join(OUT, 'favicon.svg'), favicon);
@@ -54,9 +54,7 @@ const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;background:${PAPER};color:${INK};font-family:'Inter Tight';position:relative;overflow:hidden}
 .text{position:absolute;left:72px;top:84px;width:560px}
-.logo{font:800 120px/1 'Bricolage Grotesque';letter-spacing:-0.045em;display:inline-flex}
-.i{position:relative;display:inline-block}
-.i .pin{position:absolute;left:50%;top:-0.06em;width:0.44em;height:0.44em;transform:translateX(-50%)}
+.logo{font:800 92px/1 'Bricolage Grotesque';letter-spacing:-0.045em;display:inline-flex;align-items:center}.logo .lead{display:inline-block;width:.62em;height:.62em;margin-right:.18em}.logo .lead .pin{width:100%;height:100%}
 h1{font:700 46px/1.06 'Bricolage Grotesque';letter-spacing:-0.025em;margin-top:34px}
 p{font-size:24px;line-height:1.4;margin-top:22px;color:#4a4740}
 .lbl{position:absolute;left:72px;bottom:56px;font:500 17px/1 'JetBrains Mono';letter-spacing:.1em;text-transform:uppercase;color:#4a4740}
@@ -68,7 +66,7 @@ p{font-size:24px;line-height:1.4;margin-top:22px;color:#4a4740}
 .c3{left:700px;top:350px;width:280px;height:220px;transform:rotate(-1.5deg)}
 </style></head><body>
 <div class="text">
-<div class="logo">P<span class="i">ı${pin}</span>nup</div>
+<div class="logo"><span class="lead">${pin}</span>Wallspace</div>
 <h1>Your résumé and your work, turned into a portfolio site.</h1>
 <p>Written by Claude. Designed just for you.</p>
 </div>

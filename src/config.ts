@@ -14,14 +14,14 @@ export interface Plan {
   tagline: string;
   features: string[];
   customDomain: boolean;
-  /** "Made with Pinup" link in the footer. */
+  /** "Made with Wallspace" link in the footer. */
   badge: boolean;
   /** Visitors can download the student's résumé PDF. */
   resumeDownload: boolean;
   maxProjects: number;
   /** AI redrafts allowed per paid year (the free preview gets LIMITS.freeDrafts). */
   draftsPerYear: number;
-  /** A person on the Pinup team refines the design by hand. */
+  /** A person on the Wallspace team refines the design by hand. */
   designReview: boolean;
 }
 
@@ -31,7 +31,7 @@ export const PLANS: Record<PlanId, Plan> = {
     name: 'Starter',
     yearly: 4900,
     setup: 0,
-    tagline: 'Your portfolio, live at your own Pinup address',
+    tagline: 'Your portfolio, live at your own Wallspace address',
     features: [
       'Your site, written and designed from your résumé and work',
       'A design made for you, tweak or redesign any time',
@@ -56,7 +56,7 @@ export const PLANS: Record<PlanId, Plan> = {
       'Everything in Starter',
       'Your own domain (yourname.com), first year included',
       'Résumé download button',
-      'No Pinup link in the footer',
+      'No Wallspace link in the footer',
       'Up to 40 projects, 12 AI redrafts a year',
     ],
     customDomain: true,

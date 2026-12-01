@@ -27,7 +27,8 @@ export interface Env {
   SITES_DOMAIN: string;
   SUPPORT_EMAIL: string;
   EMAIL_FROM: string;
-  ADMIN_EMAILS: string;
+  /** Secret: comma-separated emails that can open /admin and receive operator alerts. */
+  ADMIN_EMAILS?: string;
   DEV_MODE: string;
 
   SESSION_SECRET?: string;
@@ -42,7 +43,7 @@ export interface Env {
 
 export const isDev = (env: Env) => env.DEV_MODE === 'true';
 
-/** The scheme for links Pinup writes: plain http only when developing on localhost. */
+/** The scheme for links Wallspace writes: plain http only when developing on localhost. */
 export function scheme(env: Env, host: string): 'http' | 'https' {
   return isDev(env) && /(^|\.)localhost(:\d+)?$|^127\.0\.0\.1(:\d+)?$/.test(host) ? 'http' : 'https';
 }
@@ -50,5 +51,5 @@ export function scheme(env: Env, host: string): 'http' | 'https' {
 export const appOrigin = (env: Env) => `${scheme(env, env.APP_HOST)}://${env.APP_HOST}`;
 
 export function adminEmails(env: Env): string[] {
-  return env.ADMIN_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return (env.ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
 }

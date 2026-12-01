@@ -108,7 +108,7 @@ export function ContactForm({ view, class: cls, button = 'Send message' }: { vie
   );
 }
 
-/** "Made with Pinup" — shown on Starter sites. */
+/** "Made with Wallspace" — shown on Starter sites. */
 export function Badge({ view }: { view: SiteView }) {
   if (!view.badge) return null;
   return <a class="made-with" href={view.brand.url} rel="noopener">Made with {view.brand.name}</a>;

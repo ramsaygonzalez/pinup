@@ -1,5 +1,5 @@
 // Student sites: published sites on their own address, the owner's draft
-// preview, and Pinup's sample sites. All three draw through the same renderer;
+// preview, and Wallspace's sample sites. All three draw through the same renderer;
 // only where the content and images come from differs.
 import { raw } from 'hono/html';
 import { PLANS } from '../config.ts';
@@ -27,6 +27,8 @@ export function isLive(site: db.SiteRow, at = Date.now()): boolean {
 export function siteUrl(env: Env, site: Pick<db.SiteRow, 'slug' | 'custom_domain' | 'domain_status'>): string | null {
   if (site.custom_domain && site.domain_status === 'active') return `https://${site.custom_domain}`;
   if (!site.slug) return null;
+  // Locally every request stays on localhost (wrangler.jsonc dev.host), so live sites are served by path.
+  if (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(env.SITES_DOMAIN)) return `http://${env.APP_HOST}/s/${site.slug}/`;
   const host = `${site.slug}.${env.SITES_DOMAIN}`;
   return `${scheme(env, host)}://${host}`;
 }
@@ -61,7 +63,7 @@ function viewFor(env: Env, o: ViewFor) {
 const html = (body: string, status = 200) =>
   new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-/** A plain Pinup-branded page for addresses with no live site. */
+/** A plain Wallspace-branded page for addresses with no live site. */
 export function notice(env: Env, title: string, text: string, status: number): Response {
   const page = (
     <html lang="en">

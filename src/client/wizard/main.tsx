@@ -69,7 +69,7 @@ function App() {
   const [bootError, setBootError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([loadConfig(), refreshMe()]).catch(() => setBootError('We could not reach Pinup. Check your internet connection and reload the page.'));
+    Promise.all([loadConfig(), refreshMe()]).catch(() => setBootError('We could not reach Wallspace. Check your internet connection and reload the page.'));
   }, []);
 
   if (bootError) {

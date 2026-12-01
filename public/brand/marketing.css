@@ -1,4 +1,4 @@
-/* Pinup's own pages: marketing and admin. Student sites never load this.
+/* Wallspace's own pages: marketing and admin. Student sites never load this.
    Work pinned to a studio wall: paper ground, white cards with a red pin,
    a slight tilt here and there, lots of room. */
 
@@ -60,9 +60,8 @@ h3 { font-weight: 700; font-size: 22px; line-height: 1.15; }
 .link-arrow:hover { text-decoration: underline; }
 
 /* ---------- Logo and header ---------- */
-.logo { display: inline-flex; align-items: baseline; font: 800 28px/1 var(--f-head); letter-spacing: -0.04em; text-decoration: none; color: var(--ink); }
-.logo-i { position: relative; display: inline-block; }
-.logo-pin { position: absolute; left: 50%; top: -0.08em; width: 0.44em; height: 0.44em; transform: translateX(-50%); }
+.logo { display: inline-flex; align-items: center; gap: 0.22em; font: 800 28px/1 var(--f-head); letter-spacing: -0.04em; text-decoration: none; color: var(--ink); }
+.logo-pin { flex-shrink: 0; width: 0.7em; height: 0.7em; }
 
 .top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; }
 .top-in { display: flex; align-items: center; gap: 12px 28px; min-height: 70px; flex-wrap: wrap; }

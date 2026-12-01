@@ -1,7 +1,7 @@
 # Copy to .dev.vars for local development. Never commit .dev.vars.
 #
 # Local addresses: the app runs at http://localhost:8787 and published student
-# sites at http://<name>.localhost:8787 (Chrome and Firefox resolve *.localhost).
+# sites at http://localhost:8787/s/<name>/.
 APP_HOST=localhost:8787
 SITES_DOMAIN=localhost:8787
 DEV_MODE=true
@@ -22,3 +22,7 @@ STRIPE_WEBHOOK_SECRET=
 # Cloudflare for SaaS (custom domains). Optional locally.
 CF_API_TOKEN=
 CF_ZONE_ID=
+
+# Who can open /admin locally. In production this is a secret set in the
+# Cloudflare dashboard (Worker → Settings → Variables and Secrets).
+ADMIN_EMAILS=

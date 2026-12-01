@@ -1,14 +1,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // One Worker runs all of Pinup: the marketing site, the student wizard, the
+  // One Worker runs all of Wallspace: the marketing site, the student wizard, the
   // admin pages, and every published student site (chosen by web address).
-  "name": "pinup",
+  "name": "wallspace",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-17",
   "compatibility_flags": ["nodejs_compat"],
 
   // Fonts, theme stylesheets, the wizard bundle and brand images. Every request
-  // reaches the Worker first so student sites never see Pinup's own files.
+  // reaches the Worker first so student sites never see Wallspace's own files.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
@@ -17,16 +17,16 @@
 
   // Accounts, sites, uploads, AI jobs, payments.
   "d1_databases": [
-    { "binding": "DB", "database_name": "pinup", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "wallspace", "migrations_dir": "migrations" }
   ],
 
   // Uploaded images (already resized in the browser) and résumé PDFs.
-  "r2_buckets": [{ "binding": "FILES", "bucket_name": "pinup-files" }],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "wallspace-files" }],
 
   // Drafting a site with Claude runs as a durable workflow: it keeps going if
   // the student closes the tab, and each step retries on its own.
   "workflows": [
-    { "name": "pinup-draft-site", "binding": "DRAFT_SITE", "class_name": "DraftSiteWorkflow" }
+    { "name": "wallspace-draft-site", "binding": "DRAFT_SITE", "class_name": "DraftSiteWorkflow" }
   ],
 
   // Sign-in codes, contact-form messages to students, and operator alerts,
@@ -44,27 +44,36 @@
   ],
 
   "vars": {
-    "BRAND_NAME": "Pinup",
-    // Where the app lives, e.g. "pinup.studio". Student sites live at
-    // <name>.SITES_DOMAIN, e.g. "maya.pinup.site". Both can be the same domain.
-    "APP_HOST": "pinup.example",
-    "SITES_DOMAIN": "pinup.example",
+    "BRAND_NAME": "Wallspace",
+    // The app lives at APP_HOST; student sites at <name>.SITES_DOMAIN
+    // (e.g. maya.wallspace.site). Here both are the same domain.
+    "APP_HOST": "wallspace.site",
+    "SITES_DOMAIN": "wallspace.site",
     // Shown to students as the address to email for help.
-    "SUPPORT_EMAIL": "hello@pinup.example",
+    "SUPPORT_EMAIL": "hello@wallspace.site",
     // Sender for sign-in codes and notifications. Must be on a sending-enabled domain.
-    "EMAIL_FROM": "hello@pinup.example",
-    // Comma-separated emails that can open /admin and receive operator alerts.
-    "ADMIN_EMAILS": "",
+    "EMAIL_FROM": "hello@wallspace.site",
+    // ADMIN_EMAILS (who can open /admin and gets operator alerts) is a secret,
+    // set in the Cloudflare dashboard, so no one's address is in this public repo.
     // Only ever "true" in .dev.vars. Enables local shortcuts (codes shown on
     // screen, publishing without payment when Stripe is not set up).
     "DEV_MODE": "false"
   },
 
-  // Uncomment once the domains are on Cloudflare (see README "Going live"):
-  // "routes": [
-  //   { "pattern": "pinup.example", "custom_domain": true },
-  //   { "pattern": "*.pinup.example/*", "zone_name": "pinup.example" }
-  // ],
+  // wallspace.site itself, then everything else on the zone: student
+  // subdomains (needs a proxied "*" DNS record) and students' own domains,
+  // which reach this zone through Cloudflare for SaaS (fallback origin
+  // customers.wallspace.site). See LAUNCH.md.
+  "routes": [
+    { "pattern": "wallspace.site", "custom_domain": true },
+    { "pattern": "*/*", "zone_name": "wallspace.site" }
+  ],
+
+  // Local development: without this, wrangler dev sends every request to the
+  // app as if it came to wallspace.site. Locally the app is http://localhost:8787
+  // and a published student site is http://localhost:8787/s/<name>/.
+  // (Another port? Pass --port N --host localhost:N.)
+  "dev": { "port": 8787, "host": "localhost:8787" },
 
   "observability": { "enabled": true }
 }

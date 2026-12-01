@@ -22,7 +22,7 @@ export function PublishTab(props: EditorProps) {
     <div class="tab-publish">
       {site.reviewStatus === 'flagged' && (
         <Notice tone="warn" title="We’re taking a quick look">
-          <p>Before your site goes live, someone on the Pinup team checks it. We’ll email you, usually within a day. You can keep editing.</p>
+          <p>Before your site goes live, someone on the Wallspace team checks it. We’ll email you, usually within a day. You can keep editing.</p>
         </Notice>
       )}
       {site.status === 'suspended' && (
@@ -258,7 +258,7 @@ function DomainSection({ site, setSite }: EditorProps) {
   }
 
   async function remove() {
-    if (!confirm(`Disconnect ${current}? Your site stays live at its ${'Pinup'} address.`)) return;
+    if (!confirm(`Disconnect ${current}? Your site stays live at its ${'Wallspace'} address.`)) return;
     setBusy('remove');
     setError(null);
     try {

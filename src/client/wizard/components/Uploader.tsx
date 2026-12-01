@@ -182,7 +182,7 @@ export function Uploader({ siteId, assets, onUploaded, onRemoved, onBusy, usedId
     }
     const notes: string[] = [];
     if (skipped) notes.push(`You can upload up to ${maxImages} images, so ${plural(skipped, 'file was', 'files were')} left out. Remove some to make room.`);
-    if (unsupported.length) notes.push(`${unsupported.slice(0, 3).join(', ')}${unsupported.length > 3 ? ' and others' : ''}: Pinup takes images (JPG, PNG, WebP) and PDFs.`);
+    if (unsupported.length) notes.push(`${unsupported.slice(0, 3).join(', ')}${unsupported.length > 3 ? ' and others' : ''}: Wallspace takes images (JPG, PNG, WebP) and PDFs.`);
     if (notes.length) setMessage({ tone: 'error', text: notes.join(' ') });
     pump();
   }

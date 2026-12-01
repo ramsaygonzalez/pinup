@@ -298,7 +298,7 @@ export function Work() {
   return (
     <Frame step={3}>
       <div class="intro">
-        <h1 ref={h1} tabIndex={-1}>Pin up your work.</h1>
+        <h1 ref={h1} tabIndex={-1}>Put your work up.</h1>
         <p class="lead">Add images of your projects: photos, renders, drawings, screenshots. Add everything you might want. Claude sorts them into projects, and you can change anything later.</p>
       </div>
       <Card class="form-card wide-card" pin="ink">

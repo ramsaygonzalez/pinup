@@ -13,7 +13,7 @@ import { escapeHtml, sendMail } from './email.ts';
 export type AppEnv = { Bindings: Env; Variables: { user: db.UserRow | null; site: db.SiteRow } };
 export type Ctx = Context<AppEnv>;
 
-const COOKIE = 'pinup_session';
+const COOKIE = 'wallspace_session';
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
 
 export const validEmail = (email: string) => EMAIL.test(email) && !email.includes('..') && email.length <= 254;

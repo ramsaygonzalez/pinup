@@ -1,4 +1,4 @@
-// Makes Pinup's sample sites: three made-up students with original artwork
+// Makes Wallspace's sample sites: three made-up students with original artwork
 // drawn here in code. Writes
 //   public/samples/media/<assetId>/<width>.webp   (480, 960 and 1600 wide, capped at the source width)
 //   src/content/samples/<id>.json                 ({ id, title, blurb, content, assets })
@@ -1281,7 +1281,7 @@ function roomsLaptop() {
    ===================================================================== */
 
 /** Said on every sample's About page, so nobody mistakes a sample for a real person. */
-const SAMPLE_NOTE = (first) => `About this sample: ${first} is a made-up student, and every image here was drawn in code for Pinup. Real sites are written and designed from a real student's own résumé and work.`;
+const SAMPLE_NOTE = (first) => `About this sample: ${first} is a made-up student, and every image here was drawn in code for Wallspace. Real sites are written and designed from a real student's own résumé and work.`;
 const shot = (asset, kind, width, alt, caption) => ({ asset, alt, caption, kind, width });
 const project = (p) => ({ group: '', kind: '', summary: '', tags: '', description: [], facts: [], note: '', processIntro: '', process: [], gallery: [], palette: [], hidden: false, ...p });
 const base = (person, about) => ({

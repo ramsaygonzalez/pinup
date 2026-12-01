@@ -72,7 +72,7 @@ export function SignIn({ onboarding }: { onboarding: boolean }) {
       <main class="main narrow" id="main">
         {onboarding && <Steps current={0} />}
         <div class="intro">
-          <h1 ref={h1} tabIndex={-1}>{onboarding ? 'Let’s pin up your work.' : 'Welcome back.'}</h1>
+          <h1 ref={h1} tabIndex={-1}>{onboarding ? 'Let’s get your work on the wall.' : 'Welcome back.'}</h1>
           <p class="lead">
             {onboarding
               ? 'Upload your résumé and your projects. Claude writes and designs a portfolio site that looks like you. Free to build and preview.'

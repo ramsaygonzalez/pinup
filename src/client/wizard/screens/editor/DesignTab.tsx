@@ -18,10 +18,10 @@ function useFontFaces(pairings: Design['fonts'][], current: Design['fonts']) {
     for (const fonts of [...pairings, current]) {
       for (const r of fontFaceCss({ ...defaultDesign(), fonts }).split('}')) if (r.trim()) rules.add(`${r}}`);
     }
-    let el = document.getElementById('pinup-design-fonts') as HTMLStyleElement | null;
+    let el = document.getElementById('wallspace-design-fonts') as HTMLStyleElement | null;
     if (!el) {
       el = document.createElement('style');
-      el.id = 'pinup-design-fonts';
+      el.id = 'wallspace-design-fonts';
       document.head.append(el);
     }
     const have = new Set((el.textContent ?? '').split('\n'));

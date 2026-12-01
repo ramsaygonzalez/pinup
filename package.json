@@ -1,5 +1,5 @@
 {
-  "name": "pinup",
+  "name": "wallspace",
   "private": true,
   "type": "module",
   "version": "0.1.0",
@@ -10,10 +10,10 @@
     "brand": "node tools/make-brand.mjs",
     "shots": "node tools/shoot-samples.mjs",
     "build": "npm run assets && npm run build:client",
-    "db:migrate:local": "wrangler d1 migrations apply pinup --local",
-    "db:migrate:remote": "wrangler d1 migrations apply pinup --remote",
+    "db:migrate:local": "wrangler d1 migrations apply wallspace --local",
+    "db:migrate:remote": "wrangler d1 migrations apply wallspace --remote",
     "dev": "npm run build && npm run db:migrate:local && wrangler dev",
-    "deploy": "npm run build && wrangler d1 migrations apply pinup --remote && wrangler deploy",
+    "deploy": "npm run build && wrangler d1 migrations apply wallspace --remote && wrangler deploy",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/client/tsconfig.json",
     "test": "vitest run"
   },

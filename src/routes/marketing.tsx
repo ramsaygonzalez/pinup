@@ -1,4 +1,4 @@
-// Pinup's public pages: home, sample sites, pricing, FAQ, terms, privacy,
+// Wallspace's public pages: home, sample sites, pricing, FAQ, terms, privacy,
 // plus robots.txt and sitemap.xml for the app address. Server-rendered with
 // hono/jsx (text is escaped); no client framework. Prices always come from
 // src/config.ts.
@@ -163,7 +163,7 @@ marketing.get('/', (c) => {
       <section class="hero wrap">
         <div class="hero-text">
           <p class="label">Portfolio sites for college students</p>
-          <h1>Your work, pinned up and ready to show.</h1>
+          <h1>Your work deserves wall space.</h1>
           <p class="lede">Upload your résumé and your best work. Claude writes your portfolio site, sorts your images into projects and designs a look made just for you. You check it, tweak it and put it online.</p>
           <div class="cta-row">
             <a class="btn btn-big" href="/start">Start your site, free</a>

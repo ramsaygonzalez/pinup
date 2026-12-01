@@ -31,13 +31,13 @@ export interface SiteView {
   media: Media;
   /**
    * Put in front of every internal link: '' on the student's own address,
-   * '/preview/<siteId>' in the owner's draft preview, '/samples/<id>' on Pinup's sample sites.
+   * '/preview/<siteId>' in the owner's draft preview, '/samples/<id>' on Wallspace's sample sites.
    * Always use link(view, path) rather than writing addresses by hand.
    */
   base: string;
-  /** e.g. "https://maya.pinup.site" — for canonical and social preview tags. */
+  /** e.g. "https://maya.wallspace.site" — for canonical and social preview tags. */
   origin: string;
-  /** Show the "Made with Pinup" link in the footer. */
+  /** Show the "Made with Wallspace" link in the footer. */
   badge: boolean;
   brand: { name: string; url: string };
   /** Address of the downloadable résumé, or null. */

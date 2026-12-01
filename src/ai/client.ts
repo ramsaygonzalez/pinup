@@ -1,4 +1,4 @@
-// One place where Pinup calls Claude. Every call streams (drafts can take a
+// One place where Wallspace calls Claude. Every call streams (drafts can take a
 // few minutes), asks for JSON that matches a zod schema, records the tokens it
 // used, and turns failures into errors the drafting workflow understands:
 // AiRetry (try the step again later) or AiStop (give up with a message the

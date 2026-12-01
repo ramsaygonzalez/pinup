@@ -1,4 +1,4 @@
-// Pinup's Worker. Every request comes here first and is sent on by address:
+// Wallspace's Worker. Every request comes here first and is sent on by address:
 // the app (marketing, wizard, admin, API) or a student's site.
 import { Hono } from 'hono';
 import type { Env } from './env.ts';

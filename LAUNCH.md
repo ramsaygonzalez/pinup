@@ -1,6 +1,6 @@
-# Launching Pinup
+# Launching Wallspace
 
-Everything the owner needs to do to put Pinup live, in order. Steps marked
+Everything the owner needs to do to put Wallspace live, in order. Steps marked
 **(Claude)** can be done by Claude in a session once the step before it is done.
 Nothing here needs a terminal on your own computer.
 
@@ -10,21 +10,15 @@ Stripe **2.9% + 30¢** per payment. No other fixed costs.
 
 ---
 
-## 1. Pick the name and buy the domain(s)
+## 1. Domain ✅
 
-The code calls the product **Pinup** (one setting, `BRAND_NAME`, plus the marketing copy).
-You need:
+Bought: **wallspace.site**. The app is `https://wallspace.site` and student sites are
+`https://<name>.wallspace.site`. This is already set in `wrangler.jsonc`.
 
-- an **app domain**, where students sign up and pay, e.g. `pinup.studio`
-- a **sites domain**, where student sites live as `name.<sites domain>`, e.g. `pinup.site`.
-  It can be the same domain as the app.
-
-1. Search for the domain at **Cloudflare Registrar**: https://domains.cloudflare.com/
-   (buying it there puts it on Cloudflare automatically, at cost price).
-2. If Cloudflare doesn't sell that ending, buy it anywhere (e.g. https://www.namecheap.com/)
-   and then add it to Cloudflare: https://dash.cloudflare.com/ → **Add a domain** → follow the
-   steps to change the domain's nameservers.
-3. Tell Claude the domain(s) you bought.
+If it was bought anywhere other than Cloudflare, put it on Cloudflare now:
+https://dash.cloudflare.com/ → **Add a domain** → `wallspace.site` → Free plan → Cloudflare shows
+two nameservers → paste them at the registrar where you bought it (Namecheap: Domain List →
+Manage → Nameservers → Custom DNS). It can take from minutes to a few hours to switch.
 
 ## 2. Cloudflare account
 
@@ -40,33 +34,36 @@ You need:
    - Zone → **Workers Routes**: Edit
    - Zone → **DNS**: Edit
    - Zone → **SSL and Certificates**: Edit
-   - Zone resources: your Pinup domain(s)
+   - Zone resources: Specific zone → `wallspace.site`
 
    Don't paste the token into the chat. When Claude asks for it, a secure form opens and the
    token goes straight into this cloud environment's settings.
-4. **(Claude)** Fill in `wrangler.jsonc` (domains, emails, routes), create the database and file
-   storage, add the DNS records, apply the database schema and deploy.
+4. **(Claude)** Create the database and file storage, add the DNS records (`*` and `customers`,
+   both proxied), apply the database schema, set `SESSION_SECRET`, and deploy.
+5. Add yourself as an admin: Worker → Settings → Variables and Secrets → add a **Secret** named
+   `ADMIN_EMAILS` with your email (several: separated by commas). It is a secret so that no
+   one's address sits in the public repository.
 
 ## 3. Email (sign-in codes, contact forms, alerts)
 
 1. Cloudflare dashboard → your domain → **Email** → **Email Sending** → onboard the domain
    (Cloudflare adds the DNS records). Docs: https://developers.cloudflare.com/email-service/
-2. So that replies to `hello@<domain>` reach you: **Email** → **Email Routing** → turn it on and
-   add a rule forwarding `hello@<domain>` to your personal inbox.
+2. So that replies to `hello@wallspace.site` reach you: **Email** → **Email Routing** → turn it on and
+   add a rule forwarding `hello@wallspace.site` to your personal inbox.
    Docs: https://developers.cloudflare.com/email-routing/
 
 ## 4. Custom domains for students (Pro and Signature plans)
 
-1. Cloudflare dashboard → your **sites** domain → **SSL/TLS** → **Custom Hostnames** →
-   enable Cloudflare for SaaS. Set the **fallback origin** to `customers.<sites domain>`
+1. Cloudflare dashboard → `wallspace.site` → **SSL/TLS** → **Custom Hostnames** →
+   enable Cloudflare for SaaS. Set the **fallback origin** to `customers.wallspace.site`
    (Claude creates that DNS record in step 2.4).
    Docs: https://developers.cloudflare.com/cloudflare-for-platforms/cloudflare-for-saas/start/getting-started/
    About 100 custom domains are included; after that it's about $0.10 each per month.
 2. Create a second, narrow API token for the app itself:
    https://dash.cloudflare.com/profile/api-tokens → Custom Token → Zone → **SSL and Certificates**: Edit,
-   on the sites domain only.
+   on `wallspace.site` only.
 3. Add it as a secret on the Worker (see "Adding a secret" below) named `CF_API_TOKEN`, and add
-   `CF_ZONE_ID` (the sites domain's Zone ID, shown on the domain's Overview page, right column).
+   `CF_ZONE_ID` (the Zone ID of `wallspace.site`, shown on the domain's Overview page, right column).
 
 ## 5. Claude (AI drafting)
 
@@ -84,7 +81,7 @@ You need:
    `STRIPE_SECRET_KEY`. (Test first with the test-mode key from
    https://dashboard.stripe.com/test/apikeys, then swap to the live key.)
 3. Webhook: https://dashboard.stripe.com/webhooks → **Add endpoint**
-   - URL: `https://<app domain>/stripe/webhook`
+   - URL: `https://wallspace.site/stripe/webhook`
    - Events: `checkout.session.completed`, `checkout.session.expired`, `invoice.paid`
    - Copy the **Signing secret** → add to the Worker as `STRIPE_WEBHOOK_SECRET`.
 4. Customer portal (lets students update cards and cancel):
@@ -93,7 +90,7 @@ You need:
 
 ## Adding a secret
 
-Cloudflare dashboard → **Workers & Pages** → **pinup** → **Settings** → **Variables and Secrets** →
+Cloudflare dashboard → **Workers & Pages** → **wallspace** → **Settings** → **Variables and Secrets** →
 **Add** → type **Secret** → name and value → **Deploy**.
 `SESSION_SECRET` is generated and set by Claude; you never need to see it.
 
@@ -101,11 +98,11 @@ Cloudflare dashboard → **Workers & Pages** → **pinup** → **Settings** → 
 
 With Stripe in test mode (card `4242 4242 4242 4242`, any future date, any CVC):
 
-1. Go to `https://<app domain>/start`, sign in with your email (the code should arrive by email).
+1. Go to `https://wallspace.site/start`, sign in with your email (the code should arrive by email).
 2. Upload a résumé and 10–20 real portfolio images, start a draft, wait for it to finish.
 3. Tweak the design, publish on Starter, pay with the test card, open the live site.
 4. Send yourself a message through the live site's contact form.
-5. Open `https://<app domain>/admin` (your email must be in `ADMIN_EMAILS`).
+5. Open `https://wallspace.site/admin` (your email must be in `ADMIN_EMAILS`).
 6. Then switch Stripe to the live key and webhook.
 
 ## 8. Before you take real money

@@ -1,6 +1,6 @@
-# Pinup architecture
+# Wallspace architecture
 
-Pinup turns a college student's résumé and portfolio images into a finished
+Wallspace turns a college student's résumé and portfolio images into a finished
 portfolio website. A student goes through a wizard, Claude drafts the site
 (writing, project grouping and a **personal design made for that student**),
 the student reviews and tweaks it, pays, and it is live at
@@ -20,12 +20,14 @@ contrast and that long names fit.
 
 | Address | What |
 | --- | --- |
-| `APP_HOST` (e.g. `pinup.example`) | the app: marketing pages, `/start` + `/app/*` (wizard), `/api/*`, `/admin/*`, `/preview/<siteId>/*` (owner's draft), `/samples/<id>/*` (sample sites), `/s/<slug>/*` (a live site through the app address) |
+| `APP_HOST` (e.g. `wallspace.example`) | the app: marketing pages, `/start` + `/app/*` (wizard), `/api/*`, `/admin/*`, `/preview/<siteId>/*` (owner's draft), `/samples/<id>/*` (sample sites), `/s/<slug>/*` (a live site through the app address) |
 | `<slug>.SITES_DOMAIN` | a student's live site (`src/routes/sites.tsx`) |
 | any other host | maybe a student's custom domain |
 
 Local development: `http://localhost:8787` is the app; live student sites are
-at `http://<slug>.localhost:8787`.
+at `http://localhost:8787/s/<slug>/` (wrangler.jsonc's `dev.host` keeps every
+local request on localhost, because the production routes would otherwise
+rewrite it to wallspace.site).
 
 ## Code map
 
@@ -37,7 +39,7 @@ at `http://<slug>.localhost:8787`.
 | `src/render/*` | The site renderer: `site.tsx` (markup for every layout), `document.tsx` (head, scripts), `pages.tsx` (address → page), `view.ts`, `media.ts`, `shared.tsx`. Styles: `public/site/base.css`, `public/site/site.css`. |
 | `src/routes/api.ts` | JSON API for the wizard. Contract: `src/shared/api.ts`. |
 | `src/routes/sites.tsx` | Live sites, previews, samples, contact form on student sites. |
-| `src/routes/marketing.tsx` | Pinup's public pages. |
+| `src/routes/marketing.tsx` | Wallspace's public pages. |
 | `src/routes/admin.tsx` | Admin pages (people in `ADMIN_EMAILS`). |
 | `src/routes/wizard.tsx` | HTML shell that loads the wizard bundle. |
 | `src/client/wizard/*` | The wizard: a Preact app, bundled by `tools/build-client.mjs` to `public/app/`. |
@@ -49,11 +51,11 @@ at `http://<slug>.localhost:8787`.
 Server JSX is `hono/jsx` (escapes text by default). Client JSX is Preact.
 Imports use explicit `.ts`/`.tsx` extensions.
 
-## Pinup's own brand (marketing, wizard, admin, emails)
+## Wallspace's own brand (marketing, wizard, admin, emails)
 
 Not used on student sites, which each have their own design.
 
-- Name: **Pinup**, as in pinning your work up on the studio wall for a crit.
+- Name: **Wallspace**, as in pinning your work up on the studio wall for a crit.
 - Colours: paper `#f4f1ea`, ink `#141414`, pushpin red `#ff4a1c`, with cobalt `#2f5bff` used sparingly; white cards.
 - Type: **Bricolage Grotesque** (headlines, 600–800), **Inter Tight** (text), **JetBrains Mono** (small labels). Load `/fonts/brand.css`.
 - Motif: work pinned to a wall: cards with a small round pushpin, a slight tilt here and there, generous paper space. Playful but clean, never cluttered.
@@ -65,7 +67,7 @@ Not used on student sites, which each have their own design.
 npm install
 cp .dev.vars.example .dev.vars
 npm run build          # fonts + wizard bundle
-npx wrangler d1 migrations apply pinup --local
+npx wrangler d1 migrations apply wallspace --local
 npx wrangler dev       # http://localhost:8787
 npm test               # vitest
 npm run typecheck
@@ -83,7 +85,7 @@ skips payment. With `DEV_MODE=true` the sign-in code is returned by the API
 ## Rules
 
 - Julissa Gonzalez's personal portfolio (julissajustdesigns.com and its repository)
-  is **not** a template, example or reference for Pinup. Do not copy its design,
+  is **not** a template, example or reference for Wallspace. Do not copy its design,
   fonts (Poppins, DM Sans, DM Mono), layouts or content.
 - Student text is untrusted: render it through JSX (escaped), allow only http(s)
   and mailto links (`safeHref`), never inject raw HTML from content.

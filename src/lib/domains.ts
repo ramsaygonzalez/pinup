@@ -1,6 +1,6 @@
 // Custom domains through Cloudflare for SaaS ("custom hostnames").
 //
-// How it works: the student points their domain at Pinup with a CNAME record.
+// How it works: the student points their domain at Wallspace with a CNAME record.
 // We register the hostname with Cloudflare, which issues the certificate and
 // sends visitors to this Worker, where src/lib/hosts.ts sees an unknown host
 // and src/routes/sites.tsx looks it up in the database.

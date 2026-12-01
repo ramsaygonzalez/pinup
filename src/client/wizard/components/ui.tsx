@@ -10,9 +10,9 @@ import { cx } from '../util.ts';
 
 export function Logo({ href = '/' }: { href?: string }) {
   return (
-    <a class="logo" href={href} aria-label="Pinup home">
+    <a class="logo" href={href} aria-label="Wallspace home">
       <span class="logo-pin" aria-hidden="true" />
-      <span class="logo-word">Pinup</span>
+      <span class="logo-word">Wallspace</span>
     </a>
   );
 }
@@ -31,7 +31,7 @@ export function TopBar({ children }: { children?: ComponentChildren }) {
 export function useScreen(title: string) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    document.title = `${title} · Pinup`;
+    document.title = `${title} · Wallspace`;
   }, [title]);
   useEffect(() => {
     if (hasNavigated()) ref.current?.focus({ preventScroll: true });

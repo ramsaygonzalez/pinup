@@ -3,7 +3,7 @@
 //
 // Conventions
 // - Every request is JSON (except uploads, which are multipart/form-data).
-// - Every request that changes something must send the header  X-Pinup: 1
+// - Every request that changes something must send the header  X-Wallspace: 1
 //   (blocks cross-site form posts). The wizard's fetch helper adds it.
 // - Errors come back as { ok: false, error: "Message a student can read", errors?: {field: msg} }
 //   with a 4xx/5xx status.

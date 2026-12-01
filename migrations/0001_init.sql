@@ -1,4 +1,4 @@
--- Pinup database. Times are milliseconds since 1970 (Date.now()).
+-- Wallspace database. Times are milliseconds since 1970 (Date.now()).
 
 CREATE TABLE users (
   id            TEXT PRIMARY KEY,

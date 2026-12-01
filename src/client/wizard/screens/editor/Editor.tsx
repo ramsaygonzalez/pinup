@@ -40,7 +40,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
-const stashKey = (siteId: string) => `pinup.unsaved.${siteId}`;
+const stashKey = (siteId: string) => `wallspace.unsaved.${siteId}`;
 
 const nonDesign = (c: SiteContent) => JSON.stringify({ ...c, design: null });
 
