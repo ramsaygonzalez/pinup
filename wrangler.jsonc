@@ -17,7 +17,7 @@
 
   // Accounts, sites, uploads, AI jobs, payments.
   "d1_databases": [
-    { "binding": "DB", "database_name": "wallspace", "migrations_dir": "migrations" }
+    { "binding": "DB", "database_name": "wallspace", "database_id": "6ee24ed8-44e4-4eca-bb4f-133c2836be09", "migrations_dir": "migrations" }
   ],
 
   // Uploaded images (already resized in the browser) and résumé PDFs.
