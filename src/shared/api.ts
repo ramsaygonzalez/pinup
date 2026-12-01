@@ -1,0 +1,194 @@
+// Request and response shapes for the JSON API between the wizard (browser)
+// and the Worker. Types only: imported by both sides.
+//
+// Conventions
+// - Every request is JSON (except uploads, which are multipart/form-data).
+// - Every request that changes something must send the header  X-Pinup: 1
+//   (blocks cross-site form posts). The wizard's fetch helper adds it.
+// - Errors come back as { ok: false, error: "Message a student can read", errors?: {field: msg} }
+//   with a 4xx/5xx status.
+import type { Design } from '../content/design.ts';
+import type { SiteContent } from '../content/schema.ts';
+import type { PlanId } from '../config.ts';
+
+export interface ApiError { ok: false; error: string; errors?: Record<string, string> }
+
+/* GET /api/config — public, no sign-in */
+export interface ConfigResponse {
+  brand: string;
+  sitesDomain: string;
+  supportEmail: string;
+  dev: boolean;
+  plans: {
+    id: PlanId; name: string; yearly: number; setup: number; tagline: string; features: string[];
+    customDomain: boolean; maxProjects: number;
+  }[];
+  limits: { freeDrafts: number; maxImages: number; maxImageBytes: number; maxResumeBytes: number; imageWidths: number[] };
+  fonts: { id: string; family: string; roles: ('display' | 'body' | 'label')[]; feel: string }[];
+  /** Options for each design setting, for the tweak panel. */
+  designOptions: {
+    layout: Record<'hero' | 'work' | 'project' | 'nav' | 'density' | 'corners' | 'frame' | 'motif', readonly string[]>;
+    type: Record<'weight' | 'case' | 'tracking' | 'scale', readonly string[]>;
+    pairings: { display: string; body: string; label: string }[];
+  };
+}
+
+/* POST /api/auth/start  { email } -> { ok, devCode? }   (devCode only when DEV_MODE, so it can be typed without email) */
+export interface AuthStartRequest { email: string }
+export interface AuthStartResponse { ok: true; devCode?: string }
+
+/* POST /api/auth/verify { email, code, name? } -> { ok, user } (sets the session cookie) */
+export interface AuthVerifyRequest { email: string; code: string; name?: string }
+export interface AuthVerifyResponse { ok: true; user: UserInfo }
+
+/* POST /api/auth/logout -> { ok } */
+
+/* GET /api/me -> who is signed in, and their sites */
+export interface UserInfo { id: string; email: string; name: string | null; isAdmin: boolean }
+export interface MeResponse { user: UserInfo | null; sites: SiteSummary[] }
+
+export type SiteStatus = 'draft' | 'building' | 'ready' | 'published' | 'suspended';
+export type DomainStatus = 'none' | 'requested' | 'pending' | 'active' | 'error';
+
+export interface SiteSummary {
+  id: string;
+  name: string;
+  status: SiteStatus;
+  slug: string | null;
+  plan: PlanId | null;
+  liveUrl: string | null;
+  updatedAt: number;
+}
+
+export interface AssetInfo {
+  id: string;
+  kind: 'image' | 'portrait' | 'resume';
+  filename: string | null;
+  width: number | null;
+  height: number | null;
+  /** Small image for the editor (images only). */
+  thumb: string | null;
+  /** Largest stored image, or the PDF address for a résumé (owner only). */
+  url: string;
+}
+
+export interface JobInfo {
+  id: string;
+  status: 'queued' | 'running' | 'done' | 'error';
+  /** What is happening now, e.g. "Sorting your images into projects". */
+  step: string | null;
+  error: string | null;
+  createdAt: number;
+}
+
+export interface SiteDetail {
+  id: string;
+  status: SiteStatus;
+  slug: string | null;
+  plan: PlanId | null;
+  paidUntil: number | null;
+  content: SiteContent;
+  assets: AssetInfo[];
+  job: JobInfo | null;
+  draftsUsed: number;
+  draftsAllowed: number;
+  /** The draft preview, e.g. "/preview/st_abc/". Put it in an iframe. */
+  previewUrl: string;
+  /** The public address once published. */
+  liveUrl: string | null;
+  customDomain: string | null;
+  domainStatus: DomainStatus;
+  domainNote: string | null;
+  reviewStatus: 'none' | 'flagged' | 'approved';
+  publishedAt: number | null;
+  /** The working copy differs from what visitors see. */
+  unpublishedChanges: boolean;
+}
+
+/* POST /api/sites { name } -> { site }   Creates the user's site (or returns the existing one). */
+export interface CreateSiteRequest { name: string }
+export interface SiteResponse { ok: true; site: SiteDetail }
+
+/* GET /api/sites/:id -> { site } */
+
+/* PUT /api/sites/:id/content { content } -> { ok, content }   Saves the working copy (validated and cleaned). */
+export interface SaveContentRequest { content: SiteContent }
+export interface SaveContentResponse { ok: true; content: SiteContent }
+
+/*
+ * POST /api/sites/:id/assets   multipart/form-data
+ *   meta   JSON string: { kind: 'image' | 'portrait' | 'resume', filename, width?, height?, colors? }
+ *          colors: up to 6 hex colours sampled from the image in the browser (helps Claude pick a palette)
+ *   w480, w960, w1600, w2400   WebP files, one per stored width (images; only widths up to the original)
+ *   pdf    the résumé (kind 'resume')
+ * -> { ok, asset }
+ */
+export interface UploadMeta { kind: 'image' | 'portrait' | 'resume'; filename: string; width?: number; height?: number; colors?: string[] }
+export interface UploadResponse { ok: true; asset: AssetInfo }
+
+/* DELETE /api/sites/:id/assets/:assetId -> { ok, content }   Also removes the image from the content. */
+
+/*
+ * POST /api/sites/:id/draft { about } -> { ok, job }
+ * Starts Claude drafting the whole site (text, projects and a personal design).
+ * Poll GET /api/sites/:id/job every 2 seconds until status is 'done' or 'error',
+ * then GET /api/sites/:id for the new content.
+ */
+export interface DraftRequest {
+  about: {
+    /** e.g. "Clemson University" */
+    school: string;
+    /** e.g. "Architecture" */
+    major: string;
+    /** e.g. "2027" */
+    gradYear: string;
+    /** What the site is for, e.g. "Summer internships at landscape firms" */
+    goal: string;
+    /** Anything else: class names, what they did in group projects, the vibe they want. */
+    notes: string;
+  };
+}
+export interface JobResponse { ok: true; job: JobInfo | null }
+
+/*
+ * POST /api/sites/:id/redesign { direction? } -> { ok, job }
+ * Asks Claude for a fresh personal design (text and projects stay). Counts as a draft.
+ * direction: optional words from the student, e.g. "darker and more minimal".
+ * POST /api/sites/:id/shuffle -> { ok, design }   A free, instant design made without Claude (not saved; save it with PUT content if wanted).
+ */
+export interface RedesignRequest { direction?: string }
+export interface ShuffleResponse { ok: true; design: Design }
+
+/* GET /api/slug?slug=x&site=st_abc -> { ok, slug, available, reason? } */
+export interface SlugResponse { ok: true; slug: string; available: boolean; reason?: string; suggestion?: string }
+
+/*
+ * POST /api/sites/:id/publish { slug, plan }
+ * -> { ok, liveUrl }            published now (already paid, or DEV_MODE without Stripe)
+ * -> { ok, checkoutUrl }        go to Stripe Checkout; it returns to /app/sites/:id?paid=1
+ */
+export interface PublishRequest { slug: string; plan: PlanId }
+export type PublishResponse = { ok: true; liveUrl: string; checkoutUrl?: undefined } | { ok: true; checkoutUrl: string; liveUrl?: undefined };
+
+/* POST /api/sites/:id/update-live -> { ok, liveUrl }   Pushes the working copy to the live site (paid sites). */
+/* POST /api/sites/:id/unpublish -> { ok } */
+
+/*
+ * POST /api/sites/:id/domain { domain, mode }   (Pro and Signature plans)
+ *   mode 'connect'  — the student already owns it; we return DNS records to add
+ *   mode 'register' — we register it for them (first year included); a person on the team finishes it
+ * GET  /api/sites/:id/domain -> refreshes the status
+ * DELETE /api/sites/:id/domain
+ */
+export interface DomainRequest { domain: string; mode: 'connect' | 'register' }
+export interface DomainResponse {
+  ok: true;
+  domain: string | null;
+  status: DomainStatus;
+  note: string | null;
+  /** DNS records the student adds at their registrar (mode 'connect'). */
+  records: { type: 'CNAME' | 'TXT' | 'A'; name: string; value: string }[];
+}
+
+/* POST /api/sites/:id/billing -> { ok, url }   Stripe's billing page (change card, cancel). */
+/* DELETE /api/sites/:id -> { ok }   Deletes the site and every uploaded file. */

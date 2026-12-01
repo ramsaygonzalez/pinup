@@ -1,0 +1,70 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // One Worker runs all of Pinup: the marketing site, the student wizard, the
+  // admin pages, and every published student site (chosen by web address).
+  "name": "pinup",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-17",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Fonts, theme stylesheets, the wizard bundle and brand images. Every request
+  // reaches the Worker first so student sites never see Pinup's own files.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+
+  // Accounts, sites, uploads, AI jobs, payments.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "pinup", "migrations_dir": "migrations" }
+  ],
+
+  // Uploaded images (already resized in the browser) and résumé PDFs.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "pinup-files" }],
+
+  // Drafting a site with Claude runs as a durable workflow: it keeps going if
+  // the student closes the tab, and each step retries on its own.
+  "workflows": [
+    { "name": "pinup-draft-site", "binding": "DRAFT_SITE", "class_name": "DraftSiteWorkflow" }
+  ],
+
+  // Sign-in codes, contact-form messages to students, and operator alerts,
+  // through Cloudflare Email Service. EMAIL_FROM must be on a domain that is
+  // onboarded for sending.
+  "send_email": [{ "name": "EMAIL" }],
+
+  "ratelimits": [
+    // Sign-in codes: 5 a minute per address.
+    { "name": "AUTH_LIMITER", "namespace_id": "2001", "simple": { "limit": 5, "period": 60 } },
+    // Contact forms on student sites: 5 a minute per address.
+    { "name": "CONTACT_LIMITER", "namespace_id": "2002", "simple": { "limit": 5, "period": 60 } },
+    // Starting an AI draft: 3 a minute per account (each one costs money).
+    { "name": "DRAFT_LIMITER", "namespace_id": "2003", "simple": { "limit": 3, "period": 60 } }
+  ],
+
+  "vars": {
+    "BRAND_NAME": "Pinup",
+    // Where the app lives, e.g. "pinup.studio". Student sites live at
+    // <name>.SITES_DOMAIN, e.g. "maya.pinup.site". Both can be the same domain.
+    "APP_HOST": "pinup.example",
+    "SITES_DOMAIN": "pinup.example",
+    // Shown to students as the address to email for help.
+    "SUPPORT_EMAIL": "hello@pinup.example",
+    // Sender for sign-in codes and notifications. Must be on a sending-enabled domain.
+    "EMAIL_FROM": "hello@pinup.example",
+    // Comma-separated emails that can open /admin and receive operator alerts.
+    "ADMIN_EMAILS": "",
+    // Only ever "true" in .dev.vars. Enables local shortcuts (codes shown on
+    // screen, publishing without payment when Stripe is not set up).
+    "DEV_MODE": "false"
+  },
+
+  // Uncomment once the domains are on Cloudflare (see README "Going live"):
+  // "routes": [
+  //   { "pattern": "pinup.example", "custom_domain": true },
+  //   { "pattern": "*.pinup.example/*", "zone_name": "pinup.example" }
+  // ],
+
+  "observability": { "enabled": true }
+}

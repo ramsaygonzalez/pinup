@@ -1,0 +1,24 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+#
+# Local addresses: the app runs at http://localhost:8787 and published student
+# sites at http://<name>.localhost:8787 (Chrome and Firefox resolve *.localhost).
+APP_HOST=localhost:8787
+SITES_DOMAIN=localhost:8787
+DEV_MODE=true
+
+# Signs session cookies. Any long random string. In production set it with:
+#   npx wrangler secret put SESSION_SECRET
+SESSION_SECRET=dev-only-change-me-0123456789abcdef
+
+# Claude drafts each site. Leave empty to use the offline stand-in, which
+# builds a rough draft from file names so the flow can be tried without a key.
+ANTHROPIC_API_KEY=
+
+# Stripe test-mode keys (https://dashboard.stripe.com/test/apikeys). Leave
+# empty and DEV_MODE=true publishes without payment, for local testing only.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+
+# Cloudflare for SaaS (custom domains). Optional locally.
+CF_API_TOKEN=
+CF_ZONE_ID=

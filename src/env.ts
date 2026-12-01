@@ -1,0 +1,46 @@
+// Everything the Worker is given by Cloudflare: bindings from wrangler.jsonc,
+// plain settings ("vars") and secrets (set with `wrangler secret put`).
+
+export interface DraftParams {
+  jobId: string;
+  siteId: string;
+}
+
+export interface Env {
+  ASSETS: Fetcher;
+  DB: D1Database;
+  FILES: R2Bucket;
+  DRAFT_SITE: Workflow<DraftParams>;
+  EMAIL: SendEmail;
+  AUTH_LIMITER?: RateLimit;
+  CONTACT_LIMITER?: RateLimit;
+  DRAFT_LIMITER?: RateLimit;
+
+  BRAND_NAME: string;
+  APP_HOST: string;
+  SITES_DOMAIN: string;
+  SUPPORT_EMAIL: string;
+  EMAIL_FROM: string;
+  ADMIN_EMAILS: string;
+  DEV_MODE: string;
+
+  SESSION_SECRET?: string;
+  ANTHROPIC_API_KEY?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
+  CF_API_TOKEN?: string;
+  CF_ZONE_ID?: string;
+}
+
+export const isDev = (env: Env) => env.DEV_MODE === 'true';
+
+/** The scheme for links Pinup writes: plain http only when developing on localhost. */
+export function scheme(env: Env, host: string): 'http' | 'https' {
+  return isDev(env) && /(^|\.)localhost(:\d+)?$|^127\.0\.0\.1(:\d+)?$/.test(host) ? 'http' : 'https';
+}
+
+export const appOrigin = (env: Env) => `${scheme(env, env.APP_HOST)}://${env.APP_HOST}`;
+
+export function adminEmails(env: Env): string[] {
+  return env.ADMIN_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
+}

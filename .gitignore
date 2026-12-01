@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+dist/
+public/app/
+public/fonts/
+src/render/poster-metrics.json
+worker-configuration.d.ts
+*.log
+.DS_Store

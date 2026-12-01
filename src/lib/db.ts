@@ -1,0 +1,362 @@
+// Reading and writing the D1 database. Every query lives here so the rest of
+// the code never builds SQL by hand.
+import type { PlanId } from '../config.ts';
+import { emptyContent, siteContentSchema, type SiteContent } from '../content/schema.ts';
+import { newId } from './crypto.ts';
+
+export interface UserRow {
+  id: string;
+  email: string;
+  name: string | null;
+  created_at: number;
+}
+
+export type SiteStatus = 'draft' | 'building' | 'ready' | 'published' | 'suspended';
+export type DomainStatus = 'none' | 'requested' | 'pending' | 'active' | 'error';
+export type ReviewStatus = 'none' | 'flagged' | 'approved';
+
+export interface SiteRow {
+  id: string;
+  user_id: string;
+  slug: string | null;
+  status: SiteStatus;
+  content: string;
+  published_content: string | null;
+  plan: PlanId | null;
+  paid_until: number | null;
+  stripe_customer_id: string | null;
+  stripe_subscription_id: string | null;
+  custom_domain: string | null;
+  domain_status: DomainStatus;
+  domain_hostname_id: string | null;
+  domain_note: string | null;
+  drafts_used: number;
+  review_status: ReviewStatus;
+  review_note: string | null;
+  created_at: number;
+  updated_at: number;
+  published_at: number | null;
+}
+
+export type AssetKind = 'image' | 'portrait' | 'resume';
+
+export interface AssetRow {
+  id: string;
+  site_id: string;
+  kind: AssetKind;
+  filename: string | null;
+  width: number | null;
+  height: number | null;
+  variants: string | null;
+  bytes: number;
+  created_at: number;
+}
+
+export type JobStatus = 'queued' | 'running' | 'done' | 'error';
+
+export interface JobRow {
+  id: string;
+  site_id: string;
+  status: JobStatus;
+  step: string | null;
+  error: string | null;
+  created_at: number;
+  updated_at: number;
+}
+
+const now = () => Date.now();
+
+/* ---------- users ---------- */
+
+export async function findUserByEmail(db: D1Database, email: string): Promise<UserRow | null> {
+  return db.prepare('SELECT * FROM users WHERE email = ?').bind(email).first<UserRow>();
+}
+
+export async function getUser(db: D1Database, id: string): Promise<UserRow | null> {
+  return db.prepare('SELECT * FROM users WHERE id = ?').bind(id).first<UserRow>();
+}
+
+export async function upsertUser(db: D1Database, email: string, name?: string): Promise<UserRow> {
+  const existing = await findUserByEmail(db, email);
+  if (existing) {
+    if (name && !existing.name) {
+      await db.prepare('UPDATE users SET name = ? WHERE id = ?').bind(name, existing.id).run();
+      existing.name = name;
+    }
+    return existing;
+  }
+  const user: UserRow = { id: newId('us'), email, name: name ?? null, created_at: now() };
+  await db.prepare('INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)')
+    .bind(user.id, user.email, user.name, user.created_at).run();
+  return user;
+}
+
+/* ---------- sessions & sign-in codes ---------- */
+
+export async function createSession(db: D1Database, tokenHash: string, userId: string, days: number): Promise<void> {
+  const t = now();
+  await db.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)')
+    .bind(tokenHash, userId, t, t + days * 86_400_000).run();
+}
+
+export async function sessionUser(db: D1Database, tokenHash: string): Promise<UserRow | null> {
+  return db.prepare(
+    'SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?',
+  ).bind(tokenHash, now()).first<UserRow>();
+}
+
+export async function deleteSession(db: D1Database, tokenHash: string): Promise<void> {
+  await db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(tokenHash).run();
+}
+
+export async function saveLoginCode(db: D1Database, email: string, codeHash: string, minutes: number): Promise<void> {
+  const t = now();
+  await db.batch([
+    db.prepare('DELETE FROM login_codes WHERE email = ? OR expires_at < ?').bind(email, t),
+    db.prepare('INSERT INTO login_codes (email, code_hash, attempts, expires_at, created_at) VALUES (?, ?, 0, ?, ?)')
+      .bind(email, codeHash, t + minutes * 60_000, t),
+  ]);
+}
+
+export interface LoginCodeRow { email: string; code_hash: string; attempts: number; expires_at: number }
+
+export async function latestLoginCode(db: D1Database, email: string): Promise<LoginCodeRow | null> {
+  return db.prepare('SELECT * FROM login_codes WHERE email = ? AND expires_at > ? ORDER BY created_at DESC LIMIT 1')
+    .bind(email, now()).first<LoginCodeRow>();
+}
+
+export async function bumpLoginAttempts(db: D1Database, email: string): Promise<void> {
+  await db.prepare('UPDATE login_codes SET attempts = attempts + 1 WHERE email = ?').bind(email).run();
+}
+
+export async function clearLoginCodes(db: D1Database, email: string): Promise<void> {
+  await db.prepare('DELETE FROM login_codes WHERE email = ?').bind(email).run();
+}
+
+/* ---------- sites ---------- */
+
+export async function createSite(db: D1Database, userId: string, name: string): Promise<SiteRow> {
+  const t = now();
+  const content = emptyContent(name);
+  const site: SiteRow = {
+    id: newId('st'), user_id: userId, slug: null, status: 'draft',
+    content: JSON.stringify(content), published_content: null, plan: null, paid_until: null,
+    stripe_customer_id: null, stripe_subscription_id: null, custom_domain: null, domain_status: 'none',
+    domain_hostname_id: null, domain_note: null, drafts_used: 0, review_status: 'none', review_note: null,
+    created_at: t, updated_at: t, published_at: null,
+  };
+  await db.prepare('INSERT INTO sites (id, user_id, status, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(site.id, site.user_id, site.status, site.content, t, t).run();
+  return site;
+}
+
+export async function getSite(db: D1Database, id: string): Promise<SiteRow | null> {
+  return db.prepare('SELECT * FROM sites WHERE id = ?').bind(id).first<SiteRow>();
+}
+
+export async function userSites(db: D1Database, userId: string): Promise<SiteRow[]> {
+  const { results } = await db.prepare('SELECT * FROM sites WHERE user_id = ? ORDER BY created_at').bind(userId).all<SiteRow>();
+  return results;
+}
+
+export async function siteBySlug(db: D1Database, slug: string): Promise<SiteRow | null> {
+  return db.prepare('SELECT * FROM sites WHERE slug = ?').bind(slug).first<SiteRow>();
+}
+
+export async function siteByDomain(db: D1Database, host: string): Promise<SiteRow | null> {
+  const bare = host.replace(/^www\./, '');
+  return db.prepare('SELECT * FROM sites WHERE custom_domain = ? OR custom_domain = ?').bind(host, bare).first<SiteRow>();
+}
+
+/** The site's working copy, checked against the schema. Falls back to an empty site if it is unreadable. */
+export function parseContent(json: string | null): SiteContent {
+  if (!json) return emptyContent();
+  try {
+    const parsed = siteContentSchema.safeParse(JSON.parse(json));
+    return parsed.success ? parsed.data : emptyContent();
+  } catch {
+    return emptyContent();
+  }
+}
+
+export async function saveContent(db: D1Database, siteId: string, content: SiteContent): Promise<void> {
+  await db.prepare('UPDATE sites SET content = ?, updated_at = ? WHERE id = ?')
+    .bind(JSON.stringify(content), now(), siteId).run();
+}
+
+export async function setSiteStatus(db: D1Database, siteId: string, status: SiteStatus): Promise<void> {
+  await db.prepare('UPDATE sites SET status = ?, updated_at = ? WHERE id = ?').bind(status, now(), siteId).run();
+}
+
+export async function setSlug(db: D1Database, siteId: string, slug: string): Promise<boolean> {
+  try {
+    await db.prepare('UPDATE sites SET slug = ?, updated_at = ? WHERE id = ?').bind(slug, now(), siteId).run();
+    return true;
+  } catch {
+    return false; // taken (UNIQUE constraint)
+  }
+}
+
+export async function slugTaken(db: D1Database, slug: string, exceptSiteId?: string): Promise<boolean> {
+  const row = await db.prepare('SELECT id FROM sites WHERE slug = ?').bind(slug).first<{ id: string }>();
+  return !!row && row.id !== exceptSiteId;
+}
+
+/** Copies the working copy to what visitors see. */
+export async function publishSite(db: D1Database, siteId: string): Promise<void> {
+  const t = now();
+  await db.prepare(
+    `UPDATE sites SET published_content = content, status = 'published',
+     published_at = COALESCE(published_at, ?), updated_at = ? WHERE id = ?`,
+  ).bind(t, t, siteId).run();
+}
+
+export async function unpublishSite(db: D1Database, siteId: string, status: SiteStatus = 'ready'): Promise<void> {
+  await db.prepare('UPDATE sites SET status = ?, updated_at = ? WHERE id = ?').bind(status, now(), siteId).run();
+}
+
+export async function setPlan(
+  db: D1Database,
+  siteId: string,
+  fields: { plan: PlanId; paidUntil: number; customerId?: string | null; subscriptionId?: string | null },
+): Promise<void> {
+  await db.prepare(
+    `UPDATE sites SET plan = ?, paid_until = ?, stripe_customer_id = COALESCE(?, stripe_customer_id),
+     stripe_subscription_id = COALESCE(?, stripe_subscription_id), updated_at = ? WHERE id = ?`,
+  ).bind(fields.plan, fields.paidUntil, fields.customerId ?? null, fields.subscriptionId ?? null, now(), siteId).run();
+}
+
+export async function siteBySubscription(db: D1Database, subscriptionId: string): Promise<SiteRow | null> {
+  return db.prepare('SELECT * FROM sites WHERE stripe_subscription_id = ?').bind(subscriptionId).first<SiteRow>();
+}
+
+export async function setDomain(
+  db: D1Database,
+  siteId: string,
+  fields: { domain: string | null; status: DomainStatus; hostnameId?: string | null; note?: string | null },
+): Promise<void> {
+  await db.prepare(
+    'UPDATE sites SET custom_domain = ?, domain_status = ?, domain_hostname_id = ?, domain_note = ?, updated_at = ? WHERE id = ?',
+  ).bind(fields.domain, fields.status, fields.hostnameId ?? null, fields.note ?? null, now(), siteId).run();
+}
+
+export async function setReview(db: D1Database, siteId: string, status: ReviewStatus, note: string | null): Promise<void> {
+  await db.prepare('UPDATE sites SET review_status = ?, review_note = ?, updated_at = ? WHERE id = ?')
+    .bind(status, note, now(), siteId).run();
+}
+
+export async function countDraft(db: D1Database, siteId: string): Promise<void> {
+  await db.prepare('UPDATE sites SET drafts_used = drafts_used + 1 WHERE id = ?').bind(siteId).run();
+}
+
+export async function deleteSite(db: D1Database, siteId: string): Promise<void> {
+  await db.prepare('DELETE FROM sites WHERE id = ?').bind(siteId).run();
+}
+
+export async function allSites(db: D1Database, limit = 200): Promise<(SiteRow & { email: string })[]> {
+  const { results } = await db.prepare(
+    'SELECT s.*, u.email FROM sites s JOIN users u ON u.id = s.user_id ORDER BY s.updated_at DESC LIMIT ?',
+  ).bind(limit).all<SiteRow & { email: string }>();
+  return results;
+}
+
+/* ---------- assets ---------- */
+
+export async function addAsset(db: D1Database, a: AssetRow): Promise<void> {
+  await db.prepare(
+    'INSERT INTO assets (id, site_id, kind, filename, width, height, variants, bytes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  ).bind(a.id, a.site_id, a.kind, a.filename, a.width, a.height, a.variants, a.bytes, a.created_at).run();
+}
+
+export async function siteAssets(db: D1Database, siteId: string): Promise<AssetRow[]> {
+  const { results } = await db.prepare('SELECT * FROM assets WHERE site_id = ? ORDER BY created_at').bind(siteId).all<AssetRow>();
+  return results;
+}
+
+export async function getAsset(db: D1Database, id: string): Promise<AssetRow | null> {
+  return db.prepare('SELECT * FROM assets WHERE id = ?').bind(id).first<AssetRow>();
+}
+
+export async function deleteAsset(db: D1Database, id: string): Promise<void> {
+  await db.prepare('DELETE FROM assets WHERE id = ?').bind(id).run();
+}
+
+export async function countAssets(db: D1Database, siteId: string, kind: AssetKind): Promise<number> {
+  const row = await db.prepare('SELECT COUNT(*) AS n FROM assets WHERE site_id = ? AND kind = ?').bind(siteId, kind).first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+export function assetVariants(a: Pick<AssetRow, 'variants'>): number[] {
+  try {
+    const v = JSON.parse(a.variants ?? '[]');
+    return Array.isArray(v) ? v.filter((n) => typeof n === 'number').sort((x, y) => x - y) : [];
+  } catch {
+    return [];
+  }
+}
+
+/* ---------- jobs ---------- */
+
+export async function createJob(db: D1Database, siteId: string): Promise<JobRow> {
+  const t = now();
+  const job: JobRow = { id: newId('jb'), site_id: siteId, status: 'queued', step: 'Getting started', error: null, created_at: t, updated_at: t };
+  await db.prepare('INSERT INTO jobs (id, site_id, status, step, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(job.id, siteId, job.status, job.step, t, t).run();
+  return job;
+}
+
+export async function getJob(db: D1Database, id: string): Promise<JobRow | null> {
+  return db.prepare('SELECT * FROM jobs WHERE id = ?').bind(id).first<JobRow>();
+}
+
+export async function latestJob(db: D1Database, siteId: string): Promise<JobRow | null> {
+  return db.prepare('SELECT * FROM jobs WHERE site_id = ? ORDER BY created_at DESC LIMIT 1').bind(siteId).first<JobRow>();
+}
+
+export async function updateJob(db: D1Database, id: string, fields: { status?: JobStatus; step?: string; error?: string | null }): Promise<void> {
+  const job = await getJob(db, id);
+  if (!job) return;
+  await db.prepare('UPDATE jobs SET status = ?, step = ?, error = ?, updated_at = ? WHERE id = ?')
+    .bind(fields.status ?? job.status, fields.step ?? job.step, fields.error === undefined ? job.error : fields.error, now(), id).run();
+}
+
+export async function recentJobs(db: D1Database, limit = 50): Promise<JobRow[]> {
+  const { results } = await db.prepare('SELECT * FROM jobs ORDER BY created_at DESC LIMIT ?').bind(limit).all<JobRow>();
+  return results;
+}
+
+/* ---------- AI usage ---------- */
+
+export async function recordUsage(
+  db: D1Database,
+  u: { siteId: string; jobId: string; purpose: string; model: string; input: number; output: number },
+): Promise<void> {
+  await db.prepare(
+    'INSERT INTO ai_usage (site_id, job_id, purpose, model, input_tokens, output_tokens, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+  ).bind(u.siteId, u.jobId, u.purpose, u.model, u.input, u.output, now()).run();
+}
+
+export async function usageSince(db: D1Database, since: number): Promise<{ model: string; input: number; output: number; calls: number }[]> {
+  const { results } = await db.prepare(
+    'SELECT model, SUM(input_tokens) AS input, SUM(output_tokens) AS output, COUNT(*) AS calls FROM ai_usage WHERE created_at >= ? GROUP BY model',
+  ).bind(since).all<{ model: string; input: number; output: number; calls: number }>();
+  return results;
+}
+
+/* ---------- payments ---------- */
+
+export async function recordCheckout(db: D1Database, p: { id: string; siteId: string; plan: PlanId; amount: number; currency: string }): Promise<void> {
+  const t = now();
+  await db.prepare('INSERT OR REPLACE INTO payments (id, site_id, plan, status, amount, currency, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(p.id, p.siteId, p.plan, 'open', p.amount, p.currency, t, t).run();
+}
+
+export async function markPayment(db: D1Database, id: string, status: 'paid' | 'expired'): Promise<void> {
+  await db.prepare('UPDATE payments SET status = ?, updated_at = ? WHERE id = ?').bind(status, now(), id).run();
+}
+
+/** Records a Stripe event id. Returns false if it was already handled. */
+export async function claimStripeEvent(db: D1Database, id: string): Promise<boolean> {
+  const r = await db.prepare('INSERT OR IGNORE INTO stripe_events (id, created_at) VALUES (?, ?)').bind(id, now()).run();
+  return (r.meta.changes ?? 0) > 0;
+}
