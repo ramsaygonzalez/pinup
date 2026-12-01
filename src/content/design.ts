@@ -228,19 +228,24 @@ export function designTokens(input: Design): Record<string, string> {
   };
 }
 
-/** @font-face rules for just the fonts a spec uses. */
-export function fontFaceCss(input: Design, base = '/fonts/'): string {
-  const d = normalizeDesign(input);
-  const ids = [...new Set([d.fonts.display, d.fonts.body, d.fonts.label])];
-  return ids
+/** @font-face rules for these fonts (by id; unknown ids are skipped). */
+export function fontFaces(ids: string[], base = '/fonts/'): string {
+  return [...new Set(ids)]
     .map((id) => {
-      const f = getFont(id)!;
+      const f = getFont(id);
+      if (!f) return '';
       const w = f.weights[0] === f.weights[1] ? `${f.weights[0]}` : `${f.weights[0]} ${f.weights[1]}`;
       const face = (file: string, style: string) =>
         `@font-face{font-family:'${f.family}';font-style:${style};font-weight:${w};font-display:swap;src:url(${base}${file.split('/').pop()}) format('woff2')}`;
       return face(f.files.normal, 'normal') + (f.files.italic ? face(f.files.italic, 'italic') : '');
     })
     .join('');
+}
+
+/** @font-face rules for just the fonts a spec uses. */
+export function fontFaceCss(input: Design, base = '/fonts/'): string {
+  const d = normalizeDesign(input);
+  return fontFaces([d.fonts.display, d.fonts.body, d.fonts.label], base);
 }
 
 /* ---------------- Starting points ---------------- */

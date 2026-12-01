@@ -6,6 +6,7 @@ import { isAdmin, loadUser, type AppEnv } from './lib/auth.ts';
 import * as db from './lib/db.ts';
 import { admin } from './routes/admin.tsx';
 import { api } from './routes/api.ts';
+import { community } from './routes/community.tsx';
 import { marketing } from './routes/marketing.tsx';
 import { serveMedia } from './routes/media.ts';
 import { getSample } from './content/samples.ts';
@@ -80,6 +81,7 @@ app.get('/s/:slug/*', (c) => {
 app.post('/stripe/webhook', (c) => stripeWebhook(c));
 app.route('/api', api);
 app.route('/admin', admin);
+app.route('/community', community);
 app.get('/start', wizardShell);
 app.get('/start/*', wizardShell);
 app.get('/app', wizardShell);

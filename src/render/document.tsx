@@ -99,7 +99,7 @@ function favicon(name: string, accent: string): string {
 
 // Image viewer (any <a data-lightbox>) and contact form (any <form data-contact>).
 // Without JavaScript, image links open the larger image and the form posts normally.
-const SCRIPT = `
+export const SCRIPT = `
 addEventListener('load',()=>requestAnimationFrame(()=>document.documentElement.classList.remove('preload')));
 (()=>{const links=[...document.querySelectorAll('a[data-lightbox]')];if(!links.length)return;
 const d=document.createElement('dialog');d.className='lb';d.setAttribute('aria-label','Image viewer');

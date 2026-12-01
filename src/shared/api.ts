@@ -131,7 +131,42 @@ export interface SiteDetail {
   publishedAt: number | null;
   /** The working copy differs from what visitors see. */
   unpublishedChanges: boolean;
+  sharing: Sharing;
 }
+
+/** How a site is shared in Wallspace Community. */
+export interface Sharing {
+  visibility: 'private' | 'school' | 'everyone';
+  /** One of the ids in src/community/disciplines.ts, or null until chosen. */
+  discipline: string | null;
+  /** A first guess at the discipline, from what the student calls themselves. */
+  suggestedDiscipline: string;
+  /** Show the student's email and links in the Community view. Off by default. */
+  showContact: boolean;
+  commentsMode: 'open' | 'approval' | 'off';
+  sharedAt: number | null;
+  /** There is something drafted to show. Until then a shared site is not on the Wall. */
+  drafted: boolean;
+  /** Why this site cannot be shared right now (in words for the student), or null. */
+  blocked: string | null;
+  /** Whether the student has accepted the Community guidelines. */
+  joined: boolean;
+  /** Where the owner can see what classmates see. */
+  communityUrl: string;
+}
+
+/*
+ * PUT /api/sites/:id/sharing { visibility, discipline, showContact, commentsMode?, agree? } -> { ok, sharing }
+ * Sharing needs a confirmed school email. `agree: true` accepts the Community guidelines (needed once).
+ */
+export interface SharingRequest {
+  visibility: Sharing['visibility'];
+  discipline: string | null;
+  showContact: boolean;
+  commentsMode?: Sharing['commentsMode'];
+  agree?: boolean;
+}
+export interface SharingResponse { ok: true; sharing: Sharing }
 
 /* POST /api/sites { name } -> { site }   Creates the user's site (or returns the existing one). */
 export interface CreateSiteRequest { name: string }

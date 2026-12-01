@@ -46,6 +46,8 @@ export interface SiteView {
   contactAction: string | null;
   /** True in the owner's draft preview and on examples: adds noindex. */
   preview: boolean;
+  /** Open links to other sites in a new tab (the Community view is shown inside a frame). */
+  newTabLinks?: boolean;
   year: number;
 }
 

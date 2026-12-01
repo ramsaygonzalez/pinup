@@ -9,8 +9,8 @@ import { Button, Card, Link, LoadingPage, Notice, Steps, TextField, TopBar, useS
 import { decode } from '../images.ts';
 import { navigate } from '../router.ts';
 import { imagesOf, isDrafting, useSite } from '../site.ts';
-import { configStore, emptyAbout, loadAbout, refreshMe, saveAbout, sessionStore, type AboutAnswers } from '../state.ts';
-import { formatBytes } from '../util.ts';
+import { configStore, emptyAbout, loadAbout, loadShareIntent, refreshMe, saveAbout, saveShareIntent, sessionStore, type AboutAnswers, type ShareIntent } from '../state.ts';
+import { cx, formatBytes } from '../util.ts';
 import { AccountMenu } from './Home.tsx';
 
 function Frame({ step, children }: { step: number; children: ComponentChildren }) {
@@ -271,6 +271,7 @@ export function Work() {
   const [busy, setBusy] = useState(false);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [intent, setIntent] = useState<ShareIntent>(() => (siteId ? loadShareIntent(siteId) : 'later'));
 
   useEffect(() => { if (!siteId) navigate('/start/about', { replace: true }); }, [siteId]);
   useEffect(() => { if (site && isDrafting(site.job)) navigate(`/app/sites/${site.id}`, { replace: true }); }, [site]);
@@ -310,6 +311,18 @@ export function Work() {
           onRemoved={(id, content) => setSite((cur) => (cur ? { ...cur, assets: cur.assets.filter((x) => x.id !== id), content: content ?? cur.content } : cur))}
         />
       </Card>
+      <fieldset class="share-intent">
+        <legend class="label-text">Want feedback from other students once it’s drafted?</legend>
+        <p class="hint">Wallspace Community is where students share portfolios and trade feedback. It’s free. Nothing is shared until you’ve seen your draft and said yes.</p>
+        <div class="intent-row">
+          {([['later', 'Decide later'], ['school', 'Yes, my school'], ['everyone', 'Yes, everyone']] as [ShareIntent, string][]).map(([value, label]) => (
+            <label key={value} class={cx('intent', intent === value && 'is-selected')}>
+              <input type="radio" name="share-intent" value={value} checked={intent === value} onChange={() => { setIntent(value); saveShareIntent(s.id, value); }} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {error && <Notice tone="error"><p>{error}</p></Notice>}
       <div class="row between nav-row">
         <Link class="btn btn-ghost" href="/start/resume">Back</Link>

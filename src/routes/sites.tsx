@@ -8,9 +8,11 @@ import type { SiteContent } from '../content/schema.ts';
 import { appOrigin, scheme, type Env } from '../env.ts';
 import { buildContactEmail, parseSubmission } from '../lib/contact.ts';
 import * as db from '../lib/db.ts';
+import { toBase64 } from '../lib/crypto.ts';
 import { sendMail } from '../lib/email.ts';
 import type { HostKind } from '../lib/hosts.ts';
 import { makeMedia } from '../render/media.ts';
+import { SCRIPT } from '../render/document.tsx';
 import { canonicalSlash, sitePageResponse } from '../render/pages.tsx';
 import { link, projectPath } from '../render/types.ts';
 import { buildView } from '../render/view.ts';
@@ -43,6 +45,9 @@ interface ViewFor {
   contactAction: string | null;
   mediaUrl?: (id: string, w: number) => string;
   resumeUrl?: string | null;
+  /** Leave out the "Made with Wallspace" link whatever the plan. */
+  noBadge?: boolean;
+  newTabLinks?: boolean;
 }
 
 function viewFor(env: Env, o: ViewFor) {
@@ -52,11 +57,12 @@ function viewFor(env: Env, o: ViewFor) {
     media: makeMedia(o.assets, o.mediaUrl),
     base: o.base,
     origin: o.origin,
-    badge: !plan || plan.badge,
+    badge: !o.noBadge && (!plan || plan.badge),
     brand: { name: env.BRAND_NAME, url: appOrigin(env) },
     resumeUrl: o.resumeUrl ?? null,
     contactAction: o.contactAction,
     preview: o.preview,
+    newTabLinks: o.newTabLinks,
   });
 }
 
@@ -197,6 +203,48 @@ export async function previewResponse(env: Env, site: db.SiteRow, rest: string, 
     resumeUrl: content.about.resume ? `/api/sites/${site.id}/resume` : null,
   });
   return sitePageResponse(view, rest || '/', { 'Cache-Control': 'no-store', 'X-Frame-Options': 'SAMEORIGIN' });
+}
+
+/**
+ * What other students see of a site: the Community view, at
+ * /community/site/<siteId>/... on the app address, shown inside a frame.
+ *
+ * It draws the latest saved draft with the student's own design, minus the
+ * ways to reach them: no contact form and no résumé, ever, and no email or
+ * links unless they switched "show my contact details" on. The caller checks
+ * who may see it (src/community/access.ts).
+ */
+export async function communityResponse(env: Env, site: db.SiteRow, rest: string, origin: string): Promise<Response> {
+  const content = db.parseContent(site.content);
+  content.contact = { ...content.contact, enabled: false };
+  content.about = { ...content.about, resume: '' };
+  if (!site.show_contact) content.person = { ...content.person, publicEmail: '', links: [] };
+  const assets = await db.siteAssets(env.DB, site.id);
+  const view = viewFor(env, {
+    content, assets, base: `/community/site/${site.id}`, origin, preview: true, plan: site.plan,
+    contactAction: null, resumeUrl: null, noBadge: true, newTabLinks: true,
+  });
+  return sitePageResponse(view, rest || '/', {
+    'Cache-Control': 'private, no-store',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Content-Security-Policy': await communityCsp(),
+  });
+}
+
+let scriptHash: Promise<string> | null = null;
+
+/**
+ * Student-written pages are shown here at the app address, where the session
+ * cookie lives. Everything in them is escaped already; this policy is the
+ * second lock: only our own stylesheets, fonts and images, and only the one
+ * script the renderer itself writes.
+ */
+async function communityCsp(): Promise<string> {
+  scriptHash ??= crypto.subtle.digest('SHA-256', new TextEncoder().encode(SCRIPT)).then((d) => toBase64(new Uint8Array(d)));
+  return [
+    "default-src 'none'", "img-src 'self' data:", "style-src 'self' 'unsafe-inline'", "font-src 'self'",
+    `script-src 'sha256-${await scriptHash}'`, "connect-src 'none'", "form-action 'none'", "base-uri 'none'", "frame-ancestors 'self'",
+  ].join('; ');
 }
 
 /** A published site through the app address, at /s/<slug>/... (handy before the domains are set up). */

@@ -5,6 +5,9 @@ import { LIMITS, PLAN_ORDER, PLANS, type PlanId } from '../config.ts';
 import { cleanContent } from '../content/clean.ts';
 import { describeDesign, FONTS, generateDesign, LAYOUT, PAIRINGS, TYPE } from '../content/design.ts';
 import { referencedAssets, siteContentSchema, type SiteContent } from '../content/schema.ts';
+import { cannotShare } from '../community/access.ts';
+import * as cdb from '../community/db.ts';
+import { guessDiscipline, isDiscipline } from '../community/disciplines.ts';
 import { displayName, isVerified, VERIFIED_FOR_MS } from '../community/schools.ts';
 import { finishSchoolVerify, removeSchool, startSchoolVerify } from '../community/verify.ts';
 import { appOrigin, isDev } from '../env.ts';
@@ -16,7 +19,7 @@ import { alertAdmins, sendMail, siteDeletedMail } from '../lib/email.ts';
 import { checkSlug } from '../lib/hosts.ts';
 import { billingPortal, cancelAtPeriodEnd, createCheckout, stripeReady } from '../lib/stripe.ts';
 import { mediaUrl } from '../render/media.ts';
-import type { AssetInfo, ConfigResponse, JobInfo, SiteDetail, SiteSummary, UploadMeta, UserInfo } from '../shared/api.ts';
+import type { AssetInfo, ConfigResponse, JobInfo, Sharing, SharingRequest, SiteDetail, SiteSummary, UploadMeta, UserInfo } from '../shared/api.ts';
 import { imageKey, resumeKey, serveResume } from './media.ts';
 import { isLive, siteUrl } from './sites.tsx';
 
@@ -165,13 +168,16 @@ function draftsAllowed(site: db.SiteRow): number {
 
 async function detail(c: Ctx, site: db.SiteRow): Promise<SiteDetail> {
   const [assets, job] = await Promise.all([db.siteAssets(c.env.DB, site.id), db.latestJob(c.env.DB, site.id)]);
+  const content = db.parseContent(site.content);
+  // Sites drafted before Community cards existed get theirs here.
+  if (!site.card && content.projects.length) site = { ...site, card: await db.refreshCard(c.env.DB, site) };
   return {
     id: site.id,
     status: site.status,
     slug: site.slug,
     plan: site.plan,
     paidUntil: site.paid_until,
-    content: db.parseContent(site.content),
+    content,
     assets: assets.map((a) => assetInfo(site.id, a)),
     job: jobInfo(job),
     draftsUsed: site.drafts_used,
@@ -184,6 +190,23 @@ async function detail(c: Ctx, site: db.SiteRow): Promise<SiteDetail> {
     reviewStatus: site.review_status,
     publishedAt: site.published_at,
     unpublishedChanges: site.status === 'published' && site.published_content !== site.content,
+    sharing: sharingInfo(c, site, content),
+  };
+}
+
+function sharingInfo(c: Ctx, site: db.SiteRow, content: SiteContent): Sharing {
+  const owner = cdb.viewerOf(c.env, c.get('user'))!;
+  return {
+    visibility: site.visibility,
+    discipline: site.discipline,
+    suggestedDiscipline: guessDiscipline(content.person.headline, ...content.groups.map((g) => g.label)),
+    showContact: !!site.show_contact,
+    commentsMode: site.comments_mode,
+    sharedAt: site.shared_at,
+    drafted: !!site.card,
+    blocked: cannotShare(owner, site),
+    joined: !!owner.community_joined_at,
+    communityUrl: `/community/p/${site.id}`,
   };
 }
 
@@ -244,7 +267,39 @@ api.post('/school/verify', signedIn, async (c) => {
 api.delete('/school', signedIn, async (c) => {
   const user = c.get('user')!;
   await removeSchool(c.env.DB, user.id);
+  // Without a school there is no Community: their portfolios stop being shared.
+  await cdb.unshareAll(c.env.DB, user.id);
   return c.json({ ok: true, user: userInfo(c, (await db.getUser(c.env.DB, user.id))!) });
+});
+
+/* ---------- sharing in Wallspace Community ---------- */
+
+api.put('/sites/:id/sharing', ownSite, async (c) => {
+  const site = c.get('site');
+  const user = c.get('user')!;
+  const body = await readJson<SharingRequest>(c);
+  const visibility = body?.visibility;
+  if (visibility !== 'private' && visibility !== 'school' && visibility !== 'everyone') return fail(c, 400, 'Choose who can see your portfolio.');
+  const commentsMode = body?.commentsMode ?? site.comments_mode;
+  if (!['open', 'approval', 'off'].includes(commentsMode)) return fail(c, 400, 'Choose how comments work.');
+  const discipline = isDiscipline(body?.discipline) ? body.discipline : null;
+
+  if (visibility !== 'private') {
+    // Only the student themselves can put their work in front of other students.
+    if (site.user_id !== user.id) return fail(c, 403, 'Only the owner can share a portfolio.');
+    const viewer = cdb.viewerOf(c.env, user)!;
+    const blocked = cannotShare(viewer, site);
+    if (blocked) return fail(c, 409, blocked);
+    if (!discipline) return fail(c, 400, 'Choose the field your work is in.', { discipline: 'Choose the field your work is in.' });
+    if (!user.community_joined_at) {
+      if (body?.agree !== true) return fail(c, 400, 'Please read and accept the Community guidelines.', { agree: 'Please read and accept the Community guidelines.' });
+      await cdb.acceptGuidelines(c.env.DB, user.id);
+      c.set('user', { ...user, community_joined_at: Date.now() });
+    }
+  }
+  await cdb.setSharing(c.env.DB, site.id, { visibility, discipline: discipline ?? site.discipline, showContact: body?.showContact === true, commentsMode: commentsMode as Sharing['commentsMode'] });
+  const fresh = (await db.getSite(c.env.DB, site.id))!;
+  return c.json({ ok: true, sharing: sharingInfo(c, fresh, db.parseContent(fresh.content)) });
 });
 
 /* ---------- uploads ---------- */

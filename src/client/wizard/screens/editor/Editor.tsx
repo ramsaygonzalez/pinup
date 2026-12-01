@@ -7,7 +7,7 @@ import { api, errorText } from '../../api.ts';
 import { Button, FieldErrorsProvider, Link, LoadingPage, Logo, Notice, TopBar, useScreen } from '../../components/ui.tsx';
 import { setQuery, useLocation } from '../../router.ts';
 import { isDrafting } from '../../site.ts';
-import { configStore, loadConfig, refreshMe } from '../../state.ts';
+import { configStore, loadConfig, loadShareIntent, refreshMe, saveShareIntent, type ShareIntent } from '../../state.ts';
 import { cx, sleep, store } from '../../util.ts';
 import { Building } from '../Building.tsx';
 import { AccountMenu } from '../Home.tsx';
@@ -55,6 +55,7 @@ export function Editor({ siteId }: { siteId: string }) {
   const [save, setSave] = useState<SaveState>({ state: 'idle' });
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit');
   const [paid, setPaid] = useState<'checking' | 'live' | 'slow' | null>(query.get('paid') ? 'checking' : null);
+  const [shareIntent, setShareIntent] = useState<ShareIntent>(() => loadShareIntent(siteId));
 
   const contentRef = useRef<SiteContent | null>(null);
   const version = useRef(0);
@@ -277,6 +278,16 @@ export function Editor({ siteId }: { siteId: string }) {
               <button type="button" class="btn-link" onClick={() => { setPaid(null); setQuery('paid', null); setQuery('session', null); void load(); }}>Refresh</button>
             </p>
           )}
+        </div>
+      )}
+
+      {shareIntent !== 'later' && site.sharing.visibility === 'private' && site.sharing.drafted && tab !== 'publish' && (
+        <div class="share-banner" role="status">
+          <p>
+            <strong>Your draft is ready.</strong> You said you’d like feedback from {shareIntent === 'school' ? 'your school' : 'other students'}. Look it over, then share it.{' '}
+            <button type="button" class="btn-link" onClick={() => setQuery('tab', 'publish', { push: true })}>Share my portfolio</button>
+            <button type="button" class="btn-link" onClick={() => { saveShareIntent(site.id, 'later'); setShareIntent('later'); }}>Not now</button>
+          </p>
         </div>
       )}
 

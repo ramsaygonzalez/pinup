@@ -3,7 +3,7 @@
 import type {
   AuthStartResponse, AuthVerifyResponse, ConfigResponse, DomainResponse, DraftRequest, JobResponse, MeResponse,
   PublishRequest, PublishResponse, RedesignRequest, SaveContentResponse, SchoolResponse, SchoolStartRequest, SchoolStartResponse,
-  ShuffleResponse, SiteResponse, SlugResponse, UploadResponse,
+  SharingRequest, SharingResponse, ShuffleResponse, SiteResponse, SlugResponse, UploadResponse,
 } from '../../shared/api.ts';
 import type { SiteContent } from '../../content/schema.ts';
 
@@ -116,6 +116,8 @@ export const api = {
   job: (id: string) => request<JobResponse>('GET', `${site(id)}/job`),
   redesign: (id: string, body: RedesignRequest) => request<JobResponse>('POST', `${site(id)}/redesign`, body),
   shuffle: (id: string) => request<ShuffleResponse>('POST', `${site(id)}/shuffle`, {}),
+
+  setSharing: (id: string, body: SharingRequest) => request<SharingResponse>('PUT', `${site(id)}/sharing`, body),
 
   slug: (slug: string, siteId: string, signal?: AbortSignal) =>
     request<SlugResponse>('GET', `/api/slug?slug=${encodeURIComponent(slug)}&site=${encodeURIComponent(siteId)}`, undefined, { signal }),

@@ -1,6 +1,7 @@
 // Reading and writing the D1 database. Every query lives here so the rest of
 // the code never builds SQL by hand.
 import type { PlanId } from '../config.ts';
+import { buildCard } from '../community/card.ts';
 import { emptyContent, siteContentSchema, type SiteContent } from '../content/schema.ts';
 import { newId } from './crypto.ts';
 
@@ -50,6 +51,16 @@ export interface SiteRow {
   created_at: number;
   updated_at: number;
   published_at: number | null;
+  /* Wallspace Community (see src/community/). */
+  visibility: 'private' | 'school' | 'everyone';
+  shared_at: number | null;
+  discipline: string | null;
+  show_contact: number;
+  comments_mode: 'open' | 'approval' | 'off';
+  /** What the Wall shows (src/community/card.ts), as JSON. NULL until something is drafted. */
+  card: string | null;
+  sticker_count: number;
+  community_removed_at: number | null;
 }
 
 export type AssetKind = 'image' | 'portrait' | 'resume';
@@ -162,6 +173,7 @@ export async function createSite(db: D1Database, userId: string, name: string): 
     stripe_customer_id: null, stripe_subscription_id: null, custom_domain: null, domain_status: 'none',
     domain_hostname_id: null, domain_note: null, drafts_used: 0, review_status: 'none', review_note: null,
     created_at: t, updated_at: t, published_at: null,
+    visibility: 'private', shared_at: null, discipline: null, show_contact: 0, comments_mode: 'open', card: null, sticker_count: 0, community_removed_at: null,
   };
   await db.prepare('INSERT INTO sites (id, user_id, status, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
     .bind(site.id, site.user_id, site.status, site.content, t, t).run();
@@ -197,9 +209,26 @@ export function parseContent(json: string | null): SiteContent {
   }
 }
 
-export async function saveContent(db: D1Database, siteId: string, content: SiteContent): Promise<void> {
-  await db.prepare('UPDATE sites SET content = ?, updated_at = ? WHERE id = ?')
-    .bind(JSON.stringify(content), now(), siteId).run();
+/**
+ * Saves the working copy, and with it the site's Community card (cover,
+ * colours, font). This is the only place the card is written, so it always
+ * matches what classmates see. Pass `assets` if you already have them.
+ */
+export async function saveContent(db: D1Database, siteId: string, content: SiteContent, assets?: AssetRow[]): Promise<void> {
+  const card = buildCard(content, assets ?? await siteAssets(db, siteId));
+  await db.prepare(
+    `UPDATE sites SET content = ?1, card = ?2, updated_at = ?3,
+       shared_at = CASE WHEN shared_at IS NULL AND visibility <> 'private' AND ?2 IS NOT NULL THEN ?3 ELSE shared_at END
+     WHERE id = ?4`,
+  ).bind(JSON.stringify(content), card ? JSON.stringify(card) : null, now(), siteId).run();
+}
+
+/** Builds the Community card for a site drafted before cards existed. Does not count as a change to the site. */
+export async function refreshCard(db: D1Database, site: SiteRow): Promise<string | null> {
+  const card = buildCard(parseContent(site.content), await siteAssets(db, site.id));
+  const json = card ? JSON.stringify(card) : null;
+  if (json !== site.card) await db.prepare('UPDATE sites SET card = ? WHERE id = ?').bind(json, site.id).run();
+  return json;
 }
 
 export async function setSiteStatus(db: D1Database, siteId: string, status: SiteStatus): Promise<void> {

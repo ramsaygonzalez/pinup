@@ -88,3 +88,9 @@ export function takeReturn(): string | null {
 const directionKey = (siteId: string) => `wallspace.direction.${siteId}`;
 export const loadDirection = (siteId: string) => store.get<string>(directionKey(siteId), '');
 export const saveDirection = (siteId: string, d: string) => store.set(directionKey(siteId), d);
+
+/** What the student said about sharing while setting up: asked for again once they have seen their draft. */
+export type ShareIntent = 'later' | 'school' | 'everyone';
+const shareKey = (siteId: string) => `wallspace.shareIntent.${siteId}`;
+export const loadShareIntent = (siteId: string) => store.get<ShareIntent>(shareKey(siteId), 'later');
+export const saveShareIntent = (siteId: string, intent: ShareIntent) => (intent === 'later' ? store.del(shareKey(siteId)) : store.set(shareKey(siteId), intent));

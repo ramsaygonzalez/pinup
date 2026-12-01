@@ -14,6 +14,7 @@ export interface ViewOptions {
   resumeUrl: string | null;
   contactAction: string | null;
   preview: boolean;
+  newTabLinks?: boolean;
 }
 
 export function buildView(o: ViewOptions): SiteView {
@@ -45,6 +46,7 @@ export function buildView(o: ViewOptions): SiteView {
     resumeUrl: o.resumeUrl,
     contactAction: o.contactAction,
     preview: o.preview,
+    newTabLinks: o.newTabLinks,
     year: new Date().getFullYear(),
   };
 }

@@ -1,0 +1,169 @@
+// Admin → Community: reports from students, portfolios taken out of the
+// Community, and people banned from it.
+import { Hono } from 'hono';
+import * as cdb from '../community/db.ts';
+import { displayName } from '../community/schools.ts';
+import { banHash } from '../community/verify.ts';
+import type { AppEnv, Ctx } from '../lib/auth.ts';
+import * as db from '../lib/db.ts';
+import { sendMail } from '../lib/email.ts';
+import { Action, back, checkPost, csrfToken, dateTime, int, MESSAGES, Shell } from './admin-kit.tsx';
+import { pageResponse } from './brand.tsx';
+
+export const communityAdmin = new Hono<AppEnv>();
+
+Object.assign(MESSAGES, {
+  'report-dismissed': 'Report dismissed. Nothing was changed.',
+  'portfolio-removed': 'Portfolio taken out of Community. Its owner has been emailed.',
+  'portfolio-restored': 'Portfolio put back. Its owner can share it again.',
+  'student-banned': 'Student banned from Community. Their portfolio no longer shows, and they have been emailed.',
+  'student-unbanned': 'Ban lifted.',
+  'no-report': 'That report has already been dealt with.',
+});
+
+const TO = '/admin/community';
+const reasonLabel = (id: string) => cdb.REPORT_REASONS.find((r) => r.id === id)?.label ?? id;
+
+interface Snapshot { ownerId?: string; ownerEmail?: string; ownerName?: string; school?: string | null; visibility?: string }
+const snapshotOf = (r: cdb.ReportRow): Snapshot => {
+  try { return JSON.parse(r.snapshot ?? '{}') as Snapshot; } catch { return {}; }
+};
+
+communityAdmin.get('/', async (c) => {
+  const [reports, lists, token] = await Promise.all([cdb.openReports(c.env.DB), cdb.moderationLists(c.env.DB), csrfToken(c)]);
+  const stat = (label: string, value: string | number) => <div class="stat"><p class="label">{label}</p><b>{value}</b></div>;
+  return pageResponse(
+    <Shell c={c} title="Community" current="/admin/community">
+      <div class="stats" style="margin-top:18px">
+        {stat('Verified students', int(lists.verified))}
+        {stat('Shared portfolios', int(lists.shared))}
+        {stat('Open reports', int(reports.length))}
+        {stat('Banned', int(lists.banned.length))}
+      </div>
+
+      <h2>Open reports ({reports.length})</h2>
+      {!reports.length ? <p class="empty">Nothing to look at.</p> : (
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>When</th><th>About</th><th>Reason</th><th>Reported by</th><th>Actions</th></tr></thead>
+            <tbody>
+              {reports.map((r) => {
+                const s = snapshotOf(r);
+                const base = `/admin/community/reports/${encodeURIComponent(r.id)}`;
+                return (
+                  <tr>
+                    <td class="mono">{dateTime(r.created_at)}</td>
+                    <td>
+                      {r.target_type === 'site' ? 'Portfolio' : 'Comment'} of <strong>{s.ownerName ?? 'someone'}</strong>
+                      <div class="muted">{s.ownerEmail ?? '—'}{s.school ? ` · ${s.school}` : ''}</div>
+                      {r.site_id ? <a href={`/community/p/${encodeURIComponent(r.site_id)}`}>Open the portfolio</a> : <span class="muted">(since deleted)</span>}
+                    </td>
+                    <td>{reasonLabel(r.reason)}{r.note && <div class="muted">“{r.note}”</div>}</td>
+                    <td>{displayName(r.reporter_first, r.reporter_last)}<div class="muted">{r.reporter_email ?? 'account deleted'}</div></td>
+                    <td>
+                      <div class="actions">
+                        <Action action={`${base}/dismiss`} label="Dismiss" token={token} />
+                        {r.site_id && <Action action={`${base}/remove`} label="Remove from Community" token={token} confirm="Take this portfolio out of Community? Its owner will be emailed. Their own site is not affected." />}
+                        {s.ownerId && <Action action={`${base}/ban`} label="Ban student" token={token} danger confirm="Ban this student from Community? They can no longer browse, share or comment, and they will be emailed." />}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2>Removed portfolios ({lists.removed.length})</h2>
+      {!lists.removed.length ? <p class="empty">None.</p> : (
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Student</th><th>Removed</th><th></th></tr></thead>
+            <tbody>
+              {lists.removed.map((s) => (
+                <tr>
+                  <td>{displayName(s.first_name, s.last_name)}<div class="muted">{s.email}</div></td>
+                  <td class="mono">{dateTime(s.community_removed_at)}</td>
+                  <td><div class="actions"><a class="mini" href={`/community/p/${encodeURIComponent(s.id)}`}>Open</a><Action action={`/admin/community/sites/${encodeURIComponent(s.id)}/restore`} label="Put back" token={token} /></div></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <h2>Banned students ({lists.banned.length})</h2>
+      {!lists.banned.length ? <p class="empty">None.</p> : (
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>Student</th><th>School email</th><th>Banned</th><th></th></tr></thead>
+            <tbody>
+              {lists.banned.map((u) => (
+                <tr>
+                  <td>{displayName(u.first_name, u.last_name)}<div class="muted">{u.email}</div></td>
+                  <td class="mono">{u.school_email ?? '—'}</td>
+                  <td class="mono">{dateTime(u.banned_at)}</td>
+                  <td><Action action={`/admin/community/users/${encodeURIComponent(u.id)}/unban`} label="Lift ban" token={token} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Shell>,
+    200,
+    { 'Cache-Control': 'no-store' },
+  );
+});
+
+async function tell(c: Ctx, to: string, subject: string, text: string): Promise<void> {
+  await sendMail(c.env, { to, subject, text: `${text}\n\nIf you think this is a mistake, reply to this email and a person will look at it.` });
+}
+
+communityAdmin.post('/reports/:id/:action{dismiss|remove|ban}', async (c) => {
+  const form = await c.req.parseBody();
+  if (!(await checkPost(c, form))) return back(c, TO, 'err=refused');
+  const report = await cdb.getReport(c.env.DB, c.req.param('id'));
+  if (!report || report.status !== 'open') return back(c, TO, 'err=no-report');
+  const admin = c.get('user')!;
+  const action = c.req.param('action');
+  const brand = c.env.BRAND_NAME;
+
+  if (action === 'dismiss') {
+    await cdb.resolveReports(c.env.DB, report, 'dismissed', admin.id);
+    return back(c, TO, 'done=report-dismissed');
+  }
+  const ownerId = snapshotOf(report).ownerId;
+  const owner = ownerId ? await db.getUser(c.env.DB, ownerId) : null;
+  if (action === 'remove') {
+    if (!report.site_id) return back(c, TO, 'err=missing');
+    await cdb.setRemoved(c.env.DB, report.site_id, true);
+    await cdb.resolveReports(c.env.DB, report, 'actioned', admin.id);
+    if (owner) await tell(c, owner.email, `Your portfolio was taken out of ${brand} Community`, `The ${brand} team took your portfolio out of Community because it did not follow the Community guidelines. Your own site and your account are not affected.`);
+    console.log(`Admin ${admin.email} removed site ${report.site_id} from Community`);
+    return back(c, TO, 'done=portfolio-removed');
+  }
+  if (!owner) return back(c, TO, 'err=missing');
+  await cdb.ban(c.env.DB, owner.id, owner.school_email ? await banHash(c, owner.school_email) : null);
+  await cdb.resolveReports(c.env.DB, report, 'actioned', admin.id);
+  await tell(c, owner.email, `Your account can no longer use ${brand} Community`, `The ${brand} team has removed your access to Community because of a serious or repeated break of the Community guidelines. Your own site is not affected.`);
+  console.log(`Admin ${admin.email} banned user ${owner.id} from Community`);
+  return back(c, TO, 'done=student-banned');
+});
+
+communityAdmin.post('/sites/:id/restore', async (c) => {
+  const form = await c.req.parseBody();
+  if (!(await checkPost(c, form))) return back(c, TO, 'err=refused');
+  await cdb.setRemoved(c.env.DB, c.req.param('id'), false);
+  return back(c, TO, 'done=portfolio-restored');
+});
+
+communityAdmin.post('/users/:id/unban', async (c) => {
+  const form = await c.req.parseBody();
+  if (!(await checkPost(c, form))) return back(c, TO, 'err=refused');
+  const user = await db.getUser(c.env.DB, c.req.param('id'));
+  if (!user) return back(c, TO, 'err=missing');
+  await cdb.unban(c.env.DB, user.id, user.school_email ? await banHash(c, user.school_email) : null);
+  return back(c, TO, 'done=student-unbanned');
+});

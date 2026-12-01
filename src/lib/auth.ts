@@ -104,6 +104,29 @@ export async function finishSignIn(c: Ctx, rawEmail: string, rawCode: string, na
   return { ok: true, user };
 }
 
+/**
+ * A hidden token for ordinary form posts (pages that work without JavaScript).
+ * It is tied to the signed-in person and to what the form is for.
+ */
+export async function formToken(c: Ctx, purpose: string): Promise<string> {
+  const user = c.get('user');
+  let key: string;
+  try { key = sessionSecret(c.env); } catch { return ''; }
+  return user ? hmacSha256(key, `${purpose}:${user.id}`) : '';
+}
+
+/** True when a POST came from one of our own forms: our Origin, and the right token. */
+export async function checkForm(c: Ctx, form: Record<string, unknown>, purpose: string): Promise<boolean> {
+  const origin = c.req.header('Origin');
+  if (!origin) return false;
+  let host = '';
+  try { host = new URL(origin).host; } catch { return false; }
+  if (host !== new URL(c.req.url).host) return false;
+  const expected = await formToken(c, purpose);
+  const sent = typeof form._csrf === 'string' ? form._csrf : '';
+  return !!expected && !!sent && safeEqual(sent, expected);
+}
+
 export async function signOut(c: Ctx): Promise<void> {
   const token = getCookie(c, COOKIE);
   if (token) await db.deleteSession(c.env.DB, await sha256(token));

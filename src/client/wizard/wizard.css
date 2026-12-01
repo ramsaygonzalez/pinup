@@ -301,6 +301,21 @@ legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
 .community-card .h2 { margin-bottom: 14px; }
 .school-verify { margin-top: 16px; }
 .name-preview { margin: -6px 0 18px; }
+.seen-as { margin-bottom: 2px; }
+
+/* Publish tab: share with Community */
+.share-card { margin-top: 8px; }
+.share-card .label { color: var(--blue-text); }
+.share-as { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 14px 0 6px; }
+.share-options { border: 0; padding: 0; margin: 14px 0 18px; min-width: 0; }
+.share-options legend { padding: 0; }
+.share-options .plan { padding-top: 14px; padding-bottom: 14px; }
+.share-options:disabled { opacity: 0.6; }
+.share-status { min-height: 1.4em; margin: 2px 0 8px; font-size: 0.9rem; font-weight: 600; color: var(--green-text); }
+.share-links { margin: 6px 0 10px; font-weight: 600; }
+.share-links a { color: var(--blue-text); }
+.share-verify { margin-top: 12px; }
+.publish-heading { margin: 34px 0 4px; }
 .status { display: inline-block; font: 600 0.72rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: 6px 9px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); margin: 0 0 12px; }
 .status-published, .status-domain-active { background: var(--ok-bg); color: var(--green-text); }
 .status-building, .status-domain-pending, .status-domain-requested { background: var(--warn-bg); color: #6e4e00; }
@@ -319,6 +334,15 @@ legend { font-weight: 700; padding: 0; margin-bottom: 8px; }
 .save-status.is-saving .save-dot, .save-status.is-pending .save-dot { background: #e0a400; }
 .save-status.is-error { color: var(--red-text); }
 .save-status.is-error .save-dot { background: var(--red-text); }
+.share-banner { background: #e8edff; color: var(--ink); padding: 10px 16px; text-align: center; border-bottom: 1px solid #c9d4ff; }
+.share-banner p { margin: 0; display: inline-flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.share-intent { border: 0; padding: 0; margin: 28px 0 8px; min-width: 0; }
+.share-intent legend { padding: 0; }
+.intent-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.intent { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px 8px 12px; border: 1.5px solid var(--line-strong); border-radius: 999px; background: var(--card); font-weight: 600; cursor: pointer; }
+.intent input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.intent.is-selected { border-color: var(--ink); box-shadow: 0 3px 0 var(--blue); }
+.intent:has(input:focus-visible) { box-shadow: var(--focus); }
 .paid-banner { background: var(--ink); color: #fff; padding: 12px 16px; text-align: center; }
 .paid-banner p { margin: 0; display: inline-flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
 .paid-banner a, .paid-banner .btn-link { color: #fff; }

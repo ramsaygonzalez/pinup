@@ -113,6 +113,11 @@ function faqs(env: Env): QA[] {
       a: <p>{starter.name} is {yearly(starter)} with an address like yourname.{env.SITES_DOMAIN}. {pro.name} is {yearly(pro)} and includes your own domain (yourname.com) for the first year. {sig.name} is {yearly(sig)} plus {usd(sig.setup)} once, and a designer hand-tunes your site. Prices are per site, per year.</p>,
     },
     {
+      q: `What is ${env.BRAND_NAME} Community?`,
+      a: <p>A place inside {env.BRAND_NAME} where students share their portfolios with their school, or with every verified student, and get feedback. It is free, and you do not need a published site. Only students who have confirmed a school email address can see shared work. <a href="/community">See how it works</a>.</p>,
+      home: true,
+    },
+    {
       q: 'Can a parent pay?',
       a: <p>Yes. Checkout is handled by Stripe and any card works. The receipt goes to the email used at checkout.</p>,
     },
@@ -423,6 +428,15 @@ marketing.get('/terms', (c) => {
       </ul>
       <p>We may hide or remove content, or take a site offline, if it breaks these rules or if we receive a valid legal complaint. When we can, we will tell you first and explain why.</p>
 
+      <h2>{b} Community</h2>
+      <p>Community is where students share their portfolios with each other for feedback. It is optional and free.</p>
+      <ul>
+        <li>To use it you confirm a school email address and agree to the <a href="/community/guidelines">Community guidelines</a>, which are part of these terms.</li>
+        <li>Nothing is shared until you choose to share it. You decide whether your portfolio is seen by verified students at your school or by every verified student, and you can stop sharing at any time.</li>
+        <li>When you share, other verified students can view the portfolio inside {b}. That is the only extra permission you give us; your work is still yours.</li>
+        <li>We can remove a portfolio from Community, or remove someone’s access to it, if they break the guidelines.</li>
+      </ul>
+
       <h2>AI drafts</h2>
       <p>Drafts are written by an AI model. They can contain mistakes. {aiName(env)} is told to use only what you give it, but you are responsible for checking everything before you publish, and for what your published site says.</p>
 
@@ -493,6 +507,17 @@ marketing.get('/privacy', (c) => {
       <h2>What is public</h2>
       <p>Your draft is private: only you (and our team, when helping you or checking for abuse) can see it. When you publish, everything on your site is public on the internet, including any email address or links you choose to show.</p>
 
+      <h2>What other students see in Community</h2>
+      <p>{b} Community is only for signed-in students who have confirmed a school email address. Nothing of yours appears there unless you share it.</p>
+      <ul>
+        <li>If you share your portfolio, the students you chose (your school, or every verified student) can see your latest saved draft, with your name as you wrote it on your site.</li>
+        <li>Your email address and links are hidden there unless you switch them on. Your contact form and résumé download are never shown there.</li>
+        <li>On the Wall and anywhere your name appears next to others, students see your first name, last initial and school, never your email address.</li>
+        <li>Images you upload are stored at long, unguessable web addresses that are not behind a sign-in. Someone who can see your portfolio could copy an image’s address, and that address keeps working until you delete the image or your site.</li>
+        <li>If someone reports a portfolio, our team sees the report and who sent it. The person reported is not told who reported them. We keep reports so we can spot repeated problems.</li>
+        <li>If we remove someone’s access to Community, we keep a scrambled record of their school email address so the ban holds if they make a new account.</li>
+      </ul>
+
       <h2>Cookies</h2>
       <p>We use one cookie to keep you signed in. No advertising or tracking cookies. Published student sites do not set cookies.</p>
 
@@ -517,11 +542,11 @@ marketing.get('/privacy', (c) => {
 /* ---------------- Robots and sitemap (app address only; student sites have their own) ---------------- */
 
 // Sample sites are marked noindex (they are previews), so they are not listed.
-const PUBLIC_PATHS = ['/', '/samples', '/pricing', '/faq', '/terms', '/privacy'];
+const PUBLIC_PATHS = ['/', '/samples', '/community', '/community/guidelines', '/pricing', '/faq', '/terms', '/privacy'];
 
 marketing.get('/robots.txt', (c) => {
   const origin = appOrigin(c.env);
-  const body = ['User-agent: *', 'Allow: /', 'Disallow: /app', 'Disallow: /start', 'Disallow: /api/', 'Disallow: /admin', 'Disallow: /preview/', `Sitemap: ${origin}/sitemap.xml`, ''].join('\n');
+  const body = ['User-agent: *', 'Allow: /', 'Disallow: /app', 'Disallow: /start', 'Disallow: /api/', 'Disallow: /admin', 'Disallow: /preview/', 'Disallow: /community/p/', 'Disallow: /community/site/', `Sitemap: ${origin}/sitemap.xml`, ''].join('\n');
   return c.text(body, 200, { 'Cache-Control': 'public, max-age=3600' });
 });
 

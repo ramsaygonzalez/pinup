@@ -41,6 +41,7 @@ export const RESERVED_SLUGS = new Set([
   'media', 'files', 'img', 'images', 'help', 'support', 'docs', 'blog', 'status', 'about', 'pricing', 'login',
   'signin', 'signup', 'account', 'billing', 'dashboard', 'start', 'pinup', 'wallspace', 'team', 'staff', 'security', 'abuse',
   'postmaster', 'webmaster', 'hostmaster', 'root', 'test', 'demo', 'example', 'examples', 'preview', 'customers',
+  'community', 'wall', 'school', 'schools', 'samples', 'terms', 'privacy', 'faq',
 ]);
 
 export type SlugCheck = { ok: true; slug: string } | { ok: false; reason: string };

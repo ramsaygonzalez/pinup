@@ -91,7 +91,7 @@ export function SampleShot({ sample, sizes }: { sample: Sample; sizes: string })
 }
 
 function Header({ env, current }: { env: Env; current?: string }) {
-  const links: [string, string][] = [['/samples', 'Samples'], ['/pricing', 'Pricing'], ['/faq', 'FAQ']];
+  const links: [string, string][] = [['/samples', 'Samples'], ['/community', 'Community'], ['/pricing', 'Pricing'], ['/faq', 'FAQ']];
   return (
     <header class="top">
       <div class="wrap top-in">
@@ -119,6 +119,7 @@ function Footer({ env }: { env: Env }) {
         </div>
         <nav class="foot-links" aria-label="Footer">
           <a href="/samples">Sample sites</a>
+          <a href="/community">Community</a>
           <a href="/pricing">Pricing</a>
           <a href="/faq">FAQ</a>
           <a href="/terms">Terms</a>
@@ -132,7 +133,16 @@ function Footer({ env }: { env: Env }) {
 }
 
 /** A whole Wallspace page. */
-export function Page({ env, meta, children, current, bare = false }: { env: Env; meta: PageMeta; children: Child; current?: string; bare?: boolean }) {
+export function Page({ env, meta, children, current, bare = false, styles = [], inlineCss, bodyClass }: {
+  env: Env; meta: PageMeta; children: Child; current?: string;
+  /** No marketing header or footer: the page brings its own. */
+  bare?: boolean;
+  /** Extra stylesheets after the brand ones, e.g. '/brand/community.css'. */
+  styles?: string[];
+  /** CSS written into the page (font faces for the portfolios on the Wall). Must not contain student text. */
+  inlineCss?: string;
+  bodyClass?: string;
+}) {
   const origin = appOrigin(env);
   const brand = env.BRAND_NAME;
   const title = meta.title ? `${meta.title} · ${brand}` : `${brand}: portfolio sites for college students`;
@@ -161,8 +171,10 @@ export function Page({ env, meta, children, current, bare = false }: { env: Env;
           <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
           <link rel="stylesheet" href={`/fonts/brand.css?v=${assetVersion(env)}`} />
           <link rel="stylesheet" href={`/brand/marketing.css?v=${assetVersion(env)}`} />
+          {styles.map((href) => <link rel="stylesheet" href={`${href}?v=${assetVersion(env)}`} />)}
+          {inlineCss && <style>{raw(inlineCss)}</style>}
         </head>
-        <body class={bare ? 'bare' : undefined}>
+        <body class={[bare ? 'bare' : '', bodyClass ?? ''].filter(Boolean).join(' ') || undefined}>
           <a class="skip" href="#main">Skip to content</a>
           {!bare && <Header env={env} current={current} />}
           <main id="main">{children}</main>

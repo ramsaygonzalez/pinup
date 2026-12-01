@@ -20,6 +20,7 @@ export function AccountMenu({ showSites = true }: { showSites?: boolean }) {
   }
   return (
     <div class="account">
+      <a class="btn btn-ghost btn-small" href="/community">Community</a>
       {showSites && <Link class="btn btn-ghost btn-small" href="/app">Your sites</Link>}
       {user.school && !user.school.lapsed && <span class="account-school"><SchoolBadge name={user.school.name} /></span>}
       <span class="account-email" title={user.email}>{user.email}</span>
@@ -138,9 +139,10 @@ function CommunityCard() {
               <p class="hint">Confirmed with {school.email}, good until {formatDate(school.renewBy)}.</p>
             </>
           )}
-          <p class="hint">Community, where students share portfolios with their school and trade feedback, opens soon. You’re in.</p>
+          <p class="hint">You’re in. Look at what other students have pinned up, and share your own from your site’s Publish tab.</p>
           {error && <Notice tone="error"><p>{error}</p></Notice>}
           <div class="row">
+            {!school.lapsed && <a class="btn btn-primary btn-small" href="/community">Open Community</a>}
             <Button variant={school.lapsed ? 'primary' : 'secondary'} size="small" onClick={() => setEditing(true)}>{school.lapsed ? 'Confirm again' : 'Change name or school'}</Button>
             <Button variant="ghost" size="small" onClick={remove} busy={busy}>Remove school</Button>
           </div>
@@ -148,7 +150,7 @@ function CommunityCard() {
       ) : (
         <>
           <h2 class="h2">{school ? 'Change your name or school' : 'Get your school badge'}</h2>
-          {!school && <p>Community is where students share portfolios with their school and trade feedback. It opens soon, and verified students get in first. Confirm your school email to be ready.</p>}
+          {!school && <p>Community is where students share portfolios with their school and trade feedback. Only verified students can come in: confirm your school email to get your badge.</p>}
           <SchoolVerify onDone={() => { setEditing(false); setJustVerified(true); }} onCancel={school ? () => setEditing(false) : undefined} />
         </>
       )}

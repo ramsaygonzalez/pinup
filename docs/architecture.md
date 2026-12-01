@@ -21,7 +21,7 @@ app address is one Hono app in `src/app.ts`.
 
 | Address | What |
 | --- | --- |
-| `APP_HOST` (e.g. `wallspace.example`) | the app: marketing pages, `/start` + `/app/*` (wizard), `/api/*`, `/admin/*`, `/preview/<siteId>/*` (owner's draft), `/samples/<id>/*` (sample sites), `/s/<slug>/*` (a live site through the app address) |
+| `APP_HOST` (e.g. `wallspace.example`) | the app: marketing pages, `/start` + `/app/*` (wizard), `/api/*`, `/admin/*`, `/community/*` (the Wall and shared portfolios), `/preview/<siteId>/*` (owner's draft), `/samples/<id>/*` (sample sites), `/s/<slug>/*` (a live site through the app address) |
 | `<slug>.SITES_DOMAIN` | a student's live site (`src/routes/sites.tsx`) |
 | any other host | maybe a student's custom domain |
 
@@ -42,7 +42,8 @@ rewrite it to wallspace.site).
 | `src/routes/sites.tsx` | Live sites, previews, samples, contact form on student sites. |
 | `src/routes/marketing.tsx` | Wallspace's public pages. |
 | `src/routes/admin.tsx`, `admin-*.tsx` | Admin pages (people in `ADMIN_EMAILS`). `admin-kit.tsx` has the shared frame and the form-token check. |
-| `src/community/*` | Wallspace Community: schools and school-email verification (`schools.ts`, `verify.ts`); its database queries live here too. `docs/community.md` is the brief. |
+| `src/community/*` | Wallspace Community. `access.ts` is the only place that decides who may see what; `schools.ts` and `verify.ts` are school-email verification; `card.ts` is what the Wall shows for a site; `db.ts` holds its queries. `docs/community.md` is the brief. |
+| `src/routes/community.tsx` | The Wall, the Community view of a portfolio, guidelines, reporting. Styles: `public/brand/community.css`. |
 | `src/routes/wizard.tsx` | HTML shell that loads the wizard bundle. |
 | `src/client/wizard/*` | The wizard: a Preact app, bundled by `tools/build-client.mjs` to `public/app/`. |
 | `src/ai/*`, `src/workflows/*` | Claude drafting, run as a Cloudflare Workflow. |
@@ -83,6 +84,26 @@ Without `ANTHROPIC_API_KEY`, drafting uses an offline stand-in so the whole
 flow works locally. Without Stripe keys and with `DEV_MODE=true`, publishing
 skips payment. With `DEV_MODE=true` the sign-in code is returned by the API
 (`devCode`) so no email is needed.
+
+## Wallspace Community
+
+Verified students share portfolios with their school or with every verified student.
+
+- **Getting in:** a confirmed school email (any `.edu`, or a domain an admin added)
+  within the last year, and the guidelines accepted. `entry()` and `canView()` in
+  `src/community/access.ts` decide everything; a portfolio someone may not see returns
+  the same 404 as one that does not exist.
+- **What is shown:** the site's latest saved draft (`sites.content`), through the normal
+  renderer at `/community/site/<id>/…` inside a frame on `/community/p/<id>`. The contact
+  form and résumé are always removed; email and links only show if `sites.show_contact`.
+  That route sends a strict Content-Security-Policy because student pages are drawn at
+  the app address, where the session cookie lives.
+- **The Wall** reads `sites.card` (cover, colours, display font), which `db.saveContent`
+  rebuilds on every save. Other students see first name, last initial and school.
+- **Local data:** `node tools/seed-community.mjs` fills a local dev server with students
+  who have shared portfolios.
+- Uploaded images are served from unguessable addresses without a sign-in check, so
+  sharing rules decide who is shown a portfolio, not who can open an image address.
 
 ## Tests
 

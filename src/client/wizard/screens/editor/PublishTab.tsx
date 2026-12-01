@@ -8,6 +8,7 @@ import { navigate } from '../../router.ts';
 import { refreshMe } from '../../state.ts';
 import { copyText, cx, formatDate } from '../../util.ts';
 import type { EditorProps } from './Editor.tsx';
+import { ShareCard } from './ShareCard.tsx';
 
 const suggestSlug = (name: string) => {
   const s = name.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 30);
@@ -30,6 +31,9 @@ export function PublishTab(props: EditorProps) {
           <p>Please email {props.config.supportEmail} and we’ll sort it out.</p>
         </Notice>
       )}
+      <ShareCard {...props} />
+      <h2 class="h3 publish-heading">{published ? 'Your live site' : 'Put it online for everyone'}</h2>
+      {!published && <p class="hint">A public address anyone can open, recruiters included. This is the part you pay for.</p>}
       {published ? <LiveSite {...props} /> : <GoLive {...props} paid={paid} />}
       {paid && props.config.plans.find((p) => p.id === site.plan)?.customDomain && <DomainSection {...props} />}
       {site.plan && <Billing {...props} />}

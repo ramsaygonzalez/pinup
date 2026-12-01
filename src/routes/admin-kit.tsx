@@ -1,32 +1,13 @@
 // Pieces every admin page shares: the page frame, the result message, one-button
 // forms, and the check that a POST really came from one of our own admin forms.
 import type { Child } from 'hono/jsx';
-import type { Env } from '../env.ts';
-import { sessionSecret, type Ctx } from '../lib/auth.ts';
-import { hmacSha256, safeEqual } from '../lib/crypto.ts';
+import { checkForm, formToken, type Ctx } from '../lib/auth.ts';
 import { Logo, Page } from './brand.tsx';
 
-function csrfSecret(env: Env): string | null {
-  try { return sessionSecret(env); } catch { return null; }
-}
-
-export async function csrfToken(c: Ctx): Promise<string> {
-  const secret = csrfSecret(c.env);
-  const user = c.get('user');
-  return secret && user ? hmacSha256(secret, `admin-form:${user.id}`) : '';
-}
+export const csrfToken = (c: Ctx) => formToken(c, 'admin-form');
 
 /** True when a POST came from one of our own admin forms. */
-export async function checkPost(c: Ctx, form: Record<string, unknown>): Promise<boolean> {
-  const origin = c.req.header('Origin');
-  if (!origin) return false;
-  let host = '';
-  try { host = new URL(origin).host; } catch { return false; }
-  if (host !== new URL(c.req.url).host) return false;
-  const expected = await csrfToken(c);
-  const sent = typeof form._csrf === 'string' ? form._csrf : '';
-  return !!expected && !!sent && safeEqual(sent, expected);
-}
+export const checkPost = (c: Ctx, form: Record<string, unknown>) => checkForm(c, form, 'admin-form');
 
 export const MESSAGES: Record<string, string> = {
   saved: 'Saved.',
@@ -50,7 +31,7 @@ export function Flash({ c }: { c: Ctx }) {
 }
 
 export function Shell({ c, title, current, children }: { c: Ctx; title: string; current: string; children: Child }) {
-  const links: [string, string][] = [['/admin', 'Overview'], ['/admin/sites', 'Sites'], ['/admin/domains', 'Domain requests'], ['/admin/jobs', 'Failed jobs'], ['/admin/schools', 'Schools']];
+  const links: [string, string][] = [['/admin', 'Overview'], ['/admin/sites', 'Sites'], ['/admin/domains', 'Domain requests'], ['/admin/jobs', 'Failed jobs'], ['/admin/schools', 'Schools'], ['/admin/community', 'Community']];
   return (
     <Page env={c.env} bare meta={{ title: `${title} · Admin`, description: 'Admin', path: current, noindex: true }}>
       <div class="wrap admin">

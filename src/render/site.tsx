@@ -41,7 +41,7 @@ function Links({ view, about = true }: { view: SiteView; about?: boolean }) {
     <p class="links">
       {view.content.person.links.map((l) => {
         const href = safeHref(l.url);
-        return href ? <a href={href} rel="me noopener">{l.label || linkText(l.url)}</a> : null;
+        return href ? <a href={href} rel="me noopener" target={view.newTabLinks ? '_blank' : undefined}>{l.label || linkText(l.url)}</a> : null;
       })}
       {about && <a href={link(view, '/about/')}>About</a>}
     </p>
@@ -512,7 +512,7 @@ function Contact({ view }: P) {
           {p.publicEmail && <li><a href={`mailto:${p.publicEmail}`}>{p.publicEmail}</a></li>}
           {p.links.map((l) => {
             const href = safeHref(l.url);
-            return href ? <li><a href={href} rel="me noopener">{l.label || linkText(l.url)}</a></li> : null;
+            return href ? <li><a href={href} rel="me noopener" target={view.newTabLinks ? '_blank' : undefined}>{l.label || linkText(l.url)}</a></li> : null;
           })}
           {view.resumeUrl && <li><a href={view.resumeUrl}>Résumé (PDF)</a></li>}
         </ul>

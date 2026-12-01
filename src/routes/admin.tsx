@@ -12,6 +12,7 @@ import { attachRegisteredDomain, removeDomain } from '../lib/domains.ts';
 import { sendMail, siteDeletedMail } from '../lib/email.ts';
 import { cancelAtPeriodEnd, stripeReady } from '../lib/stripe.ts';
 import { Action, back, checkPost, csrfToken, date, dateTime, int, money, returnTo, Shell } from './admin-kit.tsx';
+import { communityAdmin } from './admin-community.tsx';
 import { schoolsAdmin } from './admin-schools.tsx';
 import { pageResponse } from './brand.tsx';
 import { imageKey, resumeKey } from './media.ts';
@@ -138,6 +139,7 @@ function JobsTable({ jobs }: { jobs: db.FailedJobRow[] }) {
 /* ---------------- Pages ---------------- */
 
 admin.route('/schools', schoolsAdmin);
+admin.route('/community', communityAdmin);
 
 admin.get('/', async (c) => {
   const [counts, usage, domains, jobs] = await Promise.all([
