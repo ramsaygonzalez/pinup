@@ -66,6 +66,6 @@ export function offlineWork(images: AssetRow[]): WorkDraft {
 
 export function offlineDesign(seed: number, colors: string[], hasFeatureImage: boolean, projectCount: number): Design {
   const design = generateDesign(seed, { colors, hasFeatureImage, projectCount });
-  design.rationale = `Drafted offline (no Claude key is set up), so this is a starting point rather than a design made for you. ${describeDesign(design).replace(/^A quick shuffle: /, 'It uses ')}`;
+  design.rationale = `Drafted offline (no AI key is set up), so this is a starting point rather than a design made for you. ${describeDesign(design).replace(/^A quick shuffle: /, 'It uses ')}`;
   return design;
 }

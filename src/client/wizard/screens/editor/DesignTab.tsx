@@ -112,7 +112,7 @@ export function DesignTab({ site, content, update, flush, config, startJob }: Ed
 
       <Card tilt="left" class="rationale">
         <p class="label">Why your site looks like this</p>
-        <p class="rationale-text">{d.rationale || 'This is a starting design. Shuffle for a different look, or ask Claude for a new direction below.'}</p>
+        <p class="rationale-text">{d.rationale || 'This is a starting design. Shuffle for a different look, or ask Wallspace AI for a new direction below.'}</p>
       </Card>
 
       <div class="design-actions">
@@ -124,7 +124,7 @@ export function DesignTab({ site, content, update, flush, config, startJob }: Ed
         {shuffleError && <Notice tone="error"><p>{shuffleError}</p></Notice>}
       </div>
 
-      <Section title="New direction from Claude" summary={`${site.draftsUsed} of ${plural(site.draftsAllowed, 'draft')} used`}>
+      <Section title="New direction from Wallspace AI" summary={`${site.draftsUsed} of ${plural(site.draftsAllowed, 'draft')} used`}>
         <form onSubmit={redesign}>
           <TextField
             label="What should change?"
@@ -134,7 +134,7 @@ export function DesignTab({ site, content, update, flush, config, startJob }: Ed
             onValue={setDirection}
             maxLength={300}
             placeholder="Darker and more minimal. Or: warmer, like a sketchbook."
-            hint="Claude redesigns the look. Your text and projects stay the same."
+            hint="Wallspace AI redesigns the look. Your text and projects stay the same."
           />
           {redesignError && <Notice tone="error"><p>{redesignError}</p></Notice>}
           <div class="row">

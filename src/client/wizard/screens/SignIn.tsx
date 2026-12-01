@@ -75,7 +75,7 @@ export function SignIn({ onboarding }: { onboarding: boolean }) {
           <h1 ref={h1} tabIndex={-1}>{onboarding ? 'Let’s get your work on the wall.' : 'Welcome back.'}</h1>
           <p class="lead">
             {onboarding
-              ? 'Upload your résumé and your projects. Claude writes and designs a portfolio site that looks like you. Free to build and preview.'
+              ? 'Upload your résumé and your projects. Wallspace AI writes and designs a portfolio site that looks like you. Free to build and preview.'
               : 'Sign in with your email. We’ll send you a code. No password needed.'}
           </p>
         </div>

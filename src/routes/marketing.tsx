@@ -14,6 +14,9 @@ import { DraftNote, Page, pageResponse, PinCard, SampleImage, SampleShot } from 
 export const marketing = new Hono<AppEnv>();
 
 /** Small tilts for pinned cards, so the wall looks hand-hung but tidy. */
+/** What students see the AI called: "Wallspace AI". The privacy page still names the provider. */
+const aiName = (env: Env) => `${env.BRAND_NAME} AI`;
+
 const TILTS = [-1.6, 1.1, -0.7, 1.4, -1.2, 0.8];
 
 /* ---------------- Shared bits ---------------- */
@@ -92,16 +95,16 @@ function faqs(env: Env): QA[] {
     },
     {
       q: 'Is it really free to try?',
-      a: <p>Yes. Building and previewing your site is free, including {LIMITS.freeDrafts} drafts written by Claude. You only pay when you want your site on the internet for other people to see. No card needed to start.</p>,
+      a: <p>Yes. Building and previewing your site is free, including {LIMITS.freeDrafts} drafts written by {aiName(env)}. You only pay when you want your site on the internet for other people to see. No card needed to start.</p>,
       home: true,
     },
     {
       q: 'Will my site look like everyone else’s?',
-      a: <p>No. There are no themes to pick from. Claude looks at your work and writes a design just for you: the fonts, colours taken from your own images, how your projects are laid out, and a short note on why. You can change any of it, or ask for a new direction.</p>,
+      a: <p>No. There are no themes to pick from. {aiName(env)} looks at your work and writes a design just for you: the fonts, colours taken from your own images, how your projects are laid out, and a short note on why. You can change any of it, or ask for a new direction.</p>,
       home: true,
     },
     {
-      q: 'Does Claude make things up?',
+      q: `Does ${aiName(env)} make things up?`,
       a: <p>It is told to use only what is in your résumé, your notes and your images, and never to invent classes, clients, awards or dates. Still, read every word before you publish. You can edit everything, and nothing goes live until you say so.</p>,
       home: true,
     },
@@ -167,12 +170,12 @@ marketing.get('/', (c) => {
   const [first] = SAMPLES;
   const low = cheapest();
   return pageResponse(
-    <Page env={env} meta={{ title: '', path: '/', description: `Upload your résumé and your work. Claude writes your portfolio site and designs it just for you. Free to build and preview; pay only to publish, from ${yearly(low)}.` }}>
+    <Page env={env} meta={{ title: '', path: '/', description: `Upload your résumé and your work. ${aiName(env)} writes your portfolio site and designs it just for you. Free to build and preview; pay only to publish, from ${yearly(low)}.` }}>
       <section class="hero wrap">
         <div class="hero-text">
           <p class="label">Portfolio sites for college students</p>
           <h1>Your work deserves wall space.</h1>
-          <p class="lede">Upload your résumé and your best work. Claude writes your portfolio site, sorts your images into projects and designs a look made just for you. You check it, tweak it and put it online.</p>
+          <p class="lede">Upload your résumé and your best work. {aiName(env)} writes your portfolio site, sorts your images into projects and designs a look made just for you. You check it, tweak it and put it online.</p>
           <p class="majors">For any major with work to show: design, architecture, engineering, marketing, research.</p>
           <div class="cta-row">
             <a class="btn btn-big" href="/start">Start your site, free</a>
@@ -204,7 +207,7 @@ marketing.get('/', (c) => {
             </PinCard>
             <PinCard tag="li" tilt={0.8}>
               <span class="step-n" aria-hidden="true">2</span>
-              <h3>Claude drafts your site</h3>
+              <h3>{aiName(env)} drafts your site</h3>
               <p>It writes your about page and project write-ups, groups your images into projects and designs a look made for you.</p>
             </PinCard>
             <PinCard tag="li" tilt={-0.6}>
@@ -234,7 +237,7 @@ marketing.get('/', (c) => {
           <div>
             <p class="label">Why it is different</p>
             <h2 id="why-h">Not a theme. A design made for you.</h2>
-            <p class="lede">Most site builders hand you the same few templates everyone else is using. {env.BRAND_NAME} starts from your work instead. Claude picks the fonts, takes colours from your own images and decides how your projects should be laid out, then tells you why.</p>
+            <p class="lede">Most site builders hand you the same few templates everyone else is using. {env.BRAND_NAME} starts from your work instead. {aiName(env)} picks the fonts, takes colours from your own images and decides how your projects should be laid out, then tells you why.</p>
             <ul class="chips" aria-label="What the design decides">
               {['Fonts', 'Colours from your work', 'Home page', 'How projects are listed', 'Project pages', 'Navigation', 'Spacing', 'Image framing'].map((x) => <li>{x}</li>)}
             </ul>
@@ -244,7 +247,7 @@ marketing.get('/', (c) => {
             <PinCard tilt={1.5} class="note">
               <p class="label">Why your site looks like this</p>
               <blockquote>{first.content.design.rationale}</blockquote>
-              <p class="note-by">The note Claude wrote for <a href={`/samples/${first.id}/`}>{first.content.person.name}</a>, a sample student</p>
+              <p class="note-by">The note {aiName(env)} wrote for <a href={`/samples/${first.id}/`}>{first.content.person.name}</a>, a sample student</p>
             </PinCard>
           )}
         </div>
@@ -330,7 +333,7 @@ marketing.get('/pricing', (c) => {
       <section class="wrap page-head">
         <p class="label">Pricing</p>
         <h1>Free to build. Pay only to publish.</h1>
-        <p class="lede">Make your site and preview it for free, including {LIMITS.freeDrafts} drafts by Claude. When you are happy with it, pick a plan to put it online. One price a year, per site.</p>
+        <p class="lede">Make your site and preview it for free, including {LIMITS.freeDrafts} drafts by {aiName(env)}. When you are happy with it, pick a plan to put it online. One price a year, per site.</p>
       </section>
       <section class="wrap section-tight">
         <PlanCards />
@@ -362,7 +365,7 @@ marketing.get('/pricing', (c) => {
 /* ---------------- FAQ ---------------- */
 
 marketing.get('/faq', (c) => pageResponse(
-  <Page env={c.env} current="/faq" meta={{ title: 'Questions', path: '/faq', description: `Answers about ${c.env.BRAND_NAME}: what you need, how Claude drafts your site, prices, domains, refunds and your data.` }}>
+  <Page env={c.env} current="/faq" meta={{ title: 'Questions', path: '/faq', description: `Answers about ${c.env.BRAND_NAME}: what you need, how ${aiName(c.env)} drafts your site, prices, domains, refunds and your data.` }}>
     <section class="wrap page-head">
       <p class="label">Questions</p>
       <h1>Questions, answered.</h1>
@@ -400,7 +403,7 @@ marketing.get('/terms', (c) => {
       <p class="lede">These terms are the agreement between you and {b} (“we”, “us”) when you use our website and app. We have tried to keep them short and plain. By making an account or publishing a site, you agree to them.</p>
 
       <h2>What {b} does</h2>
-      <p>{b} helps you make a portfolio website. You upload your résumé and pictures of your work, we use Claude (an AI model made by Anthropic) to draft the writing and the design, you edit it, and if you pay for a plan we host it on the internet for you.</p>
+      <p>{b} helps you make a portfolio website. You upload your résumé and pictures of your work, we use AI to draft the writing and the design, you edit it, and if you pay for a plan we host it on the internet for you.</p>
 
       <h2>Your account</h2>
       <ul>
@@ -421,7 +424,7 @@ marketing.get('/terms', (c) => {
       <p>We may hide or remove content, or take a site offline, if it breaks these rules or if we receive a valid legal complaint. When we can, we will tell you first and explain why.</p>
 
       <h2>AI drafts</h2>
-      <p>Drafts are written by an AI model. They can contain mistakes. Claude is told to use only what you give it, but you are responsible for checking everything before you publish, and for what your published site says.</p>
+      <p>Drafts are written by an AI model. They can contain mistakes. {aiName(env)} is told to use only what you give it, but you are responsible for checking everything before you publish, and for what your published site says.</p>
 
       <h2>Plans, payments and renewals</h2>
       <ul>
@@ -479,7 +482,7 @@ marketing.get('/privacy', (c) => {
       <h2>Who helps us</h2>
       <p>A few companies process data for us, only to provide {b}:</p>
       <ul>
-        <li><strong>Anthropic</strong> runs Claude, the AI model that reads your résumé and images and drafts your site.</li>
+        <li><strong>Anthropic</strong> provides the AI model behind {aiName(env)}. It reads your résumé and images to draft your site.</li>
         <li><strong>Stripe</strong> processes payments.</li>
         <li><strong>Cloudflare</strong> hosts the app and your site, stores your files and sends our emails.</li>
       </ul>

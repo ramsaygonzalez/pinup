@@ -93,7 +93,7 @@ export function Building({ siteId, job: initialJob, firstDraft, onDone, onBack }
         {firstDraft && <Steps current={4} />}
         <div class="intro">
           <h1 ref={h1} tabIndex={-1}>
-            {failed ? 'That draft didn’t finish.' : firstDraft ? 'Claude is building your site.' : 'Trying a new direction.'}
+            {failed ? 'That draft didn’t finish.' : firstDraft ? 'Wallspace AI is building your site.' : 'Trying a new direction.'}
           </h1>
           {!failed && <p class="lead">This usually takes a minute or two. You can leave this page; we’ll keep going.</p>}
         </div>

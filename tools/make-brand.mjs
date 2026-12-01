@@ -68,7 +68,7 @@ p{font-size:24px;line-height:1.4;margin-top:22px;color:#4a4740}
 <div class="text">
 <div class="logo"><span class="lead">${pin}</span>Wallspace</div>
 <h1>Your résumé and your work, turned into a portfolio site.</h1>
-<p>Written by Claude. Designed just for you.</p>
+<p>Written by Wallspace AI. Designed just for you.</p>
 </div>
 <div class="lbl">Portfolio sites for college students</div>
 ${samples.map((s, i) => `<div class="card c${i + 1}">${pin}<img src="${shot(s)}"></div>`).join('')}

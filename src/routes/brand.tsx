@@ -125,7 +125,7 @@ function Footer({ env }: { env: Env }) {
           <a href="/privacy">Privacy</a>
           <a href={`mailto:${env.SUPPORT_EMAIL}`}>{env.SUPPORT_EMAIL}</a>
         </nav>
-        <p class="foot-small">© {year} {env.BRAND_NAME}. Drafts are written with Claude, by Anthropic.</p>
+        <p class="foot-small">© {year} {env.BRAND_NAME}.</p>
       </div>
     </footer>
   );

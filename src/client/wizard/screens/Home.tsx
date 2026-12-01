@@ -82,7 +82,7 @@ export function Home() {
           {!sites.length && (
             <Card as="li" tilt="left" class="site-card empty">
               <h2 class="h2">Start your portfolio</h2>
-              <p>Upload your résumé and work. Claude drafts the writing and a design made for you.</p>
+              <p>Upload your résumé and work. Wallspace AI drafts the writing and a design made for you.</p>
               <Link class="btn btn-primary" href="/start/about">Start my site</Link>
             </Card>
           )}

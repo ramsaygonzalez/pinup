@@ -90,7 +90,7 @@ export function About() {
     <Frame step={1}>
       <div class="intro">
         <h1 ref={h1} tabIndex={-1}>Tell us about you.</h1>
-        <p class="lead">A few answers help Claude write in your words and point your site at what you want next.</p>
+        <p class="lead">A few answers help Wallspace AI write in your words and point your site at what you want next.</p>
       </div>
       <Card tilt="right" class="form-card">
         <form onSubmit={submit} noValidate>
@@ -116,7 +116,7 @@ export function About() {
             value={a.notes}
             onValue={set('notes')}
             placeholder={'Class names for your projects, what you did in group work, the feel you want. For example: "The library project was for Studio 3. I led the model building. I want it calm and minimal."'}
-            hint="Claude only writes what you tell it or what it can see in your files. It won’t make things up."
+            hint="Wallspace AI only writes what you tell it or what it can see in your files. It won’t make things up."
             maxLength={3000}
           />
           {error && <Notice tone="error"><p>{error}</p></Notice>}
@@ -203,7 +203,7 @@ export function Resume() {
     <Frame step={2}>
       <div class="intro">
         <h1 ref={h1} tabIndex={-1}>Add your résumé.</h1>
-        <p class="lead">Claude reads it for your experience, education and skills, so you don’t have to type them. Optional, but it makes a big difference.</p>
+        <p class="lead">Wallspace AI reads it for your experience, education and skills, so you don’t have to type them. Optional, but it makes a big difference.</p>
       </div>
 
       <div class="stack">
@@ -299,7 +299,7 @@ export function Work() {
     <Frame step={3}>
       <div class="intro">
         <h1 ref={h1} tabIndex={-1}>Put your work up.</h1>
-        <p class="lead">Add images of your projects: photos, renders, drawings, screenshots. Add everything you might want. Claude sorts them into projects, and you can change anything later.</p>
+        <p class="lead">Add images of your projects: photos, renders, drawings, screenshots. Add everything you might want. Wallspace AI sorts them into projects, and you can change anything later.</p>
       </div>
       <Card class="form-card wide-card" pin="ink">
         <Uploader
